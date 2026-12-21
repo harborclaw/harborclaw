@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { currenciesSeen, priceSnippets } from '../scripts/fetch/probe';
-import { buildIssueBody } from '../scripts/radar-issue';
+import { buildIssueBody, openOrUpdateIssue, type IssueDeps } from '../scripts/radar-issue';
 import { TOKEN_HELPER, assertTokenCheckBranch, commitMessage, originAllowed, plan, pushArgs, run, tokenCheck, tokenCheckBranch, type RunDeps } from '../scripts/open-pr';
 import { loadModelsConfig } from '../src/lib/extract/config';
 
@@ -80,24 +80,24 @@ describe('open-pr fails closed', () => {
     expect(existsSync(log)).toBe(false);
   });
   it('gh always gets the token and an isolated empty GH_CONFIG_DIR; GITHUB_TOKEN is dropped', () => {
-    const { d, calls } = deps({ GH_TOKEN: 'test-token-value', GITHUB_TOKEN: 'other', GH_CONFIG_DIR: '/Users/x/.config/gh' });
+    const { d, calls } = deps({ GH_TOKEN: 'test_token_value', GITHUB_TOKEN: 'other', GH_CONFIG_DIR: '/Users/x/.config/gh' });
     run(argv, d);
     const gh = calls.filter((c) => c.cmd === 'gh');
     expect(gh.length).toBeGreaterThan(0);
     for (const c of gh) {
       expect(c.env.GH_CONFIG_DIR).toBe('/tmp/fake-empty-gh-config');
-      expect(c.env.GH_TOKEN).toBe('test-token-value');
+      expect(c.env.GH_TOKEN).toBe('test_token_value');
       expect(c.env.GITHUB_TOKEN).toBeUndefined();
     }
   });
   it('git push resets both credential helpers, then installs a helper that answers only from GH_TOKEN; the token is never in argv', () => {
-    const { d, calls } = deps({ GH_TOKEN: 'test-token-value' });
+    const { d, calls } = deps({ GH_TOKEN: 'test_token_value' });
     run(argv, d);
     const push = calls.find((c) => c.cmd === 'git' && c.args.includes('push'))!;
     expect(push.args.slice(0, 6)).toEqual(['-c', 'credential.helper=', '-c', 'credential.https://github.com.helper=', '-c', `credential.helper=${TOKEN_HELPER}`]);
     expect(push.args.slice(6)).toEqual(['push', '-u', 'origin', 'agent/x']);
     expect(TOKEN_HELPER).toContain('$GH_TOKEN');
-    expect(JSON.stringify(calls.map((c) => c.args))).not.toContain('test-token-value');
+    expect(JSON.stringify(calls.map((c) => c.args))).not.toContain('test_token_value');
     expect(pushArgs(['push']).filter((x) => x.includes('helper'))).toHaveLength(3);
     // Every other git call is unchanged and the push is the only one with credential flags.
     expect(calls.filter((c) => c.cmd === 'git' && c.args.includes('credential.helper='))).toHaveLength(1);
@@ -118,12 +118,12 @@ describe('open-pr fails closed', () => {
   });
   it('the normal path pushes for each allowed origin and refuses every other, without printing credentials', () => {
     for (const origin of ACCEPT) {
-      const { d, calls } = deps({ GH_TOKEN: 't' }, origin);
+      const { d, calls } = deps({ GH_TOKEN: 'tok' }, origin);
       run(argv, d);
       expect(calls.some((c) => c.args.includes('push'))).toBe(true);
     }
     for (const origin of REFUSE) {
-      const { d, calls } = deps({ GH_TOKEN: 't' }, origin);
+      const { d, calls } = deps({ GH_TOKEN: 'tok' }, origin);
       let msg = '';
       try { run(argv, d); } catch (e) { msg = (e as Error).message; }
       expect(msg, origin).toMatch(/origin is not on the allowlist/);
@@ -139,7 +139,7 @@ describe('open-pr fails closed', () => {
 });
 
 describe('open-pr --token-check (mocked, no network)', () => {
-  const TOKEN = 'secret-pat-value';
+  const TOKEN = 'secret_pat_value';
   const ORIGIN = 'https://github.com/harborclaw/harborclaw.git';
   interface Opts { keychain?: 'ok' | 'missing' | 'empty'; origin?: string; deleteOut?: string | Error; readOut?: string | Error; diff?: string; now?: Date }
   const setup = (o: Opts = {}) => {
@@ -308,5 +308,139 @@ describe('open-pr temp dirs', () => {
     t.d.rmTmp = () => { throw new Error('rm failed'); };
     expect(() => run(base, t.d)).toThrow('push rejected');
     t.done();
+  });
+});
+
+describe('open-pr child environment', () => {
+  const ORIGIN = 'https://github.com/harborclaw/harborclaw.git';
+  const base = ['--run-id', 'r1', '--branch', 'agent/x', '--title', 't'];
+  const POISON = {
+    GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'credential.helper', GIT_CONFIG_VALUE_0: '!evil', GIT_CONFIG_GLOBAL: '/tmp/evil', GIT_CONFIG_SYSTEM: '/tmp/evil',
+    GIT_ASKPASS: '/tmp/askpass', SSH_ASKPASS: '/tmp/askpass', GITHUB_TOKEN: 'ghs_other', GH_HOST: 'evil.example', GH_ENTERPRISE_TOKEN: 'x', HTTPS_PROXY: 'http://evil:1',
+    GIT_SSH_COMMAND: 'evil', GH_CONFIG_DIR: '/Users/x/.config/gh', SOME_SECRET: 'nope',
+  };
+  const mk = (env: NodeJS.ProcessEnv) => {
+    const calls: { cmd: string; args: string[]; env: NodeJS.ProcessEnv }[] = [];
+    const d: RunDeps = {
+      env, log: () => {}, readFile: () => '', mkTmp: () => '/tmp/fresh-gh-config',
+      exec: (cmd, args, o) => { calls.push({ cmd, args, env: o.env }); return cmd === 'git' && args[0] === 'remote' ? `${ORIGIN}\n` : ''; },
+    };
+    return { d, calls };
+  };
+
+  it('git and gh get only PATH, HOME, git identity, the one token, the temp GH_CONFIG_DIR and no prompts', () => {
+    const { d, calls } = mk({ PATH: '/usr/bin', HOME: '/home/x', GIT_AUTHOR_NAME: 'A', GIT_AUTHOR_EMAIL: 'a@x', GIT_COMMITTER_NAME: 'A', GIT_COMMITTER_EMAIL: 'a@x', GH_TOKEN: 'ghp_abc123', ...POISON });
+    run(base, d);
+    expect(calls.length).toBeGreaterThan(3);
+    for (const c of calls) {
+      expect(Object.keys(c.env).sort(), `${c.cmd} ${c.args[0]}`).toEqual(['GH_CONFIG_DIR', 'GH_PROMPT_DISABLED', 'GH_TOKEN', 'GIT_AUTHOR_EMAIL', 'GIT_AUTHOR_NAME', 'GIT_COMMITTER_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_TERMINAL_PROMPT', 'HOME', 'PATH']);
+      expect(c.env.GH_TOKEN).toBe('ghp_abc123');
+      expect(c.env.GH_CONFIG_DIR).toBe('/tmp/fresh-gh-config');
+      expect(c.env.GIT_TERMINAL_PROMPT).toBe('0');
+    }
+  });
+  it('GIT_CONFIG_COUNT, GIT_CONFIG_KEY_*, GIT_CONFIG_VALUE_*, GIT_ASKPASS, SSH_ASKPASS and GITHUB_TOKEN never reach a child, including with many numbered keys', () => {
+    const many: NodeJS.ProcessEnv = { PATH: '/usr/bin', GH_TOKEN: 'ghp_abc123', ...POISON };
+    for (let i = 0; i < 5; i++) { many[`GIT_CONFIG_KEY_${i}`] = 'core.hooksPath'; many[`GIT_CONFIG_VALUE_${i}`] = '/tmp/evil'; }
+    const { d, calls } = mk(many);
+    run(base, d);
+    for (const c of calls) for (const k of Object.keys(c.env)) expect(k, `${c.cmd}`).not.toMatch(/^(GIT_CONFIG|GIT_ASKPASS|SSH_ASKPASS|GITHUB_TOKEN|GIT_SSH|GH_HOST|GH_ENTERPRISE|HTTPS?_PROXY|SOME_)/);
+  });
+  it('a token outside [A-Za-z0-9_] aborts before any git or gh call', () => {
+    for (const t of ['bad-token', 'tok en', 'tok;rm -rf', 'tok$(x)', 'tök', 'a'.repeat(256), 'tok\nGIT_ASKPASS=x']) {
+      const { d, calls } = mk({ PATH: '/usr/bin', GH_TOKEN: t });
+      expect(() => run(base, d), t).toThrow(/outside \[A-Za-z0-9_\]|empty/);
+      expect(calls, t).toEqual([]);
+    }
+    const ok = mk({ PATH: '/usr/bin', GH_TOKEN: 'github_pat_11ABCDEF_xyz' });
+    expect(() => run(base, ok.d)).not.toThrow();
+  });
+  it('the error for a bad token never contains the token', () => {
+    const { d } = mk({ PATH: '/usr/bin', GH_TOKEN: 'super-secret-bad' });
+    try { run(base, d); throw new Error('should have thrown'); } catch (e) { expect((e as Error).message).not.toContain('super-secret-bad'); }
+  });
+  it('--token-check builds the same minimal environment for git, gh and security, and rejects a bad keychain value', () => {
+    const calls: { cmd: string; args: string[]; env: NodeJS.ProcessEnv }[] = [];
+    let token = 'ghp_abc123';
+    const d: RunDeps = {
+      env: { PATH: '/usr/bin', HOME: '/home/x', ...POISON }, log: () => {}, readFile: () => '', mkTmp: () => '/tmp/fresh-gh-config',
+      now: () => new Date('2026-12-21T10:00:00Z'),
+      exec: (cmd, args, o) => {
+        calls.push({ cmd, args, env: o.env });
+        if (cmd === 'security') return args.includes('-w') ? `${token}\n` : '';
+        if (cmd === 'git' && args.includes('remote')) return `${ORIGIN}\n`;
+        if (cmd === 'git' && (args.includes('rev-parse') || args.includes('commit-tree'))) return 'a'.repeat(40) + '\n';
+        if (cmd === 'gh') { const del = args.includes('DELETE'); const n = calls.filter((c) => c.cmd === 'gh').length; return n === 1 ? 'HTTP/2.0 204 No Content\n' : 'HTTP/2.0 404 Not Found\n'; }
+        return '';
+      },
+    };
+    run(['--token-check'], d);
+    for (const c of calls) {
+      const keys = Object.keys(c.env);
+      expect(keys.every((k) => ['PATH', 'HOME', 'GH_TOKEN', 'GH_CONFIG_DIR', 'GH_PROMPT_DISABLED', 'GIT_TERMINAL_PROMPT', 'GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL', 'GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'].includes(k)), `${c.cmd}: ${keys}`).toBe(true);
+      if (c.cmd === 'security') expect(keys.sort()).toEqual(['HOME', 'PATH']);
+    }
+    calls.length = 0; token = 'bad-token';
+    expect(() => run(['--token-check'], d)).toThrow(/outside \[A-Za-z0-9_\]/);
+    expect(calls.filter((c) => c.cmd === 'git' || c.cmd === 'gh')).toEqual([]);
+  });
+});
+
+describe('radar-issue fails closed', () => {
+  const report = { results: [{ id: 'a', url: 'https://x.test/a', status: 'changed', sha256_content: 'b'.repeat(64), previous_sha256_content: 'c'.repeat(64) }], changed: [{ id: 'a', url: 'https://x.test/a' }] };
+  const mk = (env: NodeJS.ProcessEnv, existing = false) => {
+    const calls: { args: string[]; env: NodeJS.ProcessEnv }[] = [];
+    const removed: string[] = [];
+    const logs: string[] = [];
+    const d: IssueDeps = {
+      env, log: (s) => logs.push(s), mkTmp: () => '/tmp/fresh-issue-config', rmTmp: (p) => removed.push(p),
+      gh: (args, e) => { calls.push({ args, env: e }); return args[0] === 'issue' && args[1] === 'list' ? (existing ? '[{"number":7}]' : '[]') : 'https://github.com/harborclaw/harborclaw/issues/9\n'; },
+    };
+    return { d, calls, removed, logs };
+  };
+
+  it('both GH_TOKEN and GITHUB_TOKEN empty or blank aborts before any gh call, and creates no temp dir', () => {
+    for (const env of [{}, { GH_TOKEN: '', GITHUB_TOKEN: '' }, { GH_TOKEN: '  ', GITHUB_TOKEN: '\n' }]) {
+      const { d, calls, removed } = mk({ PATH: '/usr/bin', ...env });
+      expect(() => openOrUpdateIssue(report, d, '2026-12-21')).toThrow(/both GH_TOKEN and GITHUB_TOKEN are empty/);
+      expect(calls).toEqual([]);
+      expect(removed).toEqual([]);
+    }
+  });
+  it('gh runs with a fresh empty GH_CONFIG_DIR and exactly one token variable', () => {
+    for (const env of [{ GH_TOKEN: 'ghp_one' }, { GITHUB_TOKEN: 'ghs_two' }, { GH_TOKEN: 'ghp_one', GITHUB_TOKEN: 'ghs_two' }]) {
+      const { d, calls } = mk({ PATH: '/usr/bin', HOME: '/home/x', GH_CONFIG_DIR: '/Users/x/.config/gh', GH_HOST: 'evil', GITHUB_REPOSITORY: 'harborclaw/harborclaw', ...env });
+      openOrUpdateIssue(report, d, '2026-12-21');
+      expect(calls.length).toBe(3);
+      for (const c of calls) {
+        expect(c.env.GH_CONFIG_DIR).toBe('/tmp/fresh-issue-config');
+        expect(c.env.GITHUB_TOKEN).toBeUndefined();
+        expect(c.env.GH_HOST).toBeUndefined();
+        expect(c.env.GH_TOKEN).toBe('GH_TOKEN' in env ? 'ghp_one' : 'ghs_two'); // GH_TOKEN wins, GITHUB_TOKEN is the fallback
+        expect(Object.keys(c.env).filter((k) => /TOKEN/.test(k))).toEqual(['GH_TOKEN']);
+        expect(c.env.GH_REPO).toBe('harborclaw/harborclaw');
+      }
+    }
+  });
+  it('a token outside [A-Za-z0-9_] aborts before any gh call', () => {
+    const { d, calls } = mk({ PATH: '/usr/bin', GH_TOKEN: 'bad-token' });
+    expect(() => openOrUpdateIssue(report, d, '2026-12-21')).toThrow(/outside \[A-Za-z0-9_\]/);
+    expect(calls).toEqual([]);
+  });
+  it('removes the temp config dir on success and on a failing gh call; updates an open issue instead of duplicating', () => {
+    const ok = mk({ PATH: '/usr/bin', GH_TOKEN: 'ghp_one' }, true);
+    openOrUpdateIssue(report, ok.d, '2026-12-21');
+    expect(ok.removed).toEqual(['/tmp/fresh-issue-config']);
+    expect(ok.calls.map((c) => c.args.slice(0, 2).join(' '))).toEqual(['label create', 'issue list', 'issue comment']);
+    const bad = mk({ PATH: '/usr/bin', GH_TOKEN: 'ghp_one' });
+    bad.d.gh = () => { throw new Error('gh boom'); };
+    expect(() => openOrUpdateIssue(report, bad.d, '2026-12-21')).toThrow('gh boom');
+    expect(bad.removed).toEqual(['/tmp/fresh-issue-config']);
+  });
+  it('does nothing, and needs no token, when no hash changed', () => {
+    const { d, calls, logs } = mk({ PATH: '/usr/bin' });
+    openOrUpdateIssue({ results: [], changed: [] }, d, '2026-12-21');
+    expect(calls).toEqual([]);
+    expect(logs).toEqual(['no hash changes; no issue']);
   });
 });

@@ -22,8 +22,8 @@ export const USER_AGENT = 'harborclaw-radar/0.1 (+https://harborclaw.ai/about)';
 export const SOURCES: Source[] = [
   { id: 'anthropic-api', vendor: 'Anthropic', url: 'https://platform.claude.com/docs/en/about-claude/pricing.md', kind: 'api-pricing', format: 'markdown', parser: 'llm' },
   { id: 'openai-api', vendor: 'OpenAI', url: 'https://developers.openai.com/api/docs/pricing.md', kind: 'api-pricing', format: 'markdown', parser: 'llm' },
-  { id: 'gemini-api', vendor: 'Google', url: 'https://ai.google.dev/gemini-api/docs/pricing.md.txt', kind: 'api-pricing', format: 'markdown', parser: 'llm' },
-  { id: 'xai-api', vendor: 'xAI', url: 'https://docs.x.ai/docs/models.md', kind: 'api-pricing', format: 'markdown', parser: 'llm' },
+  { id: 'gemini-api', vendor: 'Google', url: 'https://aistudio.google.com/docs/pricing.md', kind: 'api-pricing', format: 'markdown', parser: 'llm' },
+  { id: 'xai-api', vendor: 'xAI', url: 'https://docs.grok.com/developers/models.md', kind: 'api-pricing', format: 'markdown', parser: 'llm' },
   { id: 'deepseek-api', vendor: 'DeepSeek', url: 'https://api-docs.deepseek.com/quick_start/pricing.md', kind: 'api-pricing', format: 'markdown', parser: 'llm' },
   { id: 'claude-consumer', vendor: 'Anthropic', url: 'https://claude.com/pricing', kind: 'plans', format: 'html', parser: 'claude-data-plan' },
   { id: 'chatgpt-consumer', vendor: 'OpenAI', url: 'https://chatgpt.com/pricing', kind: 'plans', format: 'html', parser: 'llm', geoLocalized: true },

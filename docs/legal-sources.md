@@ -55,3 +55,18 @@ The directive text itself (EUR-Lex) blocked automated fetching, so the drafts qu
 1. The Polar AUP puts "Trading and Financial Services" in its prohibited list, including "insights platforms" and content on "investment strategies"; the radar tracks AI prices, not financial products, but a reviewer could misread it. Describe the product plainly in the Polar "what you sell" field.
 2. The AUP lists "advertising and sponsorship" and "directories and boards" among products it does not support or reviews closely. The coffee page's "Roaster" slot (one line and one link on the radar page) is handled by email, outside Polar. Keep it that way and do not put it in a Polar product.
 3. A private GitHub repo benefit needs a GitHub organization (not a personal account); on a paid GitHub plan every buyer is a billed seat.
+
+## robots.txt training crawlers
+
+While `SITE_INDEXABLE` is false (the preview), `robots.txt` keeps ordinary crawlers allowed, so they can read the `noindex` header and meta, and disallows the AI training crawlers below. When it is true, `robots.txt` is the fully open file. The tokens come from the vendors' own docs and Cloudflare's crawler table (fetched 2026-12-21). Search and user-triggered agents are deliberately not listed.
+
+| Token | Source |
+| --- | --- |
+| `GPTBot` | [OpenAI: Overview of OpenAI Crawlers](https://platform.openai.com/docs/bots): "Disallowing GPTBot indicates a site's content should not be used in training generative AI foundation models." |
+| `ClaudeBot` | [Anthropic: Does Anthropic crawl data from the web](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler): ClaudeBot collects web content that could contribute to training; restricting it excludes the site from training datasets. |
+| `Google-Extended` | [Google: common crawlers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers): Google-Extended "doesn't have a separate HTTP request user agent string"; the robots.txt token "is used in a control capacity". The page leaves the product effect to a separate Google-Extended doc that was not fetched, so the claim here is only that it is Google's opt-out token for AI use. |
+| `Applebot-Extended` | [Apple: About Applebot](https://support.apple.com/en-us/119829): disallowing Applebot-Extended opts content out of training Apple's generative foundation models. |
+| `CCBot` | [Common Crawl: CCBot](https://commoncrawl.org/ccbot). Cloudflare lists it as an AI Crawler. |
+| `Bytespider`, `Meta-ExternalAgent`, `FacebookBot`, `Amazonbot` | [Cloudflare AI Crawl Control: bots](https://developers.cloudflare.com/ai-crawl-control/reference/bots/) lists each as category "AI Crawler" with this user agent. |
+
+Left allowed on purpose: `Googlebot`, `bingbot`, `Applebot`, `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot` (search), and `ChatGPT-User`, `Claude-User`, `Perplexity-User` (user-triggered). Cloudflare also lists `Google-CloudVertexBot`; Google describes it as crawls requested by site owners for their own Vertex AI agents, so it is not a training crawler and is not listed.

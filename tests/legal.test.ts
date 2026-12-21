@@ -52,12 +52,16 @@ describe('legal pages', () => {
     expect(t).toMatch(/up to 5 people and up to 5 licence key activations/);
     expect(t).toMatch(/All rights reserved/);
     expect(t).toMatch(/Data under \/data\/v1\/ stays \*\*CC BY 4\.0/);
-    expect(t).toMatch(/paid me in the previous 12 months/);
+    expect(t).toMatch(/capped at the amount paid for the plan in the previous 12 months, including amounts collected by Polar as merchant of record/);
+    expect(t).not.toMatch(/what you paid me/);
     expect(t).toMatch(/Republic of China \(Taiwan\)/);
     expect(t).toMatch(/Taipei District Court/);
     expect(t).toMatch(/at least 14 days before/);
     expect(t).toMatch(/do not promise a separate email notice/);
     expect(p).toMatch(/Cloudflare Email Routing/);
+    expect(p).toMatch(/all three plans \(Drip, Americano and Pour Over\) include repo access/);
+    expect(p).toMatch(/I process your GitHub username/);
+    expect(p).not.toMatch(/repo access for Drip/);
     for (const w of ['Polar', 'GitHub', 'Cloudflare', 'Google']) expect(p).toContain(`**${w}`);
     expect(p).toMatch(/No EU representative under Article 27/);
     expect(p).toMatch(/24 months/);
@@ -109,5 +113,14 @@ describe.skipIf(!built)('legal pages in the build (run `npm run build` first)', 
       expect(c.indexOf('class="legalnote"')).toBeGreaterThan(-1);
       expect(c.indexOf('class="legalnote"')).toBeLessThan(c.indexOf('class="sum"'));
     }
+  });
+  it('zh-tw states the same two corrections', () => {
+    const p = legalBody('privacy', 'zh-tw');
+    expect(p).toMatch(/三個方案（Drip、Americano、Pour Over）都含 repo 存取/);
+    expect(p).toMatch(/我會處理你的 GitHub 使用者名稱/);
+    expect(p).not.toMatch(/Drip 方案的 repo 存取/);
+    const t = legalBody('terms', 'zh-tw');
+    expect(t).toMatch(/過去 12 個月內為該方案所付的金額，包含 Polar 以 merchant of record 身分代收的金額/);
+    expect(t).not.toMatch(/實際付給我/);
   });
 });

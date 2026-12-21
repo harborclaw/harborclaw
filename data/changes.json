@@ -22,7 +22,7 @@
           "summary": "Google 的 Gemini API 定價頁標示，gemini-3.8-flash 付費層輸入價格到 2026 年 12 月 31 日為每百萬 token $0.75，2027 年 1 月 1 日起為 $1.50。輸出價格同日由 $3.75 調為 $7.50。"
         }
       },
-      "source_url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+      "source_url": "https://aistudio.google.com/docs/pricing.md",
       "observed_at": "2026-12-21",
       "verified_at": "2026-12-21",
       "verification": "human",
