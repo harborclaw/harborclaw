@@ -98,3 +98,7 @@ integrations/          writes _redirects and _headers at build time
 ```
 
 When you add CJK text to `src/` or `data/`, regenerate the OG font subset: `node scripts/subset-font.mjs /path/to/NotoSansTC-Bold.otf` (SIL OFL 1.1, source: github.com/notofonts/noto-cjk).
+
+## Preview deploy
+
+Pushes to `main` deploy the static build to a workers.dev URL via `.github/workflows/deploy-preview.yml` (skips until Cloudflare credentials exist). No custom domain; the site stays `noindex`. Setup and the minimal token permission: [docs/deploy.md](docs/deploy.md).

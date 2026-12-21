@@ -4,12 +4,13 @@ Checked 2026-12-21 against `package.json` and the installed tree (`node scripts/
 
 ## Verdict
 
-- **No AGPL, GPL or SSPL package** in the installed tree (246 packages).
+- **No AGPL, GPL or SSPL package** in the installed tree (309 packages).
 - **Flagged, weak copyleft (not GPL):**
   - `satori` and `@resvg/resvg-js` (OG images) are **MPL-2.0**. File-level copyleft: fine to use unmodified as build-time tools. We do not modify or redistribute them; the output is PNG files. Alternative if this ever matters: `@resvg/resvg-wasm` is also MPL-2.0, so there is no permissive drop-in. Hand-drawn SVG templates rendered by `sharp` would avoid satori, but sharp is LGPL (below).
   - `lightningcss` (pulled in by Astro/Vite) is **MPL-2.0**, build-time only.
   - `@img/sharp-libvips-*` and `@img/sharp-wasm32` (via Astro's image service) include **LGPL-3.0-or-later** libvips. Build-time only, dynamically separate binary, and we use no Astro image optimization, so nothing LGPL ships. If we want it gone: set `image.service` to Astro's passthrough service and install with `--omit=optional`.
 - `opencc-js` is `MIT AND Apache-2.0` (dev only, CI zh-tw check).
+- `wrangler` 4.176.0 (preview deploy only, pinned, dev dependency) is `MIT OR Apache-2.0`. Its transitive tree (workerd, miniflare, esbuild) adds no GPL/AGPL/SSPL and no new copyleft entries; license from `npm view wrangler license`, checked 2026-12-21.
 
 ## Non-npm assets
 
@@ -41,23 +42,25 @@ Checked 2026-12-21 against `package.json` and the installed tree (`node scripts/
 | tsx | 4.23.16 | MIT | dev / CI only |
 | typescript | 7.1.2 | Apache-2.0 | dev / CI only |
 | vitest | 5.1.2 | MIT | dev / CI only |
+| wrangler | 4.176.0 | MIT OR Apache-2.0 | dev / CI only |
 | yaml | 2.9.1 | ISC | dev / CI only |
 
-## All installed packages (246) by license
+## All installed packages (309) by license
 
 | License | Count |
 | --- | --- |
-| MIT | 201 |
+| MIT | 252 |
+| Apache-2.0 | 11 |
+| BSD-2-Clause | 10 |
 | ISC | 9 |
-| Apache-2.0 | 8 |
-| BSD-2-Clause | 8 |
-| BSD-3-Clause | 6 |
+| BSD-3-Clause | 7 |
+| MIT OR Apache-2.0 | 5 |
 | MPL-2.0 | 5 |
 | BlueOak-1.0.0 | 3 |
+| CC0-1.0 | 2 |
 | LGPL-3.0-or-later | 1 |
 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | 1 |
 | Python-2.0 | 1 |
-| CC0-1.0 | 1 |
 | MIT AND Apache-2.0 | 1 |
 | 0BSD | 1 |
 

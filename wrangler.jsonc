@@ -1,0 +1,15 @@
+{
+  // Preview deploy of the static Astro build to the workers.dev URL only.
+  // No Worker script (`main`): _redirects and _headers are applied by
+  // Workers Static Assets itself, so the build output needs no code.
+  // No `routes` / `route` / custom domain: binding harborclaw.ai is an L2 decision (Lman only).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "harborclaw-preview",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}
