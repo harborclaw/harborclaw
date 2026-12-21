@@ -2,7 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Calculator from '../../components/Calculator.astro';
+import Changes from '../../components/Changes.astro';
 import Coffee from '../../components/Coffee.astro';
+import Home from '../../components/Home.astro';
 import Radar from '../../components/Radar.astro';
 import { SITE_NAME, type Locale } from '../../config/site';
 import { ui } from '../../i18n/ui';
@@ -35,19 +37,22 @@ if (page.kind === 'insights') jsonld.push(insightsList(lang, INSIGHTS_SECTION, p
 if (page.kind === 'insight') jsonld.push(insightArticle(lang, INSIGHTS_SECTION, insightsFor(lang).find((c) => c.slug === page.insightSlug)!));
 
 const html = renderMarkdown(page.markdown(lang));
-const feed = page.kind === 'changes' ? `/${lang}/changes/feed.xml` : null;
+const isHome = page.kind === 'static' && slug === '';
+const wide = isHome || page.kind === 'coffee' || page.kind === 'radar' || page.kind === 'calculator' || page.kind === 'changes';
+const hideTitle = isHome || page.kind === 'coffee' || page.kind === 'changes';
 ---
-<Base page={page} lang={lang} jsonld={jsonld} wide={page.kind === 'coffee' || page.kind === 'radar' || page.kind === 'calculator'} hideTitle={page.kind === 'coffee'}>
-  {page.kind === 'coffee' ? (
+<Base page={page} lang={lang} jsonld={jsonld} wide={wide} hideTitle={hideTitle}>
+  {isHome ? (
+    <Home lang={lang} />
+  ) : page.kind === 'coffee' ? (
     <Coffee lang={lang} />
   ) : page.kind === 'radar' ? (
     <Radar lang={lang} />
+  ) : page.kind === 'changes' ? (
+    <Changes lang={lang} title={page.title(lang)} />
   ) : page.kind === 'calculator' ? (
     <Calculator lang={lang} />
   ) : (
-    <>
-      <div class="tblwrap" set:html={html} />
-      {feed && <p><a href={feed}>{u.changes.feed}</a></p>}
-    </>
+    <div class="tblwrap" set:html={html} />
   )}
 </Base>
