@@ -63,7 +63,7 @@ Rules for every LLM call that reads web content (page content is untrusted): no 
 - HTML marketing pages are hashed on their price lines only, so nav and A/B copy churn does not raise false changes.
 - `grok.com/plans` returns a Cloudflare challenge. It is marked manual and is never fetched, never bypassed.
 - OpenRouter and LiteLLM are cross-check sources only. OpenRouter data is not republished.
-- Eval: `npm run eval:extract -- --candidate cli:claude:claude-haiku-5-5` scores an extractor against `eval/golden/pricing-2026-12.json`. Results: `eval/results/`. `npm run verify:golden` re-checks every golden quote against fresh snapshots.
+- Eval: `npm run eval:extract -- --candidate cli:claude:claude-haiku-5-5` scores an extractor against `eval/golden/pricing-2026-12.json`. Results: `eval/results/`. `npm run verify:golden` re-checks every golden quote against fresh snapshots. Golden entries marked `snapshot_variant: "us"` (ChatGPT Go and Plus, geo-localized) are checked against `.snapshots/us/`, which comes from the `fetch-probe` artifact (US runner); the evidence run is recorded in the entry.
 
 ### Agent PRs and `human_interventions`
 

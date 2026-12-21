@@ -8,7 +8,8 @@ const dir = process.argv[2] ?? '.snapshots/live';
 const g = loadGolden();
 let bad = 0;
 for (const e of g.entries) {
-  const file = ['txt', 'html'].map((x) => join(dir, `${e.source_id}.${x}`)).find(existsSync);
+  const base = e.snapshot_variant ? join(dir, '..', e.snapshot_variant) : dir;
+  const file = ['txt', 'html'].map((x) => join(base, `${e.source_id}.${x}`)).find(existsSync);
   if (!file) { console.log(`MISSING snapshot for ${e.id} (${e.source_id})`); bad++; continue; }
   const c = checkQuote(e, readFileSync(file, 'utf8'));
   const v = valueInQuote(e);

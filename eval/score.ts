@@ -1,5 +1,5 @@
 import type { ApiRecord, ExtractOutput, PlanRecord } from '../src/lib/extract/types';
-import type { GoldenEntry } from './golden';
+import { sourceKey, type GoldenEntry } from './golden';
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 const same = (a: number | null | undefined, b: number | null) => a !== null && a !== undefined && b !== null && Math.abs(a - b) < 1e-9;
@@ -36,7 +36,7 @@ function matchPlan(e: GoldenEntry, recs: PlanRecord[]): PlanRecord | undefined {
 export function score(entries: GoldenEntry[], outputs: Record<string, ExtractOutput | undefined>): Score {
   const verified = entries.filter((e) => e.status === 'verified');
   const scored: EntryScore[] = verified.map((e) => {
-    const out = outputs[e.source_id];
+    const out = outputs[sourceKey(e)];
     const base = { id: e.id, field: e.field, expected: e.value };
     if (!out) return { ...base, matched: false, correct: false, got: undefined, note: 'no valid output for source' };
     if (e.kind === 'api') {

@@ -17,11 +17,13 @@ const plan = (product: string, billing: PlanRecord['billing'], price: number | n
 const ge = (id: string) => golden.entries.find((e) => e.id === id)!;
 
 describe('golden set', () => {
-  it('has 20 entries, 12 api + 8 plans, 2 pending_us_fetch', () => {
+  it('has 20 entries, 12 api + 8 plans, 0 pending_us_fetch (ChatGPT entries verified from the US-geo probe)', () => {
     expect(golden.entries).toHaveLength(20);
     expect(golden.entries.filter((e) => e.kind === 'api')).toHaveLength(12);
     expect(golden.entries.filter((e) => e.kind === 'plan')).toHaveLength(8);
-    expect(golden.entries.filter((e) => e.status === 'pending_us_fetch').map((e) => e.id)).toEqual(['plan-chatgpt-go', 'plan-chatgpt-plus']);
+    expect(golden.entries.filter((e) => e.status === 'pending_us_fetch')).toEqual([]);
+    expect(golden.entries.filter((e) => e.snapshot_variant === 'us').map((e) => `${e.id}=${e.value}${e.currency}`)).toEqual(['plan-chatgpt-go=8USD', 'plan-chatgpt-plus=20USD']);
+    for (const e of golden.entries.filter((x) => x.snapshot_variant === 'us')) expect(e.evidence?.workflow_run).toContain('/actions/runs/50708551542');
   });
   it('every entry has source_url, quote, unique id; verified entries have a value that appears in the quote', () => {
     expect(new Set(golden.entries.map((e) => e.id)).size).toBe(20);
@@ -50,7 +52,8 @@ describe('golden set', () => {
 });
 
 describe('scorer (fixtures)', () => {
-  const entries = [ge('api-anthropic-fable-5-2-input'), ge('api-anthropic-fable-5-2-output'), ge('api-anthropic-haiku-5-5-lte100k-input'), ge('plan-claude-pro-annual-per-month'), ge('plan-chatgpt-plus')];
+  const pendingPlus = { ...ge('plan-chatgpt-plus'), status: 'pending_us_fetch' as const, value: null };
+  const entries = [ge('api-anthropic-fable-5-2-input'), ge('api-anthropic-fable-5-2-output'), ge('api-anthropic-haiku-5-5-lte100k-input'), ge('plan-claude-pro-annual-per-month'), pendingPlus];
   it('perfect output scores 100% and skips pending entries', () => {
     const outputs: Record<string, ExtractOutput> = {
       'anthropic-api': { records: [api('Claude Fable 5.2', null, 8, 40), api('Claude Haiku 5.5', 'for prompts up to 100,000 tokens', 0.1, 0.5), api('Claude Haiku 5.5', 'for prompts over 100,000 tokens', 0.5, 2.5)] },
