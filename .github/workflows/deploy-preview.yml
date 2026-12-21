@@ -45,7 +45,7 @@ jobs:
           cache: npm
       - if: steps.creds.outputs.ok == 'true'
         run: npm ci
-      - name: Build (SITE_INDEXABLE=false: noindex meta + X-Robots-Tag)
+      - name: Build with SITE_INDEXABLE=false (noindex meta and X-Robots-Tag)
         if: steps.creds.outputs.ok == 'true'
         run: npm run build
       - name: Guard against noindex regressions
