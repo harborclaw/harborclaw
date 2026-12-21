@@ -36,6 +36,8 @@ Not needed, so do not add them: Workers Routes (Zone), Workers KV Storage, Worke
 
 If the first deploy fails with an authentication error naming a missing permission, add only that group and record it here. We have not run a real deploy yet, so the single-permission claim is from the docs, not from a test.
 
+Production is a separate Worker (`wrangler.prod.jsonc`, `.github/workflows/deploy-prod.yml`): manual, gated, not live. Lman's steps are in `docs/launch-l2.md`.
+
 ## Rollback and cleanup
 
 Deleting the Worker `harborclaw-preview` in the dashboard removes the preview. Revoking the token stops all deploys.

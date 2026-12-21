@@ -41,3 +41,44 @@ describe('preview deploy guardrails (L2: no custom domain, stays noindex)', () =
     expect(probe).toContain('name: fetch-probe'); // the full report is still uploaded as an artifact
   });
 });
+
+describe('production deploy prep (not live: no domain bound, manual, gated, noindex)', () => {
+  const prodRaw = readFileSync('wrangler.prod.jsonc', 'utf8');
+  const prod = JSON.parse(prodRaw.replace(/^\s*\/\/.*$/gm, ''));
+  const pwf = readFileSync('.github/workflows/deploy-prod.yml', 'utf8');
+  const doc = parse(pwf);
+  it('prod Worker has its own name, no workers.dev, no routes, no script', () => {
+    expect(prod.name).toBe('harborclaw');
+    expect(prod.name).not.toBe(config.name);
+    expect(prod.workers_dev).toBe(false);
+    expect(prod.assets.directory).toBe(config.assets.directory);
+    expect(prod.assets.html_handling).toBe(config.assets.html_handling);
+    for (const k of ['main', 'route', 'routes', 'zone_id', 'env']) expect(prod).not.toHaveProperty(k);
+    expect(prodRaw.replace(/^\s*\/\/.*$/gm, '')).not.toMatch(/harborclaw\.ai|custom_domain/);
+  });
+  it('workflow is workflow_dispatch only', () => {
+    expect(Object.keys(doc.on)).toEqual(['workflow_dispatch']);
+    expect(pwf).not.toMatch(/pull_request|schedule:|push:/);
+  });
+  it('job runs only on main, only when PROD_DEPLOY_ENABLED is true, inside environment production', () => {
+    const job = doc.jobs.deploy;
+    expect(job.if).toContain("github.ref == 'refs/heads/main'");
+    expect(job.if).toContain("vars.PROD_DEPLOY_ENABLED == 'true'");
+    expect(job.environment).toBe('production');
+  });
+  it('uses the prod token only, never the preview one, and keeps noindex', () => {
+    expect(pwf).toContain('secrets.CLOUDFLARE_API_TOKEN_PROD');
+    expect(pwf).not.toMatch(/secrets\.CLOUDFLARE_API_TOKEN\b(?!_PROD)/);
+    expect(pwf).toContain("SITE_INDEXABLE: 'false'");
+    expect(pwf).toContain("grep -q 'X-Robots-Tag: noindex' dist/_headers");
+    expect(pwf).toContain('wrangler deploy --config wrangler.prod.jsonc');
+  });
+  it('actions are pinned by SHA, permissions are read-only, no domain or route flags', () => {
+    expect(pwf).toMatch(/permissions:\s*\n\s+contents: read/);
+    expect(pwf).not.toMatch(/\buses: [^\n]*@(v?\d+|main|master)\s*$/m);
+    expect(pwf).not.toMatch(/--route|--domain|custom_domain|harborclaw\.ai/);
+  });
+  it('the preview deploy never reads the prod config or token', () => {
+    expect(wf).not.toMatch(/wrangler\.prod|CLOUDFLARE_API_TOKEN_PROD/);
+  });
+});
