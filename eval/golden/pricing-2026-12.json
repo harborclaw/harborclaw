@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created": "2026-12-21",
-  "description": "Hand-labeled from official sources fetched on 2026-12-21 from Taiwan. Values only where the source prints them; pending_us_fetch entries have no expected value yet.",
+  "description": "Hand-labeled from official sources fetched on 2026-12-21. Most entries come from a Taiwan IP; the two ChatGPT entries use the US-geo page fetched by the fetch-probe workflow (snapshot_variant \"us\", evidence.workflow_run).",
   "entries": [
     {
       "id": "api-anthropic-fable-5-2-input",
@@ -318,46 +318,56 @@
     {
       "id": "plan-chatgpt-go",
       "kind": "plan",
-      "status": "pending_us_fetch",
+      "status": "verified",
       "source_id": "chatgpt-consumer",
       "source_url": "https://chatgpt.com/pricing",
       "vendor": "OpenAI",
       "product": "ChatGPT Go",
       "billing": "monthly",
       "field": "price",
-      "value": null,
-      "currency": null,
-      "quote": "Go Expanded access NT$270 / month",
+      "value": 8,
+      "currency": "USD",
+      "quote": "Go Expanded access $8 / month",
       "observed_local": {
         "amount": 270,
         "currency": "TWD"
       },
-      "ambiguity": "Taiwan IP is served NT$. The USD price is not verified; the fetch-probe workflow from a US runner is meant to settle it.",
+      "ambiguity": "Price is geo-localized. The golden value is the US-geo USD price seen from a US runner (fetch-probe run 50708551542). Taiwan sees NT$270.",
       "aliases": [
         "Go"
-      ]
+      ],
+      "snapshot_variant": "us",
+      "evidence": {
+        "workflow_run": "https://github.com/lmanchu/harborclaw/actions/runs/50708551542",
+        "note": "Fetched by the fetch-probe workflow on a US-hosted GitHub runner on 2026-12-21. This is the US-geo price; a Taiwan IP is served NT$270."
+      }
     },
     {
       "id": "plan-chatgpt-plus",
       "kind": "plan",
-      "status": "pending_us_fetch",
+      "status": "verified",
       "source_id": "chatgpt-consumer",
       "source_url": "https://chatgpt.com/pricing",
       "vendor": "OpenAI",
       "product": "ChatGPT Plus",
       "billing": "monthly",
       "field": "price",
-      "value": null,
-      "currency": null,
-      "quote": "Plus Do more with advanced intelligence NT$690 / month",
+      "value": 20,
+      "currency": "USD",
+      "quote": "Plus Do more with advanced intelligence $20 / month",
       "observed_local": {
         "amount": 690,
         "currency": "TWD"
       },
-      "ambiguity": "Same as ChatGPT Go.",
+      "ambiguity": "Price is geo-localized (US-geo USD from fetch-probe run 50708551542). Taiwan sees NT$690.",
       "aliases": [
         "Plus"
-      ]
+      ],
+      "snapshot_variant": "us",
+      "evidence": {
+        "workflow_run": "https://github.com/lmanchu/harborclaw/actions/runs/50708551542",
+        "note": "Fetched by the fetch-probe workflow on a US-hosted GitHub runner on 2026-12-21. This is the US-geo price; a Taiwan IP is served NT$690."
+      }
     },
     {
       "id": "plan-gemini-team-standard-monthly",

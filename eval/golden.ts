@@ -21,8 +21,14 @@ export interface GoldenEntry {
   ambiguity?: string;
   quote_note?: string;
   observed_local?: { amount: number; currency: string };
+  /** 'us': the snapshot is .snapshots/us/<source_id>.* (fetched from a US runner), not the default Taiwan fetch. */
+  snapshot_variant?: 'us';
+  evidence?: { workflow_run: string; note: string };
 }
 export interface Golden { version: number; created: string; entries: GoldenEntry[] }
+
+/** Key used for snapshots, outputs and scoring: one extraction per (source, variant). */
+export const sourceKey = (e: Pick<GoldenEntry, 'source_id' | 'snapshot_variant'>): string => (e.snapshot_variant ? `${e.source_id}@${e.snapshot_variant}` : e.source_id);
 
 export const loadGolden = (path = 'eval/golden/pricing-2026-12.json'): Golden => JSON.parse(readFileSync(path, 'utf8'));
 
