@@ -5,23 +5,23 @@
   "snapshots": ".snapshots/live",
   "note": "wall_ms and tokens are as reported by the CLI; reported_cost_usd is an API-equivalent figure when the CLI gives one (usage here runs on a subscription login).",
   "totals": {
-    "input_tokens": 127967,
-    "output_tokens": 23658,
-    "cached_input_tokens": 120956,
-    "reported_cost_usd": 0.014439159999999996,
-    "wall_ms": 97023,
+    "input_tokens": 128520,
+    "output_tokens": 22744,
+    "cached_input_tokens": 0,
+    "reported_cost_usd": 0.03707440000000001,
+    "wall_ms": 96308,
     "calls": 8,
     "failed": 0,
     "tokens_reported": true,
-    "wall_s": 97
+    "wall_s": 96.3
   },
   "accuracy": {
     "overall": {
       "n": 20,
-      "matched": 19,
-      "correct": 19,
-      "accuracy": 0.95,
-      "match_rate": 0.95
+      "matched": 20,
+      "correct": 20,
+      "accuracy": 1,
+      "match_rate": 1
     },
     "by_field": {
       "input_per_1m": {
@@ -40,23 +40,24 @@
       },
       "price": {
         "n": 8,
-        "matched": 7,
-        "correct": 7,
-        "accuracy": 0.875,
-        "match_rate": 0.875
+        "matched": 8,
+        "correct": 8,
+        "accuracy": 1,
+        "match_rate": 1
       }
     }
   },
   "skipped_pending": [],
+  "missing_known_plans": [],
   "per_source": {
     "anthropic-api": {
       "ok": true,
-      "wall_ms": 9822,
+      "wall_ms": 9372,
       "usage": {
-        "input_tokens": 17207,
-        "output_tokens": 2398,
-        "cached_input_tokens": 16814,
-        "reported_cost_usd": 0.00144554
+        "input_tokens": 17208,
+        "output_tokens": 2388,
+        "cached_input_tokens": 0,
+        "reported_cost_usd": 0.0046354
       },
       "records": 22,
       "output": [
@@ -65,77 +66,77 @@
           "tier": null,
           "input_usd_per_1m": 8,
           "output_usd_per_1m": 40,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Mythos 5.2",
           "tier": null,
           "input_usd_per_1m": 8,
           "output_usd_per_1m": 40,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Fable 5.1",
           "tier": null,
           "input_usd_per_1m": 10,
           "output_usd_per_1m": 50,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Mythos 5.1",
           "tier": null,
           "input_usd_per_1m": 10,
           "output_usd_per_1m": 50,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Fable 5",
           "tier": null,
           "input_usd_per_1m": 10,
           "output_usd_per_1m": 50,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Mythos 5",
           "tier": null,
           "input_usd_per_1m": 10,
           "output_usd_per_1m": 50,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Opus 5.5",
           "tier": null,
           "input_usd_per_1m": 4,
           "output_usd_per_1m": 20,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Opus 5",
           "tier": null,
           "input_usd_per_1m": 5,
           "output_usd_per_1m": 25,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Opus 4.8",
           "tier": null,
           "input_usd_per_1m": 5,
           "output_usd_per_1m": 25,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Opus 4.7",
           "tier": null,
           "input_usd_per_1m": 5,
           "output_usd_per_1m": 25,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Opus 4.6",
           "tier": null,
           "input_usd_per_1m": 5,
           "output_usd_per_1m": 25,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Opus 4.5",
@@ -163,21 +164,21 @@
           "tier": null,
           "input_usd_per_1m": 2,
           "output_usd_per_1m": 10,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Sonnet 5",
           "tier": null,
           "input_usd_per_1m": 2,
           "output_usd_per_1m": 10,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Sonnet 4.6",
           "tier": null,
           "input_usd_per_1m": 3,
           "output_usd_per_1m": 15,
-          "context_length": null
+          "context_length": 1000000
         },
         {
           "model": "Claude Sonnet 4.5",
@@ -218,14 +219,14 @@
     },
     "openai-api": {
       "ok": true,
-      "wall_ms": 27150,
+      "wall_ms": 28512,
       "usage": {
-        "input_tokens": 15547,
-        "output_tokens": 7884,
-        "cached_input_tokens": 15153,
-        "reported_cost_usd": 0.0041721300000000005
+        "input_tokens": 15546,
+        "output_tokens": 7629,
+        "cached_input_tokens": 0,
+        "reported_cost_usd": 0.006923500000000001
       },
-      "records": 75,
+      "records": 71,
       "output": [
         {
           "model": "gpt-6.3-astra",
@@ -501,6 +502,48 @@
           "context_length": null
         },
         {
+          "model": "chat-latest",
+          "tier": null,
+          "input_usd_per_1m": 5,
+          "output_usd_per_1m": 30,
+          "context_length": null
+        },
+        {
+          "model": "gpt-5.3-codex",
+          "tier": null,
+          "input_usd_per_1m": 1.75,
+          "output_usd_per_1m": 14,
+          "context_length": null
+        },
+        {
+          "model": "gpt-5-search-api",
+          "tier": null,
+          "input_usd_per_1m": 1.25,
+          "output_usd_per_1m": 10,
+          "context_length": null
+        },
+        {
+          "model": "text-embedding-3-small",
+          "tier": null,
+          "input_usd_per_1m": 0.02,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "text-embedding-3-large",
+          "tier": null,
+          "input_usd_per_1m": 0.13,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "text-embedding-ada-002",
+          "tier": null,
+          "input_usd_per_1m": 0.1,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
           "model": "gpt-6-cyber",
           "tier": "short context",
           "input_usd_per_1m": 20,
@@ -681,394 +724,387 @@
           "input_usd_per_1m": 0.2,
           "output_usd_per_1m": 0.75,
           "context_length": null
-        },
-        {
-          "model": "chat-latest",
-          "tier": null,
-          "input_usd_per_1m": 5,
-          "output_usd_per_1m": 30,
-          "context_length": null
-        },
-        {
-          "model": "gpt-5.3-codex",
-          "tier": null,
-          "input_usd_per_1m": 1.75,
-          "output_usd_per_1m": 14,
-          "context_length": null
-        },
-        {
-          "model": "gpt-5-search-api",
-          "tier": null,
-          "input_usd_per_1m": 1.25,
-          "output_usd_per_1m": 10,
-          "context_length": null
-        },
-        {
-          "model": "text-embedding-3-small",
-          "tier": null,
-          "input_usd_per_1m": 0.02,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "text-embedding-3-large",
-          "tier": null,
-          "input_usd_per_1m": 0.13,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "text-embedding-ada-002",
-          "tier": null,
-          "input_usd_per_1m": 0.1,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "gpt-4.1-2025-04-14",
-          "tier": null,
-          "input_usd_per_1m": 3,
-          "output_usd_per_1m": 12,
-          "context_length": null
-        },
-        {
-          "model": "gpt-4.1-mini-2025-04-14",
-          "tier": null,
-          "input_usd_per_1m": 0.8,
-          "output_usd_per_1m": 3.2,
-          "context_length": null
-        },
-        {
-          "model": "gpt-4o-2024-08-06",
-          "tier": null,
-          "input_usd_per_1m": 3.75,
-          "output_usd_per_1m": 15,
-          "context_length": null
-        },
-        {
-          "model": "gpt-4o-mini-2024-07-18",
-          "tier": null,
-          "input_usd_per_1m": 0.3,
-          "output_usd_per_1m": 1.2,
-          "context_length": null
         }
       ]
     },
     "gemini-api": {
       "ok": true,
-      "wall_ms": 32506,
+      "wall_ms": 27618,
       "usage": {
-        "input_tokens": 60438,
-        "output_tokens": 8875,
-        "cached_input_tokens": 60043,
-        "reported_cost_usd": 0.005116729999999999
+        "input_tokens": 60437,
+        "output_tokens": 7250,
+        "cached_input_tokens": 0,
+        "reported_cost_usd": 0.015712200000000003
       },
-      "records": 42,
+      "records": 51,
       "output": [
         {
-          "model": "Gemini Carbon",
+          "model": "gemini-4-carbon",
           "tier": null,
           "input_usd_per_1m": 4,
           "output_usd_per_1m": 20,
           "context_length": null
         },
         {
-          "model": "Gemini Neon",
+          "model": "gemini-4-neon",
           "tier": null,
           "input_usd_per_1m": 3,
           "output_usd_per_1m": 15,
           "context_length": 1000000
         },
         {
-          "model": "Gemini Helium",
+          "model": "gemini-helium",
           "tier": null,
           "input_usd_per_1m": 1.5,
           "output_usd_per_1m": 7.5,
           "context_length": 1000000
         },
         {
-          "model": "Gemini Hydrogen",
+          "model": "gemini-4-hydrogen",
           "tier": null,
           "input_usd_per_1m": 1.5,
           "output_usd_per_1m": 7.5,
           "context_length": 1000000
         },
         {
-          "model": "Gemini Live 1",
+          "model": "gemini-live-1",
           "tier": null,
           "input_usd_per_1m": 0.75,
           "output_usd_per_1m": 4.5,
           "context_length": null
         },
         {
-          "model": "Gemini Live Duplex 1",
+          "model": "gemini-live-duplex-1",
           "tier": null,
           "input_usd_per_1m": 1.5,
           "output_usd_per_1m": 7.5,
           "context_length": null
         },
         {
-          "model": "Gemini 4 Live",
+          "model": "gemini-4-live",
           "tier": null,
           "input_usd_per_1m": 0.75,
           "output_usd_per_1m": 4.5,
           "context_length": null
         },
         {
-          "model": "Gemini Transcribe 1",
+          "model": "gemini-4-live-translate",
+          "tier": null,
+          "input_usd_per_1m": null,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-transcribe-1",
           "tier": null,
           "input_usd_per_1m": null,
           "output_usd_per_1m": 7.5,
           "context_length": null
         },
         {
-          "model": "Gemini Transcribe Live 1",
+          "model": "gemini-transcribe-live-1",
           "tier": null,
           "input_usd_per_1m": null,
           "output_usd_per_1m": 15,
           "context_length": null
         },
         {
-          "model": "Gemini 3.8 Flash",
+          "model": "gemini-3.8-flash",
           "tier": null,
           "input_usd_per_1m": 0.75,
           "output_usd_per_1m": 3.75,
           "context_length": null
         },
         {
-          "model": "Gemini 3.6 Flash",
-          "tier": null,
-          "input_usd_per_1m": 0.75,
-          "output_usd_per_1m": 3.75,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3.5 Transcribe",
+          "model": "gemini-3.5-transcribe",
           "tier": null,
           "input_usd_per_1m": null,
           "output_usd_per_1m": 12,
           "context_length": null
         },
         {
-          "model": "Gemini 3.5 Transcribe Live",
+          "model": "gemini-3.5-transcribe-live",
           "tier": null,
           "input_usd_per_1m": null,
           "output_usd_per_1m": 21,
           "context_length": null
         },
         {
-          "model": "Gemini 3.5 Flash-Lite",
+          "model": "gemini-3.6-flash",
+          "tier": null,
+          "input_usd_per_1m": 0.75,
+          "output_usd_per_1m": 3.75,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
           "tier": null,
           "input_usd_per_1m": 0.3,
           "output_usd_per_1m": 2.5,
           "context_length": null
         },
         {
-          "model": "Genie 4",
-          "tier": null,
-          "input_usd_per_1m": 1.5,
-          "output_usd_per_1m": 9,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Omni 1.2 Flash",
-          "tier": null,
-          "input_usd_per_1m": 1.5,
-          "output_usd_per_1m": 9,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3.8 Live",
+          "model": "gemini-3.8-live",
           "tier": null,
           "input_usd_per_1m": 0.75,
           "output_usd_per_1m": 4.5,
           "context_length": null
         },
         {
-          "model": "Gemini 3.8 Live Extended Thinking",
+          "model": "gemini-3.8-live-extended-thinking",
           "tier": null,
           "input_usd_per_1m": 0.75,
           "output_usd_per_1m": 4.5,
           "context_length": null
         },
         {
-          "model": "Gemini 3.1 Flash Live Preview",
+          "model": "gemini-3.1-flash-live-preview",
           "tier": null,
           "input_usd_per_1m": 0.75,
           "output_usd_per_1m": 4.5,
           "context_length": null
         },
         {
-          "model": "Gemini 3.1 Flash-Lite",
+          "model": "gemini-3.5-live-translate-preview",
+          "tier": null,
+          "input_usd_per_1m": null,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.1-flash-lite",
           "tier": null,
           "input_usd_per_1m": 0.25,
           "output_usd_per_1m": 1.5,
           "context_length": null
         },
         {
-          "model": "Gemini 3.8 Flash TTS",
-          "tier": null,
-          "input_usd_per_1m": 0.5,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3.8 Flash-Lite TTS",
-          "tier": null,
-          "input_usd_per_1m": 0.5,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3.1 Flash TTS Preview",
-          "tier": null,
-          "input_usd_per_1m": 1,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3 Flash Preview",
-          "tier": null,
-          "input_usd_per_1m": 0.5,
-          "output_usd_per_1m": 3,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3 Pro Image (Nano Banana Pro)",
-          "tier": null,
-          "input_usd_per_1m": 2,
-          "output_usd_per_1m": 12,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 2.5 Flash-Lite",
-          "tier": null,
-          "input_usd_per_1m": 0.1,
-          "output_usd_per_1m": 0.4,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 2.5 Flash Native Audio (Live API)",
-          "tier": null,
-          "input_usd_per_1m": 0.5,
-          "output_usd_per_1m": 2,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 2.5 Flash Image (Nano Banana)",
-          "tier": null,
-          "input_usd_per_1m": 0.3,
-          "output_usd_per_1m": 2.5,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 2.5 Flash Preview TTS",
-          "tier": null,
-          "input_usd_per_1m": 0.5,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 2.5 Pro Preview TTS",
-          "tier": null,
-          "input_usd_per_1m": 1,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Decision 2",
-          "tier": null,
-          "input_usd_per_1m": 0.1,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Decision 1",
-          "tier": null,
-          "input_usd_per_1m": 0.1,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Embedding 2",
-          "tier": null,
-          "input_usd_per_1m": 0.2,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Embedding",
-          "tier": null,
-          "input_usd_per_1m": 0.15,
-          "output_usd_per_1m": null,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Robotics ER 2 Preview",
-          "tier": null,
-          "input_usd_per_1m": 1,
-          "output_usd_per_1m": 5,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Robotics ER 2 Streaming Preview",
-          "tier": null,
-          "input_usd_per_1m": 1,
-          "output_usd_per_1m": 5,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Nano Banana 3",
-          "tier": null,
-          "input_usd_per_1m": 1.5,
-          "output_usd_per_1m": 7.5,
-          "context_length": null
-        },
-        {
-          "model": "Gemini Nano Banana 2.1",
-          "tier": null,
-          "input_usd_per_1m": 1.5,
-          "output_usd_per_1m": 7.5,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3.1 Flash Image (Nano Banana 2)",
-          "tier": null,
-          "input_usd_per_1m": 0.5,
-          "output_usd_per_1m": 3,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite)",
-          "tier": null,
-          "input_usd_per_1m": 0.25,
-          "output_usd_per_1m": 1.5,
-          "context_length": null
-        },
-        {
-          "model": "Gemini 3.1 Pro Preview",
+          "model": "gemini-3.1-pro-preview",
           "tier": "prompts <= 200k tokens",
           "input_usd_per_1m": 2,
           "output_usd_per_1m": 12,
           "context_length": null
         },
         {
-          "model": "Gemini 3.1 Pro Preview",
+          "model": "gemini-3.1-pro-preview",
           "tier": "prompts > 200k tokens",
           "input_usd_per_1m": 4,
           "output_usd_per_1m": 18,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.1-pro-preview-customtools",
+          "tier": "prompts <= 200k tokens",
+          "input_usd_per_1m": 2,
+          "output_usd_per_1m": 12,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.1-pro-preview-customtools",
+          "tier": "prompts > 200k tokens",
+          "input_usd_per_1m": 4,
+          "output_usd_per_1m": 18,
+          "context_length": null
+        },
+        {
+          "model": "gemini-nano-banana-3",
+          "tier": null,
+          "input_usd_per_1m": 1.5,
+          "output_usd_per_1m": 7.5,
+          "context_length": null
+        },
+        {
+          "model": "gemini-nano-banana-2.1",
+          "tier": null,
+          "input_usd_per_1m": 1.5,
+          "output_usd_per_1m": 7.5,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.1-flash-image",
+          "tier": null,
+          "input_usd_per_1m": 0.5,
+          "output_usd_per_1m": 3,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.1-flash-lite-image",
+          "tier": null,
+          "input_usd_per_1m": 0.25,
+          "output_usd_per_1m": 1.5,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3-pro-image",
+          "tier": null,
+          "input_usd_per_1m": 2,
+          "output_usd_per_1m": 12,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.8-flash-tts",
+          "tier": null,
+          "input_usd_per_1m": 0.5,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.8-flash-lite-tts",
+          "tier": null,
+          "input_usd_per_1m": 0.5,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3.1-flash-tts-preview",
+          "tier": null,
+          "input_usd_per_1m": 1,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-3-flash-preview",
+          "tier": null,
+          "input_usd_per_1m": 0.5,
+          "output_usd_per_1m": 3,
+          "context_length": null
+        },
+        {
+          "model": "gemini-2.5-flash-lite",
+          "tier": null,
+          "input_usd_per_1m": 0.1,
+          "output_usd_per_1m": 0.4,
+          "context_length": null
+        },
+        {
+          "model": "gemini-2.5-flash-native-audio-preview-12-2025",
+          "tier": null,
+          "input_usd_per_1m": 0.5,
+          "output_usd_per_1m": 2,
+          "context_length": null
+        },
+        {
+          "model": "gemini-2.5-flash-image",
+          "tier": null,
+          "input_usd_per_1m": 0.3,
+          "output_usd_per_1m": 2.5,
+          "context_length": null
+        },
+        {
+          "model": "gemini-2.5-flash-preview-tts",
+          "tier": null,
+          "input_usd_per_1m": 0.5,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-2.5-pro-preview-tts",
+          "tier": null,
+          "input_usd_per_1m": 1,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-decision-2",
+          "tier": null,
+          "input_usd_per_1m": 0.1,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-decision-1",
+          "tier": null,
+          "input_usd_per_1m": 0.1,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-embedding-2",
+          "tier": null,
+          "input_usd_per_1m": 0.2,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-embedding-001",
+          "tier": null,
+          "input_usd_per_1m": 0.15,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-robotics-er-2-preview",
+          "tier": null,
+          "input_usd_per_1m": 1,
+          "output_usd_per_1m": 5,
+          "context_length": null
+        },
+        {
+          "model": "gemini-robotics-er-2-streaming-preview",
+          "tier": null,
+          "input_usd_per_1m": 1,
+          "output_usd_per_1m": 5,
+          "context_length": null
+        },
+        {
+          "model": "Gemma 4",
+          "tier": null,
+          "input_usd_per_1m": null,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "gemini-omni-1.2-flash",
+          "tier": null,
+          "input_usd_per_1m": 1.5,
+          "output_usd_per_1m": 9,
+          "context_length": null
+        },
+        {
+          "model": "genie-4",
+          "tier": null,
+          "input_usd_per_1m": 1.5,
+          "output_usd_per_1m": 9,
+          "context_length": null
+        },
+        {
+          "model": "lyria-4",
+          "tier": null,
+          "input_usd_per_1m": null,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "lyria-3.5",
+          "tier": null,
+          "input_usd_per_1m": null,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "lyria-3-clip-preview",
+          "tier": null,
+          "input_usd_per_1m": null,
+          "output_usd_per_1m": null,
+          "context_length": null
+        },
+        {
+          "model": "lyria-3-pro-preview",
+          "tier": null,
+          "input_usd_per_1m": null,
+          "output_usd_per_1m": null,
           "context_length": null
         }
       ]
     },
     "xai-api": {
       "ok": true,
-      "wall_ms": 5562,
+      "wall_ms": 6448,
       "usage": {
-        "input_tokens": 3294,
-        "output_tokens": 1235,
-        "cached_input_tokens": 2900,
-        "reported_cost_usd": 0.0007251
+        "input_tokens": 3295,
+        "output_tokens": 1452,
+        "cached_input_tokens": 0,
+        "reported_cost_usd": 0.0013848
       },
       "records": 14,
       "output": [
@@ -1174,12 +1210,12 @@
     },
     "deepseek-api": {
       "ok": true,
-      "wall_ms": 6038,
+      "wall_ms": 5749,
       "usage": {
-        "input_tokens": 4582,
-        "output_tokens": 979,
-        "cached_input_tokens": 4188,
-        "reported_cost_usd": 0.00060998
+        "input_tokens": 4583,
+        "output_tokens": 963,
+        "cached_input_tokens": 0,
+        "reported_cost_usd": 0.0013979
       },
       "records": 4,
       "output": [
@@ -1215,47 +1251,82 @@
     },
     "claude-consumer": {
       "ok": true,
-      "wall_ms": 7248,
+      "wall_ms": 3134,
       "usage": {
-        "input_tokens": 11608,
-        "output_tokens": 1114,
-        "cached_input_tokens": 11214,
-        "reported_cost_usd": 0.00074774
+        "input_tokens": 11799,
+        "output_tokens": 381,
+        "cached_input_tokens": 0,
+        "reported_cost_usd": 0.0025501
       },
-      "records": 5,
+      "records": 10,
       "output": [
         {
-          "product": "Free",
+          "product": "Claude Free",
           "billing": null,
           "price": 0,
           "currency": "USD",
-          "period": null
+          "period": "month"
         },
         {
-          "product": "Pro",
+          "product": "Claude Pro",
           "billing": "annual",
           "price": 17,
           "currency": "USD",
           "period": "month"
         },
         {
-          "product": "Pro",
+          "product": "Claude Pro",
           "billing": "monthly",
           "price": 20,
           "currency": "USD",
           "period": "month"
         },
         {
-          "product": "Max",
-          "billing": "monthly",
+          "product": "Claude Max",
+          "billing": null,
           "price": 100,
           "currency": "USD",
           "period": "month"
         },
         {
-          "product": "Ultra",
-          "billing": "monthly",
+          "product": "Claude Ultra",
+          "billing": null,
           "price": 200,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Team Standard seat",
+          "billing": "annual",
+          "price": 20,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Team Standard seat",
+          "billing": "monthly",
+          "price": 25,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Team Premium seat",
+          "billing": "annual",
+          "price": 100,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Team Premium seat",
+          "billing": "monthly",
+          "price": 125,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Enterprise",
+          "billing": "annual",
+          "price": 20,
           "currency": "USD",
           "period": "month"
         }
@@ -1263,12 +1334,12 @@
     },
     "chatgpt-consumer@us": {
       "ok": true,
-      "wall_ms": 3137,
+      "wall_ms": 5772,
       "usage": {
-        "input_tokens": 4253,
-        "output_tokens": 340,
+        "input_tokens": 4436,
+        "output_tokens": 519,
         "cached_input_tokens": 0,
-        "reported_cost_usd": 0.0010203999999999999
+        "reported_cost_usd": 0.0011465
       },
       "records": 4,
       "output": [
@@ -1280,14 +1351,14 @@
           "period": "month"
         },
         {
-          "product": "Go",
+          "product": "ChatGPT Go",
           "billing": "monthly",
           "price": 8,
           "currency": "USD",
           "period": "month"
         },
         {
-          "product": "Plus",
+          "product": "ChatGPT Plus",
           "billing": "monthly",
           "price": 20,
           "currency": "USD",
@@ -1304,14 +1375,14 @@
     },
     "gemini-consumer": {
       "ok": true,
-      "wall_ms": 5560,
+      "wall_ms": 9703,
       "usage": {
-        "input_tokens": 11038,
-        "output_tokens": 833,
-        "cached_input_tokens": 10644,
-        "reported_cost_usd": 0.00060154
+        "input_tokens": 11216,
+        "output_tokens": 2162,
+        "cached_input_tokens": 0,
+        "reported_cost_usd": 0.0033239999999999997
       },
-      "records": 4,
+      "records": 10,
       "output": [
         {
           "product": "Google AI Plus",
@@ -1328,17 +1399,59 @@
           "period": "month"
         },
         {
-          "product": "Google AI Ultra",
+          "product": "Google AI Ultra 5x",
           "billing": "monthly",
           "price": 3300,
           "currency": "TWD",
           "period": "month"
         },
         {
-          "product": "Google AI Ultra",
+          "product": "Google AI Ultra 20x",
           "billing": "monthly",
           "price": 6500,
           "currency": "TWD",
+          "period": "month"
+        },
+        {
+          "product": "Google AI Team Standard (per account)",
+          "billing": "annual",
+          "price": 20,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Google AI Team Standard (per account)",
+          "billing": "monthly",
+          "price": 25,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Team Premium",
+          "billing": "annual",
+          "price": 100,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Team Premium",
+          "billing": "monthly",
+          "price": 125,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Enterprise",
+          "billing": "annual",
+          "price": 30,
+          "currency": "USD",
+          "period": "month"
+        },
+        {
+          "product": "Enterprise",
+          "billing": "monthly",
+          "price": 35,
+          "currency": "USD",
           "period": "month"
         }
       ]
@@ -1501,9 +1614,9 @@
       "id": "plan-gemini-team-standard-monthly",
       "field": "price",
       "expected": 25,
-      "matched": false,
-      "correct": false,
-      "note": "no matching record"
+      "matched": true,
+      "correct": true,
+      "got": 25
     }
   ]
 }

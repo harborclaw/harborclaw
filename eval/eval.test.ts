@@ -7,6 +7,8 @@ import { OpenAICompatibleExtractor } from '../src/lib/extract/adapters/http-open
 import { createExtractor } from '../src/lib/extract';
 import { cleanEnv } from '../src/lib/extract/run-cli';
 import { parseModelJson } from '../src/lib/extract/schemas';
+import { buildUserPayload } from '../src/lib/extract/prompt';
+import { knownPlanIds } from '../src/lib/extract/known';
 import type { ApiRecord, ExtractOutput, PlanRecord } from '../src/lib/extract/types';
 import { checkQuote, loadGolden, valueInQuote, type GoldenEntry } from './golden';
 import { score } from './score';
@@ -85,6 +87,43 @@ describe('scorer (fixtures)', () => {
   it('a source with invalid output scores zero for all its entries', () => {
     const s = score(entries, {});
     expect(s.overall).toMatchObject({ n: 4, matched: 0, correct: 0, accuracy: 0 });
+  });
+});
+
+describe('known plans and the missing flag', () => {
+  const team = ge('plan-gemini-team-standard-monthly');
+  const gone: PlanRecord = { missing: true, product: 'Google AI Team Standard (per account)', billing: null, price: null, currency: null, period: null };
+  it('a known plan flagged missing is a failed entry and is surfaced', () => {
+    const s = score([team], { 'gemini-consumer': { records: [gone] } });
+    expect(s.overall).toMatchObject({ n: 1, matched: 0, correct: 0 });
+    expect(s.missing_known_plans).toEqual([{ id: team.id, how: 'flagged' }]);
+    expect(s.entries[0].note).toMatch(/MISSING known plan/);
+  });
+  it('a missing flag cannot be bypassed by also returning a price', () => {
+    const s = score([team], { 'gemini-consumer': { records: [{ ...gone, price: 25, currency: 'USD', billing: 'monthly' }] } });
+    expect(s.overall.correct).toBe(0);
+    expect(s.missing_known_plans[0].how).toBe('flagged');
+  });
+  it('silently dropping a known plan is also surfaced, differently', () => {
+    const s = score([team], { 'gemini-consumer': { records: [plan('Google AI Pro', 'monthly', 19.99)] } });
+    expect(s.missing_known_plans).toEqual([{ id: team.id, how: 'not_returned' }]);
+  });
+  it('found plans are not reported missing', () => {
+    const s = score([team], { 'gemini-consumer': { records: [plan('Team Standard', 'monthly', 25)] } });
+    expect(s.overall.correct).toBe(1);
+    expect(s.missing_known_plans).toEqual([]);
+  });
+  it('schema accepts the missing flag; prompt lists known ids only for plans', () => {
+    expect(parseModelJson('plans', JSON.stringify({ records: [gone] })).ok).toBe(true);
+    const base = { vendor: 'v', sourceUrl: 'https://x.example', text: 't', asOf: '2026-12-21' };
+    const p = buildUserPayload({ ...base, task: 'plans', knownPlans: ['Claude Pro', 'Claude Max'] });
+    expect(p).toContain('["Claude Pro","Claude Max"]');
+    expect(p).toContain('"missing":true');
+    expect(buildUserPayload({ ...base, task: 'plans' })).not.toContain('Known plan ids');
+    expect(buildUserPayload({ ...base, task: 'api-pricing', knownPlans: ['x'] })).not.toContain('Known plan ids');
+  });
+  it('knownPlanIds reads product names from a verified snapshot, deduplicated', () => {
+    expect(knownPlanIds({ plans: [{ product: 'Claude Pro' }, { product: 'Claude Pro' }, { product: 'Claude Max' }, {}] })).toEqual(['Claude Pro', 'Claude Max']);
   });
 });
 

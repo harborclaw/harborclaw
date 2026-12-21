@@ -17,7 +17,7 @@ export const OUTPUT_SCHEMAS: Record<Task, object> = {
       type: 'object', additionalProperties: false,
       required: ['product', 'billing', 'price', 'currency', 'period'],
       properties: {
-        product: { type: 'string', minLength: 1 }, billing: { enum: ['monthly', 'annual', null] }, price: num,
+        missing: { type: 'boolean' }, product: { type: 'string', minLength: 1 }, billing: { enum: ['monthly', 'annual', null] }, price: num,
         currency: { type: ['string', 'null'], pattern: '^[A-Z]{3}$' }, period: { enum: ['month', 'year', null] },
       },
     } } },
