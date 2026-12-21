@@ -53,6 +53,13 @@ ${plans(l)}
 - **Pour Over：一個組織或團隊。** 透過 License Key 授權一個組織或團隊在工作中使用，最多 5 人、最多 5 個 License Key 啟用。仍不可把內容本身轉售或公開散布。
 - 內容的著作權屬於我。你取得的是使用授權，不是所有權。
 
+## 授權補充
+
+- **Pour Over 的 repo 邀請與團隊使用。** GitHub repo 邀請只發給 1 個帳號，也就是買家的帳號，與 Polar 一次邀請一個帳號的做法一致。買家團隊最多 5 人可以使用下載的檔案。
+- **Drip 與 Americano 僅限個人、非商業使用。** 商業使用或團隊使用（最多 5 人）需要 Pour Over。
+- **訂閱或卡片結束後。** 你保有用這些內容做出的成果。已下載的檔案你可以繼續修改，但不可再散布。已下載的副本維持取得當時的原授權。
+- **Americano 的新高管崗位卡搶先看。** 以 Polar 的檔案下載（File Downloads）權益提供，方式與每月成本報告相同。
+
 ## 公開資料與網站內容
 
 - 雷達上的公開價格與方案資料，以 **CC BY 4.0** 授權，需標示「Harborclaw (harborclaw.ai)」。每筆資料都附來源連結與驗證日。
@@ -118,6 +125,13 @@ We promise the items listed in the table. We do not promise other features or an
 - **Drip and Americano: personal licence for one person.** That person may use it on any number of their own devices. No sharing: you may not share the access or key, redistribute the repo contents or reports, or resell them.
 - **Pour Over: one organization or team.** The licence key lets one organization or team use the content in its work, for up to 5 people and up to 5 licence key activations. You still may not resell or publicly redistribute the content itself.
 - The content stays mine. You get a licence to use it, not ownership.
+
+## Licence details
+
+- **Pour Over repo invite and team use.** The GitHub repo invite goes to 1 account, the buyer's. This matches Polar's one-account invite. Up to 5 people on the buyer's team may use the downloaded files.
+- **Drip and Americano are for personal, non-commercial use only.** Commercial use, or use by a team (up to 5 people), needs Pour Over.
+- **After a subscription or pass ends.** You keep the outputs you made with the content. You may keep modifying the files you already have, but you may not redistribute them. Copies you already downloaded keep their original licence.
+- **Americano early access to new exec role cards.** It is delivered through a Polar File Downloads benefit, the same way as the monthly cost report.
 
 ## Public data and site content
 

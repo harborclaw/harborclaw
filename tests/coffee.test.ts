@@ -83,4 +83,11 @@ describe.each(['en', 'zh-tw'])('/%s/coffee/ Roaster removed, delivery stated', (
     expect(h).toContain(l === 'en' ? "GitHub repository access benefit" : 'GitHub repository access 權益');
     expect(h).toContain(l === 'en' ? 'Polar customer portal' : 'Polar 客戶入口');
   });
+  it('Americano: role-card early access is a Polar file download, right after the cost report line', () => {
+    const report = h.indexOf(l === 'en' ? 'cross-model cost report' : '跨模型成本實測');
+    const cards = h.indexOf(l === 'en' ? 'delivered as a Polar file download, the same way as the monthly report' : '和每月報告一樣以 Polar 檔案下載提供');
+    expect(report).toBeGreaterThan(0);
+    expect(cards).toBeGreaterThan(report);
+    expect(cards - report).toBeLessThan(400);
+  });
 });

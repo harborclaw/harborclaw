@@ -72,6 +72,15 @@ describe('legal pages', () => {
     expect(r).toMatch(/within 7 days/);
     expect(r).toMatch(/not refundable after the 14 days/);
   });
+  it('the four 2026-12-21 clauses are in Terms (en and zh-tw), with the date unchanged', () => {
+    const en = legalBody('terms', 'en'), zh = legalBody('terms', 'zh-tw');
+    expect(en).toMatch(/The GitHub repo invite goes to 1 account, the buyer's\. This matches Polar's one-account invite\. Up to 5 people on the buyer's team may use the downloaded files/);
+    expect(en).toMatch(/Drip and Americano are for personal, non-commercial use only\.\*\* Commercial use, or use by a team \(up to 5 people\), needs Pour Over/);
+    expect(en).toMatch(/You keep the outputs you made[\s\S]*keep modifying the files you already have, but you may not redistribute them[\s\S]*keep their original licence/);
+    expect(en).toMatch(/early access to new exec role cards[\s\S]*Polar File Downloads benefit, the same way as the monthly cost report/);
+    for (const x of ['只發給 1 個帳號，也就是買家的帳號', '買家團隊最多 5 人可以使用下載的檔案', '僅限個人、非商業使用', '商業使用或團隊使用（最多 5 人）需要 Pour Over', '你保有用這些內容做出的成果', '可以繼續修改，但不可再散布', '維持取得當時的原授權', '以 Polar 的檔案下載（File Downloads）權益提供，方式與每月成本報告相同']) expect(zh).toContain(x);
+    expect(LEGAL_UPDATED).toBe('2026-12-21');
+  });
   it('decided points are in the text (zh-tw)', () => {
     const t = legalBody('terms', 'zh-tw'), p = legalBody('privacy', 'zh-tw'), r = legalBody('refund', 'zh-tw');
     for (const x of ['每年自動續約', '任意數量裝置', '最多 5 人', '保留所有權利', '台北地方法院', '至少 14 天']) expect(t).toContain(x);
