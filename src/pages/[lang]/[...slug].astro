@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Calculator from '../../components/Calculator.astro';
 import Coffee from '../../components/Coffee.astro';
+import Radar from '../../components/Radar.astro';
 import { SITE_NAME, type Locale } from '../../config/site';
 import { ui } from '../../i18n/ui';
 import { apiPrices, changes, maxDate, plans } from '../../lib/data';
@@ -36,9 +37,11 @@ if (page.kind === 'insight') jsonld.push(insightArticle(lang, INSIGHTS_SECTION, 
 const html = renderMarkdown(page.markdown(lang));
 const feed = page.kind === 'changes' ? `/${lang}/changes/feed.xml` : null;
 ---
-<Base page={page} lang={lang} jsonld={jsonld} wide={page.kind === 'coffee'} hideTitle={page.kind === 'coffee'}>
+<Base page={page} lang={lang} jsonld={jsonld} wide={page.kind === 'coffee' || page.kind === 'radar' || page.kind === 'calculator'} hideTitle={page.kind === 'coffee'}>
   {page.kind === 'coffee' ? (
     <Coffee lang={lang} />
+  ) : page.kind === 'radar' ? (
+    <Radar lang={lang} />
   ) : page.kind === 'calculator' ? (
     <Calculator lang={lang} />
   ) : (
