@@ -52,9 +52,9 @@
       "confidence": "high"
     },
     {
-      "id": "anthropic-claude-max-5x-monthly",
+      "id": "anthropic-claude-max-monthly",
       "vendor": "Anthropic",
-      "product": "Claude Max 5x",
+      "product": "Claude Max",
       "price": 100,
       "currency": "USD",
       "period": "month",
@@ -64,12 +64,13 @@
       "observed_at": "2026-12-21",
       "verified_at": "2026-12-21",
       "verification": "auto",
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "Visible plan name \"Max\" (\"5x Pro usage\"). The page's data-plan attribute key is max_5x_monthly."
     },
     {
-      "id": "anthropic-claude-max-20x-monthly",
+      "id": "anthropic-claude-ultra-monthly",
       "vendor": "Anthropic",
-      "product": "Claude Max 20x",
+      "product": "Claude Ultra",
       "price": 200,
       "currency": "USD",
       "period": "month",
@@ -79,7 +80,8 @@
       "observed_at": "2026-12-21",
       "verified_at": "2026-12-21",
       "verification": "auto",
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "Visible plan name \"Ultra\" (\"10x Pro usage every week\"). The page's data-plan attribute key is max_20x_monthly."
     }
   ]
 }

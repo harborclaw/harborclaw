@@ -29,12 +29,13 @@ if (page.kind === 'calculator') jsonld.push(softwareApplication(lang, { name: `$
 
 const html = renderMarkdown(page.markdown(lang));
 const calcModels = page.kind === 'calculator'
-  ? [...new Set(apiPrices().map((r) => `${r.vendor}|${r.model}|${r.tier ?? ''}`))].map((k) => {
-      const [vendor, model, tier] = k.split('|');
-      const rows = apiPrices().filter((r) => r.vendor === vendor && r.model === model && (r.tier ?? '') === tier);
+  ? [...new Set(apiPrices().map((r) => `${r.vendor}|${r.model}|${r.tier ?? ''}|${r.effective_from ?? ''}|${r.effective_until ?? ''}`))].map((k) => {
+      const [vendor, model, tier, from, until] = k.split('|');
+      const rows = apiPrices().filter((r) => r.vendor === vendor && r.model === model && (r.tier ?? '') === tier && (r.effective_from ?? '') === from && (r.effective_until ?? '') === until);
+      const when = from ? `from ${from}` : until ? `until ${until}` : '';
       const inp = rows.find((r) => r.unit === 'per_1m_input_tokens');
       const out = rows.find((r) => r.unit === 'per_1m_output_tokens');
-      return inp && out ? { label: `${vendor} ${model}${tier ? ` (${tier})` : ''}`, input: inp.price, output: out.price } : null;
+      return inp && out ? { label: `${vendor} ${model}${tier ? ` (${tier})` : ''}${when ? ` [${when}]` : ''}`, input: inp.price, output: out.price } : null;
     }).filter(Boolean)
   : [];
 const feed = page.kind === 'changes' ? `/${lang}/changes/feed.xml` : null;

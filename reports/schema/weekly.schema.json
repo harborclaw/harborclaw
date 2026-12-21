@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harborclaw.ai/schema/v1/weekly.schema.json",
+  "title": "Harborclaw weekly report (contract for Orpheus)",
+  "description": "A metric whose data source is missing is null. Never a fake 0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["week_ending", "generated_at", "site_revision", "human_interventions", "intervention_notes", "radar", "agents", "product", "traffic", "coffee"],
+  "$defs": {
+    "int": { "type": ["integer", "null"], "minimum": 0 },
+    "num": { "type": ["number", "null"], "minimum": 0 }
+  },
+  "properties": {
+    "week_ending": { "type": "string", "format": "date", "description": "Asia/Taipei date, YYYY-MM-DD." },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "site_revision": { "type": ["string", "null"], "description": "Git commit of the site this report describes." },
+    "human_interventions": { "$ref": "#/$defs/int" },
+    "intervention_notes": { "type": ["string", "null"] },
+    "radar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["price_down", "price_up", "rate_limit_changes", "new_or_retired_models", "items"],
+      "properties": {
+        "price_down": { "$ref": "#/$defs/int" },
+        "price_up": { "$ref": "#/$defs/int" },
+        "rate_limit_changes": { "$ref": "#/$defs/int" },
+        "new_or_retired_models": { "$ref": "#/$defs/int" },
+        "items": {
+          "type": "array",
+          "description": "Items without source_url are not counted, so source_url is required here.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "model", "change", "source_url", "observed_at"],
+            "properties": {
+              "provider": { "type": "string" },
+              "model": { "type": "string" },
+              "change": { "type": "string" },
+              "source_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+              "observed_at": { "type": "string", "format": "date" }
+            }
+          }
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prs_opened", "prs_merged", "prs_reverted", "jobs_failed"],
+      "properties": {
+        "prs_opened": { "$ref": "#/$defs/int" },
+        "prs_merged": { "$ref": "#/$defs/int" },
+        "prs_reverted": { "$ref": "#/$defs/int" },
+        "jobs_failed": { "$ref": "#/$defs/int" }
+      }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calculator_runs", "template_downloads", "confirmed_subscribers"],
+      "properties": {
+        "calculator_runs": { "$ref": "#/$defs/int" },
+        "template_downloads": { "$ref": "#/$defs/int" },
+        "confirmed_subscribers": { "$ref": "#/$defs/int" }
+      }
+    },
+    "traffic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bot_filter", "sessions_by_locale", "locales_unlocked"],
+      "properties": {
+        "bot_filter": { "type": ["string", "null"], "description": "Which bot filter produced the session numbers." },
+        "sessions_by_locale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["en", "zh-Hant", "zh-Hans", "ja", "th"],
+          "properties": {
+            "en": { "$ref": "#/$defs/int" },
+            "zh-Hant": { "$ref": "#/$defs/int" },
+            "zh-Hans": { "$ref": "#/$defs/int" },
+            "ja": { "$ref": "#/$defs/int" },
+            "th": { "$ref": "#/$defs/int" }
+          }
+        },
+        "locales_unlocked": { "type": ["array", "null"], "items": { "type": "string" } }
+      }
+    },
+    "coffee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["drip_cups", "americano_cups", "pour_over_cups", "amount_usd", "api_cost_usd_per_day", "radar_runway_days"],
+      "properties": {
+        "drip_cups": { "$ref": "#/$defs/int" },
+        "americano_cups": { "$ref": "#/$defs/int" },
+        "pour_over_cups": { "$ref": "#/$defs/int" },
+        "amount_usd": { "$ref": "#/$defs/num", "description": "USD Polar actually received that week, monthly plus annual, excluding Roaster. No rounding." },
+        "api_cost_usd_per_day": { "$ref": "#/$defs/num", "description": "Radar's measured daily API cost. null until wired up." },
+        "radar_runway_days": { "$ref": "#/$defs/int", "description": "floor(amount_usd / api_cost_usd_per_day) only when amount_usd is a number and api_cost_usd_per_day > 0; otherwise null." }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "source_url": "https://claude.com/pricing",
+  "extracted_by": "deterministic:data-plan",
+  "plans": [
+    {
+      "product": "Claude Free",
+      "billing": "monthly",
+      "segment": "consumer",
+      "price": 0,
+      "currency": "USD",
+      "period": "month"
+    },
+    {
+      "product": "Claude Pro",
+      "billing": "annual",
+      "segment": "consumer",
+      "price": 17,
+      "currency": "USD",
+      "period": "month",
+      "price_total": 200
+    },
+    {
+      "product": "Claude Pro",
+      "billing": "monthly",
+      "segment": "consumer",
+      "price": 20,
+      "currency": "USD",
+      "period": "month"
+    },
+    {
+      "product": "Claude Max",
+      "billing": "monthly",
+      "segment": "consumer",
+      "price": 100,
+      "currency": "USD",
+      "period": "month"
+    },
+    {
+      "product": "Claude Ultra",
+      "billing": "monthly",
+      "segment": "consumer",
+      "price": 200,
+      "currency": "USD",
+      "period": "month"
+    },
+    {
+      "product": "Claude Team Standard (per seat)",
+      "billing": "annual",
+      "segment": "team",
+      "price": 20,
+      "currency": "USD",
+      "period": "month"
+    },
+    {
+      "product": "Claude Team Standard (per seat)",
+      "billing": "monthly",
+      "segment": "team",
+      "price": 25,
+      "currency": "USD",
+      "period": "month"
+    },
+    {
+      "product": "Claude Team Premium (per seat)",
+      "billing": "annual",
+      "segment": "team",
+      "price": 100,
+      "currency": "USD",
+      "period": "month"
+    },
+    {
+      "product": "Claude Team Premium (per seat)",
+      "billing": "monthly",
+      "segment": "team",
+      "price": 125,
+      "currency": "USD",
+      "period": "month"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "sources": {
+    "anthropic-api": {
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "sha256_raw": "6a0af8753acf19844612b1de8a4594c15db72301e46071c5ddb196ab93c4e99f",
+      "sha256_content": "5ce8df928c87070fed5bc3caf70e616a281e9d1f5bbb6f493b0ff63d31a683bb",
+      "bytes": 40321,
+      "fetched_at": "2026-12-21T01:27:23.648Z",
+      "http_status": 200
+    },
+    "openai-api": {
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "sha256_raw": "989a130e835d578177551c3cad14b97d1294fa60763c2d98fb02d67d06ddac86",
+      "sha256_content": "a766aff6a91be60f1deacbe7728f2db43954868e99479decfb6fa90bdb1413cd",
+      "bytes": 28205,
+      "fetched_at": "2026-12-21T01:20:51.481Z",
+      "http_status": 200,
+      "etag": "W/\"687e6c0274669d09f32eecc4f8f018ab\"",
+      "last_modified": "Sun, 20 Dec 2026 23:05:33 GMT"
+    },
+    "gemini-api": {
+      "url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+      "sha256_raw": "c0866e9257fed36f8dbc1bfbaaefbd4a81c46d0194304b92fe1843b653d5dde8",
+      "sha256_content": "408537cd29c4b7308466a6b91db3478823319f3a7e5f16bbcc8bda5e653edb24",
+      "bytes": 123600,
+      "fetched_at": "2026-12-21T01:27:29.921Z",
+      "http_status": 200
+    },
+    "xai-api": {
+      "url": "https://docs.x.ai/docs/models.md",
+      "sha256_raw": "257db3a3d0de497652903de835b580a1c2edfdb8cac09001761b0a656a92db6c",
+      "sha256_content": "30ce5d02d68aae3d68eefb4c57b0d1afdae4169754d161476a2ee9d41697250c",
+      "bytes": 5082,
+      "fetched_at": "2026-12-21T01:27:32.524Z",
+      "http_status": 200
+    },
+    "deepseek-api": {
+      "url": "https://api-docs.deepseek.com/quick_start/pricing.md",
+      "sha256_raw": "e5f18d857630b2fbd0379a2ef805c298bf95f1cdcdaa20d46616a71958022f66",
+      "sha256_content": "890c97f5c7c69574c1f43742cab42feffe36c147a615aade99764163bdefb113",
+      "bytes": 15612,
+      "fetched_at": "2026-12-21T01:21:01.232Z",
+      "http_status": 200,
+      "etag": "\"6f856dd0a6fea58c0d8f9bf273e2f165\"",
+      "last_modified": "Mon, 14 Dec 2026 11:40:41 GMT"
+    },
+    "claude-consumer": {
+      "url": "https://claude.com/pricing",
+      "sha256_raw": "535d8d8d85a133ea5a3610c785072681d25a04672b16d9b3d91405dbcb837e1f",
+      "sha256_content": "9a95efc5457a19d77307cc8c547b741792029ce1215749d9bfa511002b1ea43d",
+      "bytes": 1500667,
+      "fetched_at": "2026-12-21T01:27:37.093Z",
+      "http_status": 200,
+      "last_modified": "Mon, 21 Dec 2026 01:27:31 GMT"
+    },
+    "chatgpt-consumer": {
+      "url": "https://chatgpt.com/pricing",
+      "sha256_raw": "5a8e2b257eb5749703811df4afa71e8e98bcc0aec65242ec819c31b8ccad4ae2",
+      "sha256_content": "80b937d63f61263b451bc0455817b230d533e32e67960958aad120105fbdb793",
+      "bytes": 347927,
+      "fetched_at": "2026-12-21T01:27:39.353Z",
+      "http_status": 200
+    },
+    "gemini-consumer": {
+      "url": "https://gemini.google/subscriptions/",
+      "sha256_raw": "e340cd82b919b2fc9ff7389f33da8877d12b8a0bdc6d8153f4f2f77c50f1f384",
+      "sha256_content": "8950b4df05c629835a3511d8ce4ba402b73b372289d665686c577d84db615754",
+      "bytes": 302353,
+      "fetched_at": "2026-12-21T01:27:41.799Z",
+      "http_status": 200
+    }
+  }
+}

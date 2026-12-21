@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "created": "2026-12-21",
+  "description": "Hand-labeled from official sources fetched on 2026-12-21 from Taiwan. Values only where the source prints them; pending_us_fetch entries have no expected value yet.",
+  "entries": [
+    {
+      "id": "api-anthropic-fable-5-2-input",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "anthropic-api",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "vendor": "Anthropic",
+      "model": "Claude Fable 5.2",
+      "tier": null,
+      "field": "input_per_1m",
+      "value": 8,
+      "currency": "USD",
+      "quote": "| Claude Fable 5.2 | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok<sup>1</sup> | $40 / MTok |"
+    },
+    {
+      "id": "api-anthropic-fable-5-2-output",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "anthropic-api",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "vendor": "Anthropic",
+      "model": "Claude Fable 5.2",
+      "tier": null,
+      "field": "output_per_1m",
+      "value": 40,
+      "currency": "USD",
+      "quote": "| Claude Fable 5.2 | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok<sup>1</sup> | $40 / MTok |"
+    },
+    {
+      "id": "api-anthropic-haiku-5-5-lte100k-input",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "anthropic-api",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "vendor": "Anthropic",
+      "model": "Claude Haiku 5.5",
+      "tier": "up to 100,000 tokens",
+      "field": "input_per_1m",
+      "value": 0.1,
+      "currency": "USD",
+      "quote": "| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok |",
+      "tier_keywords": [
+        "up to 100,000",
+        "up to 100k",
+        "<= 100,000",
+        "≤ 100,000",
+        "≤100,000",
+        "under 100,000",
+        "under 100k"
+      ],
+      "ambiguity": "Haiku 5.5 has two rows split by prompt length. The golden value is the up-to-100,000-token row."
+    },
+    {
+      "id": "api-openai-gpt-6-luna-input",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "openai-api",
+      "source_url": "https://developers.openai.com/api/docs/pricing.md",
+      "vendor": "OpenAI",
+      "model": "gpt-6-luna",
+      "tier": "Standard, short context",
+      "field": "input_per_1m",
+      "value": 0.1,
+      "currency": "USD",
+      "quote": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |",
+      "section_heading": "### Standard pricing data",
+      "ambiguity": "The page has Standard, plus higher and lower-priced tables for other processing modes. Golden values come from the first table (Standard pricing data), Short context columns (up to 272,000 input tokens)."
+    },
+    {
+      "id": "api-openai-gpt-6-luna-output",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "openai-api",
+      "source_url": "https://developers.openai.com/api/docs/pricing.md",
+      "vendor": "OpenAI",
+      "model": "gpt-6-luna",
+      "tier": "Standard, short context",
+      "field": "output_per_1m",
+      "value": 0.5,
+      "currency": "USD",
+      "quote": "| gpt-6-luna | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |",
+      "section_heading": "### Standard pricing data",
+      "ambiguity": "The page has Standard, plus higher and lower-priced tables for other processing modes. Golden values come from the first table (Standard pricing data), Short context columns (up to 272,000 input tokens)."
+    },
+    {
+      "id": "api-openai-gpt-6-2-sol-input",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "openai-api",
+      "source_url": "https://developers.openai.com/api/docs/pricing.md",
+      "vendor": "OpenAI",
+      "model": "gpt-6.2-sol",
+      "tier": "Standard, short context",
+      "field": "input_per_1m",
+      "value": 2,
+      "currency": "USD",
+      "quote": "| gpt-6.2-sol | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 | $4.00 | $15.00 | $0.20 | $5.00 | $10.00 |",
+      "section_heading": "### Standard pricing data",
+      "ambiguity": "The page has Standard, plus higher and lower-priced tables for other processing modes. Golden values come from the first table (Standard pricing data), Short context columns (up to 272,000 input tokens)."
+    },
+    {
+      "id": "api-google-gemini-4-carbon-input",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "gemini-api",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+      "vendor": "Google",
+      "model": "gemini-4-carbon",
+      "tier": "Standard, paid tier",
+      "field": "input_per_1m",
+      "value": 4,
+      "currency": "USD",
+      "quote": "Input price Not available $4.00",
+      "section_heading": "## Gemini Carbon {#gemini-4-carbon}",
+      "quote_note": "HTML table cells, joined with spaces after tag stripping.",
+      "aliases": [
+        "Gemini Carbon"
+      ]
+    },
+    {
+      "id": "api-google-gemini-4-carbon-output",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "gemini-api",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+      "vendor": "Google",
+      "model": "gemini-4-carbon",
+      "tier": "Standard, paid tier",
+      "field": "output_per_1m",
+      "value": 20,
+      "currency": "USD",
+      "quote": "Output price (including thinking tokens) Not available $20.00",
+      "section_heading": "## Gemini Carbon {#gemini-4-carbon}",
+      "quote_note": "HTML table cells, joined with spaces after tag stripping.",
+      "aliases": [
+        "Gemini Carbon"
+      ]
+    },
+    {
+      "id": "api-xai-grok-4-7-lt200k-input",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "xai-api",
+      "source_url": "https://docs.x.ai/docs/models.md",
+      "vendor": "xAI",
+      "model": "grok-4.7",
+      "tier": "< 200k prompt tokens",
+      "field": "input_per_1m",
+      "value": 2,
+      "currency": "USD",
+      "quote": "| grok-4.7 (< 200k prompt tokens) | 500k | $2.00 | $0.50 | $6.00 |",
+      "tier_keywords": [
+        "<200k",
+        "< 200k",
+        "under 200k",
+        "lt200k"
+      ],
+      "ambiguity": "Two rows: under 200k and 200k-or-more prompt tokens; the higher row applies to all tokens in the request. Golden value is the under-200k row."
+    },
+    {
+      "id": "api-xai-grok-4-7-lt200k-output",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "xai-api",
+      "source_url": "https://docs.x.ai/docs/models.md",
+      "vendor": "xAI",
+      "model": "grok-4.7",
+      "tier": "< 200k prompt tokens",
+      "field": "output_per_1m",
+      "value": 6,
+      "currency": "USD",
+      "quote": "| grok-4.7 (< 200k prompt tokens) | 500k | $2.00 | $0.50 | $6.00 |",
+      "tier_keywords": [
+        "<200k",
+        "< 200k",
+        "under 200k",
+        "lt200k"
+      ]
+    },
+    {
+      "id": "api-deepseek-flash-offpeak-input",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "deepseek-api",
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing.md",
+      "vendor": "DeepSeek",
+      "model": "deepseek-flash",
+      "tier": "off-peak, cache miss",
+      "field": "input_per_1m",
+      "value": 0.15,
+      "currency": "USD",
+      "quote": "PRICING(2) 1M INPUT TOKENS / (CACHE MISS) OFF-PEAK $0.15 $0.66",
+      "tier_keywords": [
+        "off-peak",
+        "offpeak",
+        "off peak"
+      ],
+      "ambiguity": "The table has two model columns: deepseek-flash(1) then deepseek-v4-pro. The quote shows both cells; the first ($0.15) is deepseek-flash. Also cache hit vs cache miss, and peak vs off-peak (peak is double). Golden value is deepseek-flash, cache miss, off-peak."
+    },
+    {
+      "id": "api-deepseek-flash-offpeak-output",
+      "kind": "api",
+      "status": "verified",
+      "source_id": "deepseek-api",
+      "source_url": "https://api-docs.deepseek.com/quick_start/pricing.md",
+      "vendor": "DeepSeek",
+      "model": "deepseek-flash",
+      "tier": "off-peak",
+      "field": "output_per_1m",
+      "value": 0.6,
+      "currency": "USD",
+      "quote": "PRICING(2) 1M OUTPUT TOKENS OFF-PEAK $0.6 $1.98",
+      "tier_keywords": [
+        "off-peak",
+        "offpeak",
+        "off peak"
+      ],
+      "ambiguity": "Two model columns (deepseek-flash first, deepseek-v4-pro second; quote shows both cells). Peak output for flash is $1.2; golden value is deepseek-flash off-peak."
+    },
+    {
+      "id": "plan-claude-free",
+      "kind": "plan",
+      "status": "verified",
+      "source_id": "claude-consumer",
+      "source_url": "https://claude.com/pricing",
+      "vendor": "Anthropic",
+      "product": "Claude Free",
+      "billing": "monthly",
+      "field": "price",
+      "value": 0,
+      "currency": "USD",
+      "quote": "data-plan=\"free\">$0</p>",
+      "aliases": [
+        "Free",
+        "Claude Free"
+      ]
+    },
+    {
+      "id": "plan-claude-pro-monthly",
+      "kind": "plan",
+      "status": "verified",
+      "source_id": "claude-consumer",
+      "source_url": "https://claude.com/pricing",
+      "vendor": "Anthropic",
+      "product": "Claude Pro",
+      "billing": "monthly",
+      "field": "price",
+      "value": 20,
+      "currency": "USD",
+      "quote": "<span data-plan=\"pro_monthly\">$20</span> if billed monthly.",
+      "aliases": [
+        "Pro"
+      ]
+    },
+    {
+      "id": "plan-claude-pro-annual-per-month",
+      "kind": "plan",
+      "status": "verified",
+      "source_id": "claude-consumer",
+      "source_url": "https://claude.com/pricing",
+      "vendor": "Anthropic",
+      "product": "Claude Pro",
+      "billing": "annual",
+      "field": "price",
+      "value": 17,
+      "currency": "USD",
+      "quote": "data-plan=\"pro_annual\" data-plan-field=\"amount_per_month\">$17</p>",
+      "ambiguity": "Annual plan shown per month ($17); the $200 up-front total is a separate attribute (amount_total).",
+      "aliases": [
+        "Pro"
+      ]
+    },
+    {
+      "id": "plan-claude-max-monthly",
+      "kind": "plan",
+      "status": "verified",
+      "source_id": "claude-consumer",
+      "source_url": "https://claude.com/pricing",
+      "vendor": "Anthropic",
+      "product": "Claude Max",
+      "billing": "monthly",
+      "field": "price",
+      "value": 100,
+      "currency": "USD",
+      "quote": "Max For all-day work $100 Per month",
+      "aliases": [
+        "Max",
+        "Max 5x"
+      ],
+      "quote_note": "Tag-stripped page text. The data-plan attribute for this price is \"max_5x_monthly\" ($100).",
+      "ambiguity": "The visible plan name is \"Max\" (with \"5x Pro usage\" listed under it). The attribute key says 5x."
+    },
+    {
+      "id": "plan-claude-ultra-monthly",
+      "kind": "plan",
+      "status": "verified",
+      "source_id": "claude-consumer",
+      "source_url": "https://claude.com/pricing",
+      "vendor": "Anthropic",
+      "product": "Claude Ultra",
+      "billing": "monthly",
+      "field": "price",
+      "value": 200,
+      "currency": "USD",
+      "quote": "Ultra For your longest tasks $200 Per month",
+      "aliases": [
+        "Ultra",
+        "Max 20x"
+      ],
+      "quote_note": "Tag-stripped page text. The data-plan attribute for this price is \"max_20x_monthly\" ($200).",
+      "ambiguity": "The visible plan name is \"Ultra\" (\"10x Pro usage every week\"), while the data-plan attribute key still says max_20x. The name here follows the visible text; the price is the same in both."
+    },
+    {
+      "id": "plan-chatgpt-go",
+      "kind": "plan",
+      "status": "pending_us_fetch",
+      "source_id": "chatgpt-consumer",
+      "source_url": "https://chatgpt.com/pricing",
+      "vendor": "OpenAI",
+      "product": "ChatGPT Go",
+      "billing": "monthly",
+      "field": "price",
+      "value": null,
+      "currency": null,
+      "quote": "Go Expanded access NT$270 / month",
+      "observed_local": {
+        "amount": 270,
+        "currency": "TWD"
+      },
+      "ambiguity": "Taiwan IP is served NT$. The USD price is not verified; the fetch-probe workflow from a US runner is meant to settle it.",
+      "aliases": [
+        "Go"
+      ]
+    },
+    {
+      "id": "plan-chatgpt-plus",
+      "kind": "plan",
+      "status": "pending_us_fetch",
+      "source_id": "chatgpt-consumer",
+      "source_url": "https://chatgpt.com/pricing",
+      "vendor": "OpenAI",
+      "product": "ChatGPT Plus",
+      "billing": "monthly",
+      "field": "price",
+      "value": null,
+      "currency": null,
+      "quote": "Plus Do more with advanced intelligence NT$690 / month",
+      "observed_local": {
+        "amount": 690,
+        "currency": "TWD"
+      },
+      "ambiguity": "Same as ChatGPT Go.",
+      "aliases": [
+        "Plus"
+      ]
+    },
+    {
+      "id": "plan-gemini-team-standard-monthly",
+      "kind": "plan",
+      "status": "verified",
+      "source_id": "gemini-consumer",
+      "source_url": "https://gemini.google/subscriptions/",
+      "vendor": "Google",
+      "product": "Google AI Team Standard (per account)",
+      "billing": "monthly",
+      "field": "price",
+      "value": 25,
+      "currency": "USD",
+      "quote": "Standard 每個帳戶名額每月 元，按年計費。 如果按月計費，則為 US$25 元。",
+      "section_heading": null,
+      "ambiguity": "Page is served in Traditional Chinese for a Taiwan IP. The USD figure is printed on the Team card, but tag order in the HTML separates the amount from its label: US$20 is the annual-billing price per seat per month, US$25 the monthly-billing price. Individual plans on the same page show NT$.",
+      "quote_note": "Tag-stripped text of the page.",
+      "aliases": [
+        "Team Standard",
+        "Standard",
+        "Google AI Team Standard"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Per-task extractor. Format: <adapter>:<model>
+#   cli:claude:<model>   claude -p, no tools          (existing login, no API key)
+#   cli:codex:<model>    codex exec, read-only        (existing login)
+#   cli:gemini:<model>   gemini -p, tools denied      (existing login)
+#   http:openai-compatible:<model>   DORMANT: only works if LLM_BASE_URL and LLM_API_KEY are set in the environment
+# GitHub Actions never runs these. LLM work runs locally through Orca only.
+tasks:
+  extract_api_pricing:
+    extractor: "cli:claude:claude-haiku-5-5"
+  extract_plans:
+    extractor: "cli:claude:claude-haiku-5-5"
+# Claude consumer prices (claude.com/pricing) are parsed deterministically (data-plan attributes), no model.

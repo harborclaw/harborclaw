@@ -5,52 +5,187 @@
   "description": "Each change has a stable id and its own URL (/<locale>/changes/<id>/). Additive changes only within v1.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "license", "license_url", "records"],
+  "required": [
+    "schema_version",
+    "license",
+    "license_url",
+    "records"
+  ],
   "properties": {
-    "schema_version": { "type": "string", "pattern": "^1\\.\\d+$" },
-    "license": { "const": "CC-BY-4.0" },
-    "license_url": { "const": "https://creativecommons.org/licenses/by/4.0/" },
-    "attribution": { "type": "string" },
-    "records": { "type": "array", "items": { "$ref": "#/$defs/record" } }
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "license": {
+      "const": "CC-BY-4.0"
+    },
+    "license_url": {
+      "const": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "attribution": {
+      "type": "string"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "coverage_since": {
+      "$ref": "common.schema.json#/$defs/date",
+      "description": "Date from which the radar has watched all sources. Lets the weekly report tell 'no changes' (0) from 'not watching' (null)."
+    }
   },
   "$defs": {
     "record": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "vendor", "change_type", "price", "currency", "title", "summary", "source_url", "observed_at", "verified_at", "verification", "confidence"],
-      "anyOf": [{ "required": ["model"] }, { "required": ["product"] }],
-      "oneOf": [{ "required": ["unit"] }, { "required": ["period"] }],
+      "required": [
+        "id",
+        "vendor",
+        "change_type",
+        "price",
+        "currency",
+        "title",
+        "summary",
+        "source_url",
+        "observed_at",
+        "verified_at",
+        "verification",
+        "confidence"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "model"
+          ]
+        },
+        {
+          "required": [
+            "product"
+          ]
+        }
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "unit"
+          ]
+        },
+        {
+          "required": [
+            "period"
+          ]
+        }
+      ],
       "properties": {
-        "id": { "$ref": "common.schema.json#/$defs/id" },
-        "vendor": { "type": "string", "minLength": 1 },
-        "model": { "type": "string", "minLength": 1 },
-        "product": { "type": "string", "minLength": 1 },
-        "change_type": { "enum": ["price_change", "scheduled_price_change", "rate_limit_change", "model_added", "model_retired", "plan_added", "plan_retired"] },
-        "price": { "type": "number", "minimum": 0, "description": "New price." },
-        "previous_price": { "type": ["number", "null"], "minimum": 0 },
-        "currency": { "$ref": "common.schema.json#/$defs/currency" },
-        "unit": { "enum": ["per_1m_input_tokens", "per_1m_output_tokens", "per_1m_cached_input_tokens"] },
-        "period": { "enum": ["month", "year"] },
-        "effective_date": { "$ref": "common.schema.json#/$defs/date" },
-        "context_length": { "type": "integer", "minimum": 1 },
-        "limits": { "$ref": "common.schema.json#/$defs/limits" },
-        "title": { "type": "string", "minLength": 1 },
-        "summary": { "type": "string", "minLength": 1 },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "vendor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1
+        },
+        "change_type": {
+          "enum": [
+            "price_change",
+            "scheduled_price_change",
+            "rate_limit_change",
+            "model_added",
+            "model_retired",
+            "plan_added",
+            "plan_retired"
+          ]
+        },
+        "price": {
+          "type": "number",
+          "minimum": 0,
+          "description": "New price."
+        },
+        "previous_price": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "currency": {
+          "$ref": "common.schema.json#/$defs/currency"
+        },
+        "unit": {
+          "enum": [
+            "per_1m_input_tokens",
+            "per_1m_output_tokens",
+            "per_1m_cached_input_tokens"
+          ]
+        },
+        "period": {
+          "enum": [
+            "month",
+            "year"
+          ]
+        },
+        "effective_date": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "context_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "limits": {
+          "$ref": "common.schema.json#/$defs/limits"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
         "i18n": {
           "type": "object",
           "description": "Optional translations keyed by URL locale (e.g. zh-tw). A locale without an entry gets no page for this change.",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["title", "summary"],
-            "properties": { "title": { "type": "string" }, "summary": { "type": "string" } }
+            "required": [
+              "title",
+              "summary"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
           }
         },
-        "source_url": { "$ref": "common.schema.json#/$defs/url" },
-        "observed_at": { "$ref": "common.schema.json#/$defs/date" },
-        "verified_at": { "$ref": "common.schema.json#/$defs/date" },
-        "verification": { "$ref": "common.schema.json#/$defs/verification" },
-        "confidence": { "$ref": "common.schema.json#/$defs/confidence" }
+        "source_url": {
+          "$ref": "common.schema.json#/$defs/url"
+        },
+        "observed_at": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "verified_at": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "verification": {
+          "$ref": "common.schema.json#/$defs/verification"
+        },
+        "confidence": {
+          "$ref": "common.schema.json#/$defs/confidence"
+        }
       }
     }
   }
