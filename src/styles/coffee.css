@@ -22,7 +22,11 @@
 .chart .curve{fill:none;stroke:url(#curveg);stroke-width:3;vector-effect:non-scaling-stroke}
 .chart .mk{stroke:var(--c-ink);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
 .roastbar ul{list-style:none;padding:0;margin:var(--sp-1) 0 0;display:grid;grid-template-columns:repeat(3,1fr);font:500 var(--fs-xs) var(--font-mono)}
-.roastbar li{display:flex;flex-direction:column;gap:var(--sp-1);padding-left:var(--sp-2);border-left:var(--bw) solid var(--c-ink);margin:0}
+.roastbar li{display:flex;flex-direction:column;gap:var(--sp-1);padding:0 var(--sp-2);border-left:var(--bw) solid var(--c-ink);margin:0;min-width:0}
+.rb-label{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.rb-sep{display:none}
+.rb-name{font-weight:700;color:var(--c-ink)}
+@media(min-width:640px){.rb-label{display:inline}.rb-sep{display:inline}.rb-name{font-weight:inherit}}
 .dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:var(--roast);border:1px solid var(--c-ink)}
 .dot.r1,.t-drip{--roast:var(--c-roast-1)}.dot.r2,.t-americano{--roast:var(--c-roast-2)}.dot.r3,.t-pourover{--roast:var(--c-roast-3)}
 .tiers{display:grid;grid-template-columns:1fr;border-top:var(--bw) solid var(--c-ink);margin-top:var(--sp-5)}
