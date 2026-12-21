@@ -3,6 +3,7 @@
 import type { Locale } from '../config/site';
 import { ui } from '../i18n/ui';
 import { apiPrices, formatPrice, plans } from '../lib/data';
+import { mdUrl } from '../lib/escape';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -28,17 +29,20 @@ const unit = (k: string) => u.units[k] ?? k;
         </tr>
       </thead>
       <tbody>
-        {api.length ? api.map((r) => (
-          <tr>
-            <td class="c-vendor">{r.vendor}</td>
-            <th scope="row" class="c-item is-model">{r.model}</th>
-            <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
-            <td class="c-unit">{unit(r.unit)}</td>
-            <td class="c-cond">{r.tier ?? ''}</td>
-            <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
-            <td class="c-src"><a href={r.source_url}>{R.source}</a></td>
-          </tr>
-        )) : (
+        {api.length ? api.map((r) => {
+          const srcHref = mdUrl(r.source_url);
+          return (
+            <tr>
+              <td class="c-vendor">{r.vendor}</td>
+              <th scope="row" class="c-item is-model">{r.model}</th>
+              <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
+              <td class="c-unit">{unit(r.unit)}</td>
+              <td class="c-cond">{r.tier ?? ''}</td>
+              <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
+              <td class="c-src">{srcHref ? <a href={srcHref}>{R.source}</a> : R.source}</td>
+            </tr>
+          );
+        }) : (
           <tr class="is-empty"><td colspan="7">{R.noData}</td></tr>
         )}
       </tbody>
@@ -62,17 +66,20 @@ const unit = (k: string) => u.units[k] ?? k;
         </tr>
       </thead>
       <tbody>
-        {pl.length ? pl.map((r) => (
-          <tr>
-            <td class="c-vendor">{r.vendor}</td>
-            <th scope="row" class="c-item">{r.product}</th>
-            <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
-            <td class="c-unit">{unit(r.period)}</td>
-            <td class="c-cond">{u.billing[r.billing] ?? r.billing}</td>
-            <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
-            <td class="c-src"><a href={r.source_url}>{R.source}</a></td>
-          </tr>
-        )) : (
+        {pl.length ? pl.map((r) => {
+          const srcHref = mdUrl(r.source_url);
+          return (
+            <tr>
+              <td class="c-vendor">{r.vendor}</td>
+              <th scope="row" class="c-item">{r.product}</th>
+              <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
+              <td class="c-unit">{unit(r.period)}</td>
+              <td class="c-cond">{u.billing[r.billing] ?? r.billing}</td>
+              <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
+              <td class="c-src">{srcHref ? <a href={srcHref}>{R.source}</a> : R.source}</td>
+            </tr>
+          );
+        }) : (
           <tr class="is-empty"><td colspan="7">{R.noData}</td></tr>
         )}
       </tbody>
