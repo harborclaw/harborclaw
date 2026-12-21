@@ -27,6 +27,8 @@
     "satori": "0.67.1"
   },
   "devDependencies": {
+    "@emnapi/core": "2.0.0-beta.3",
+    "@emnapi/runtime": "2.0.0-beta.3",
     "@types/node": "26.6.12",
     "ajv": "8.20.0",
     "opencc-js": "1.4.2",
