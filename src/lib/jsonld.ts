@@ -69,6 +69,30 @@ export function insightArticle(lang: Locale, section: string, c: Parameters<type
   return { '@context': CTX, ...article(lang, section, c) };
 }
 
+export interface RoleCardRef { slug: string; title: string; description: string; updated: string }
+
+const roleUrl = (lang: Locale, slug: string) => `${SITE_URL}/${lang}/roles/${slug}/`;
+
+const roleArticleNode = (lang: Locale, c: RoleCardRef) => ({
+  '@type': 'Article', headline: c.title, description: c.description, url: roleUrl(lang, c.slug),
+  mainEntityOfPage: roleUrl(lang, c.slug), inLanguage: HREFLANG[lang], dateModified: c.updated,
+  author: { '@id': PERSON_ID },
+});
+
+/** One published role card. Unpublished roles are not passed in. */
+export function roleArticle(lang: Locale, c: RoleCardRef) {
+  return { '@context': CTX, ...roleArticleNode(lang, c) };
+}
+
+/** The roles index. `cards` must be the published set only. */
+export function rolesList(lang: Locale, name: string, cards: RoleCardRef[]) {
+  return {
+    '@context': CTX, '@type': 'ItemList', name, url: `${SITE_URL}/${lang}/roles/`, inLanguage: HREFLANG[lang],
+    numberOfItems: cards.length,
+    itemListElement: cards.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: roleArticleNode(lang, c) })),
+  };
+}
+
 /** The insights list: an ItemList of Article. */
 export function insightsList(lang: Locale, section: string, name: string, cards: Parameters<typeof article>[2][]) {
   return {

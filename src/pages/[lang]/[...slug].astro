@@ -10,7 +10,8 @@ import { SITE_NAME, type Locale } from '../../config/site';
 import { ui } from '../../i18n/ui';
 import { apiPrices, changes, maxDate, plans } from '../../lib/data';
 import { INSIGHTS_SECTION, insightsFor } from '../../lib/insights';
-import { dataset, insightArticle, insightsList, person, softwareApplication, webSite } from '../../lib/jsonld';
+import { publishedRoles } from '../../content/static';
+import { dataset, insightArticle, insightsList, person, roleArticle, rolesList, softwareApplication, webSite } from '../../lib/jsonld';
 import { renderMarkdown } from '../../lib/md';
 import { getPages, pagePath } from '../../lib/pages';
 
@@ -35,6 +36,18 @@ if (page.kind === 'calculator') jsonld.push(softwareApplication(lang, { name: `$
 
 if (page.kind === 'insights') jsonld.push(insightsList(lang, INSIGHTS_SECTION, page.title(lang), insightsFor(lang)));
 if (page.kind === 'insight') jsonld.push(insightArticle(lang, INSIGHTS_SECTION, insightsFor(lang).find((c) => c.slug === page.insightSlug)!));
+
+const roleRefs = publishedRoles().map((r) => ({
+  slug: r.slug,
+  title: lang === 'zh-tw' ? r['zh-tw'] : r.en,
+  description: (lang === 'zh-tw' ? r.description?.['zh-tw'] : r.description?.en) ?? '',
+  updated: r.updated ?? '',
+}));
+if (page.kind === 'static' && slug === 'roles') jsonld.push(rolesList(lang, page.title(lang), roleRefs));
+if (page.kind === 'static' && slug.startsWith('roles/')) {
+  const one = roleRefs.find((r) => r.slug === slug.slice('roles/'.length));
+  if (one) jsonld.push(roleArticle(lang, one));
+}
 
 const html = renderMarkdown(page.markdown(lang));
 const isHome = page.kind === 'static' && slug === '';
