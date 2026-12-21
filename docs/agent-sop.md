@@ -50,14 +50,14 @@ radar-change issue open?
 
 | Exit | Meaning | Action |
 |---|---|---|
-| 0 | Changes written to `data/*.json` (`verification: "auto"`, new `observed_at`, `source_url`) | Steps 5 to 7 |
+| 0 | Changes written to `data/api-pricing.json` / `data/plans.json` (`verification: "auto"`, new `observed_at`, `source_url`) and one entry per real change appended to `data/changes.json` (the summary's `change_entries` lists their ids) | Steps 5 to 7 |
 | 3 | Sources changed but no data value did (layout, copy) | Comment "no data change" with the summary's `no_data_change` list, close the issue |
 | 4 | Missing known plan or model, ambiguous match, extractor or validation error. Nothing was written | Add label `needs-human`, comment with the summary's `missing_known_plans`, `missing_known_models`, `ambiguous` and `errors`, leave the issue open |
 | 2 | Bad arguments, unknown source, missing snapshot report, or the model failed the eval gate | Add label `needs-human`, comment with the one-line message, leave the issue open |
 
 5. Branch and PR. Run `npm run validate:data` and `npm test` first. Then, on a detached HEAD at `origin/main` with the changes uncommitted:
-   `GH_TOKEN="$(security find-generic-password -s harborclaw -w)" npx tsx scripts/open-pr.ts --run-id <run-id> --branch agent/radar-<date> --title "Radar: price update <date>" --body-file <file> --paths data/api-pricing.json,data/plans.json`
-   The body lists each change from the summary as `old -> new` with its `source_url`. `open-pr` adds the `Agent-Run: <id>` trailer and the `agent` label.
+   `GH_TOKEN="$(security find-generic-password -s harborclaw -w)" npx tsx scripts/open-pr.ts --run-id <run-id> --branch agent/radar-<date> --title "Radar: price update <date>" --body-file <file> --paths data/api-pricing.json,data/plans.json,data/changes.json`
+   The `/changes` page and both feeds pick the entries up on the next build, so no other file needs editing. Entry ids are `<date>-<data row id>-price`; running `radar:apply` again for the same snapshot adds nothing (exit 3, or an id that already exists is skipped). The entry text is generated, flagged as auto-extracted and not yet reviewed; Lman can rewrite it in the PR. The body lists each change from the summary as `old -> new` with its `source_url`. `open-pr` adds the `Agent-Run: <id>` trailer and the `agent` label.
 6. Link the PR on the issue with a comment (`gh issue comment <n> --body "PR: <url>"`).
 7. Stop. Lman merges. The issue closes when the PR is merged or when the next run sees no change.
 

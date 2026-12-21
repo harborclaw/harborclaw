@@ -95,6 +95,8 @@ export function applyChanges<T extends Row>(rows: T[], changes: Change[], date: 
 export interface SourceOutcome { id: string; status: 'changed' | 'no_data_change' | 'error' | 'skipped'; records_extracted?: number; unmatched?: number; detail?: string }
 export interface Summary {
   schema: 1;
+  /** Ids of entries appended to data/changes.json on exit 0. */
+  change_entries: string[];
   date: string;
   extractor: Record<string, string>;
   sources: SourceOutcome[];
@@ -117,3 +119,49 @@ export function exitCodeFor(s: Pick<Summary, 'changes' | 'missing_known_plans' |
 
 /** Error text must never carry page content: cap it and keep one line. */
 export const safeMessage = (m: unknown): string => String(m ?? 'unknown error').replace(/\s+/g, ' ').slice(0, 160);
+
+export interface ChangeEntry {
+  id: string; vendor: string; model?: string; product?: string; change_type: 'price_change';
+  price: number; previous_price: number; currency: string; unit?: string; period?: string;
+  title: string; summary: string; i18n: { 'zh-tw': { title: string; summary: string } };
+  source_url: string; observed_at: string; verified_at: string; verification: 'auto'; confidence: 'medium';
+}
+
+const money = (n: number, cur: string) => { const s = n < 1 ? String(n) : n.toFixed(2).replace(/\.00$/, ''); return cur === 'USD' ? `$${s}` : `${s} ${cur}`; };
+const UNIT_EN: Record<string, string> = { per_1m_input_tokens: 'input', per_1m_output_tokens: 'output', per_1m_cached_input_tokens: 'cached input' };
+const UNIT_ZH: Record<string, string> = { per_1m_input_tokens: '輸入', per_1m_output_tokens: '輸出', per_1m_cached_input_tokens: '快取輸入' };
+
+/**
+ * One entry per real price change, for data/changes.json. The id is stable (date + data row id + field),
+ * so a second run for the same date and row can be detected and skipped by the caller.
+ */
+export function changeEntries(changes: Change[], rows: { 'api-pricing': ApiRow[]; plans: PlanRow[] }, date: string): ChangeEntry[] {
+  return changes.map((c) => {
+    const row = (c.file === 'api-pricing' ? rows['api-pricing'] : rows.plans).find((r) => r.id === c.id)!;
+    const cur = String(row.currency ?? 'USD');
+    const up = c.new > c.old;
+    const [a, b] = [money(c.old, cur), money(c.new, cur)];
+    const base = { id: `${date}-${c.id}-price`, vendor: String(row.vendor), change_type: 'price_change' as const, price: c.new, previous_price: c.old, currency: cur, source_url: c.source_url, observed_at: date, verified_at: date, verification: 'auto' as const, confidence: 'medium' as const };
+    const note = 'Detected by the daily radar and extracted automatically; no person has reviewed it yet.';
+    const noteZh = '由每日雷達偵測並自動擷取，尚未經人工審核。';
+    if (c.file === 'api-pricing') {
+      const r = row as ApiRow;
+      const name = r.tier ? `${r.model} (${r.tier})` : r.model;
+      return {
+        ...base, model: r.model, unit: r.unit,
+        title: `${r.vendor} ${name} ${UNIT_EN[r.unit] ?? r.unit} price ${up ? 'rises' : 'drops'} to ${b}`,
+        summary: `${r.vendor}'s pricing page now lists ${name} ${UNIT_EN[r.unit] ?? r.unit} at ${b} per 1M tokens. Our data had ${a}. ${note}`,
+        i18n: { 'zh-tw': { title: `${r.vendor} ${name} ${UNIT_ZH[r.unit] ?? r.unit}價格${up ? '調高' : '調降'}為 ${b}`, summary: `${r.vendor} 的定價頁現在標示 ${name} ${UNIT_ZH[r.unit] ?? r.unit}價格為每百萬 token ${b}，我們先前的資料是 ${a}。${noteZh}` } },
+      };
+    }
+    const r = row as PlanRow;
+    const name = r.billing === 'annual' ? `${r.product} (annual)` : r.product;
+    const per = r.period === 'year' ? 'year' : 'month';
+    return {
+      ...base, product: r.product, period: r.period,
+      title: `${r.vendor} ${name} price ${up ? 'rises' : 'drops'} to ${b} per ${per}`,
+      summary: `${r.vendor}'s pricing page now lists ${name} at ${b} per ${per}. Our data had ${a}. ${note}`,
+      i18n: { 'zh-tw': { title: `${r.vendor} ${r.billing === 'annual' ? `${r.product}（年繳）` : r.product} 價格${up ? '調高' : '調降'}為每${per === 'year' ? '年' : '月'} ${b}`, summary: `${r.vendor} 的定價頁現在標示 ${r.billing === 'annual' ? `${r.product}（年繳）` : r.product} 為每${per === 'year' ? '年' : '月'} ${b}，我們先前的資料是 ${a}。${noteZh}` } },
+    };
+  });
+}

@@ -10,6 +10,7 @@ import { loadModelsConfig } from '../src/lib/extract/config';
 import { normalizeBody } from '../src/lib/extract/text';
 import type { ApiRecord, Extractor, PlanRecord } from '../src/lib/extract/types';
 import {
+  changeEntries,
   applyChanges, diffApi, diffPlans, exitCodeFor, hasProblem, safeMessage,
   type ApiRow, type Change, type Diff, type PlanFound, type PlanRow, type Summary, type SourceOutcome,
 } from '../src/lib/radar-apply';
@@ -48,7 +49,7 @@ const FILE_OF = { 'api-pricing': 'api-pricing', plans: 'plans' } as const;
 export async function runApply(o: ApplyOptions): Promise<ApplyResult> {
   const dataDir = o.dataDir ?? 'data';
   const date = o.date ?? new Date().toISOString().slice(0, 10);
-  const blank = (): Summary => ({ schema: 1, date, extractor: {}, sources: [], changes: [], missing_known_plans: [], missing_known_models: [], ambiguous: [], no_data_change: [], errors: [], exit_code: 3, wrote: false });
+  const blank = (): Summary => ({ schema: 1, change_entries: [], date, extractor: {}, sources: [], changes: [], missing_known_plans: [], missing_known_models: [], ambiguous: [], no_data_change: [], errors: [], exit_code: 3, wrote: false });
   const summary = blank();
   const usage = (m: string): ApplyResult => ({ summary, exit: 2, usage: m });
 
@@ -131,7 +132,18 @@ export async function runApply(o: ApplyOptions): Promise<ApplyResult> {
       'api-pricing': { ...files['api-pricing'], records: applyChanges(files['api-pricing'].records, changes.filter((c) => c.file === 'api-pricing'), date) },
       plans: { ...files.plans, records: applyChanges(files.plans.records, changes.filter((c) => c.file === 'plans'), date) },
     };
+    // data/changes.json: one entry per real change; ids already present are skipped, so a re-run never duplicates.
+    const chg = readAbs<{ records: { id: string }[] }>(join(dataDir, 'changes.json'));
+    const fresh = changeEntries(changes, { 'api-pricing': files['api-pricing'].records, plans: files.plans.records }, date).filter((e) => !chg.records.some((r) => r.id === e.id));
+    const nextChanges = { ...chg, records: [...chg.records, ...fresh] };
     const ajv = makeAjv();
+    {
+      const validate = ajv.compile(readJson('data/schema/changes.schema.json'));
+      if (!validate(nextChanges)) {
+        summary.errors.push({ source: 'changes', message: safeMessage(`schema: ${(validate.errors ?? []).slice(0, 2).map((e) => `${e.instancePath} ${e.message}`).join('; ')}`) });
+        summary.exit_code = 4;
+      }
+    }
     for (const name of ['api-pricing', 'plans'] as const) {
       const validate = ajv.compile(readJson(`data/schema/${FILE_OF[name]}.schema.json`));
       if (!validate(next[name])) {
@@ -142,6 +154,8 @@ export async function runApply(o: ApplyOptions): Promise<ApplyResult> {
     if (summary.exit_code === 0) {
       for (const name of ['api-pricing', 'plans'] as const)
         if (changes.some((c) => c.file === name)) writeFileSync(join(dataDir, `${name}.json`), JSON.stringify(next[name], null, 2) + '\n');
+      summary.change_entries = fresh.map((e) => e.id);
+      if (fresh.length) writeFileSync(join(dataDir, 'changes.json'), JSON.stringify(nextChanges, null, 2) + '\n');
       summary.wrote = true;
     }
   }
