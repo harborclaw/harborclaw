@@ -1,19 +1,22 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LEGAL_SLUGS, legalBody } from '../src/content/legal';
+import { LEGAL_SLUGS, LEGAL_UPDATED, legalBody } from '../src/content/legal';
 import { coffeeTiers } from '../src/content/coffee';
 
 const built = existsSync('dist');
 const read = (f: string) => readFileSync(f, 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 
-describe('legal drafts', () => {
+describe('legal pages', () => {
   for (const lang of ['en', 'zh-tw'] as const) for (const slug of LEGAL_SLUGS) {
-    it(`${lang}/${slug}: draft banner, open points marked, contact, no "not legal advice" line`, () => {
+    it(`${lang}/${slug}: final text with one last-updated date, contact, no draft marker, no checkbox, no "not legal advice" line`, () => {
       const t = legalBody(slug, lang);
-      expect(t.startsWith('> **')).toBe(true); // banner first
-      expect(t).toContain('[Lman to decide]');
+      expect(LEGAL_UPDATED).toBe('2026-12-21');
+      expect(t.startsWith(`*${lang === 'en' ? 'Last updated' : '最後更新'}: ${LEGAL_UPDATED}*`)).toBe(true);
+      expect(t.match(/\d{4}-\d{2}-\d{2}/g)).toEqual([LEGAL_UPDATED]);
+      expect(t).not.toMatch(/Lman to decide|Draft for review|草稿|待審閱/);
+      expect(t).not.toMatch(/checkbox|check box|核取|勾選/i);
       expect(t).toContain('hello@harborclaw.ai');
       expect(t).not.toMatch(/not legal advice|不構成法律建議/i);
       expect(t).not.toMatch(/\bTODO\b/);
@@ -42,10 +45,40 @@ describe('legal drafts', () => {
     expect(p).toMatch(/Cloudflare Web Analytics/);
     expect(p).toMatch(/No cookies/);
   });
+  it('decided points are in the text (en)', () => {
+    const t = legalBody('terms', 'en'), p = legalBody('privacy', 'en'), r = legalBody('refund', 'en');
+    expect(t).toMatch(/renews every year/);
+    expect(t).toMatch(/any number of their own devices/);
+    expect(t).toMatch(/up to 5 people and up to 5 licence key activations/);
+    expect(t).toMatch(/All rights reserved/);
+    expect(t).toMatch(/Data under \/data\/v1\/ stays \*\*CC BY 4\.0/);
+    expect(t).toMatch(/paid me in the previous 12 months/);
+    expect(t).toMatch(/Republic of China \(Taiwan\)/);
+    expect(t).toMatch(/Taipei District Court/);
+    expect(t).toMatch(/at least 14 days before/);
+    expect(t).toMatch(/do not promise a separate email notice/);
+    expect(p).toMatch(/Cloudflare Email Routing/);
+    for (const w of ['Polar', 'GitHub', 'Cloudflare', 'Google']) expect(p).toContain(`**${w}`);
+    expect(p).toMatch(/No EU representative under Article 27/);
+    expect(p).toMatch(/24 months/);
+    expect(p).toMatch(/5 years/);
+    expect(r).toMatch(/full refund within 14 days of your first purchase/);
+    expect(r).toMatch(/3 business days/);
+    expect(r).toMatch(/licence key is revoked/);
+    expect(r).toMatch(/within 7 days/);
+    expect(r).toMatch(/not refundable after the 14 days/);
+  });
+  it('decided points are in the text (zh-tw)', () => {
+    const t = legalBody('terms', 'zh-tw'), p = legalBody('privacy', 'zh-tw'), r = legalBody('refund', 'zh-tw');
+    for (const x of ['每年自動續約', '任意數量裝置', '最多 5 人', '保留所有權利', '台北地方法院', '至少 14 天']) expect(t).toContain(x);
+    for (const x of ['Cloudflare Email Routing', 'Google Gmail', '第 27 條', '24 個月', '5 年']) expect(p).toContain(x);
+    for (const x of ['14 天內可全額退款', '3 個工作天', 'License Key 會被撤銷', '7 天內']) expect(r).toContain(x);
+  });
   it('privacy claim "no cookies / no third-party scripts" is true of the source', () => {
     const files = walk('src').filter((f) => /\.(ts|astro)$/.test(f) && !f.startsWith('src/lib/extract') && f !== 'src/content/legal.ts');
     for (const f of files) {
       const s = read(f);
+      if (f === 'src/lib/analytics.ts') continue; // the one optional Cloudflare beacon
       expect(s, f).not.toMatch(/document\.cookie|localStorage|sessionStorage|Set-Cookie|cloudflareinsights|googletagmanager|gtag\(/);
     }
   });
@@ -53,14 +86,19 @@ describe('legal drafts', () => {
 
 describe.skipIf(!built)('legal pages in the build (run `npm run build` first)', () => {
   for (const lang of ['en', 'zh-tw']) for (const slug of LEGAL_SLUGS) {
-    it(`/${lang}/${slug}/ shows the banner, stays noindex, no stub text`, () => {
+    it(`/${lang}/${slug}/ has no draft banner, stays noindex, no stub text`, () => {
       const h = read(`dist/${lang}/${slug}/index.html`);
-      expect(h).toMatch(/<blockquote>\s*<p><strong>(Draft for review|草稿，待審閱)/);
+      expect(h).not.toMatch(/Draft for review|草稿，待審閱|Lman to decide/);
+      expect(h).toContain(`${lang === 'en' ? 'Last updated' : '最後更新'}: ${LEGAL_UPDATED}`);
       expect(h).toContain('name="robots" content="noindex');
       expect(h).not.toMatch(/placeholder page|佔位頁面/);
       expect(existsSync(`dist/${lang}/${slug}.md`)).toBe(true);
     });
   }
+  it('no draft or decide marker anywhere in the build output', () => {
+    const bad = walk('dist').filter((f) => /\.(html|md|txt|xml|json)$/.test(f)).filter((f) => /Lman to decide|Draft for review|草稿，待審閱/.test(read(f)));
+    expect(bad).toEqual([]);
+  });
   it('footer links all three on every page, and the coffee page links them next to checkout', () => {
     for (const lang of ['en', 'zh-tw']) {
       for (const f of [`dist/${lang}/index.html`, `dist/${lang}/coffee/index.html`]) {

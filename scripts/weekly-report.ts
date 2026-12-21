@@ -166,6 +166,12 @@ export function toMarkdown(r: WeeklyReport): string {
   return L.join('\n');
 }
 
+/** The report opens with the human-intervention count. Without it there is no report: refuse, write nothing. */
+export function assertInterventionCount(r: { human_interventions?: number | null }): void {
+  if (typeof r.human_interventions !== 'number' || !Number.isFinite(r.human_interventions))
+    throw new Error('human_interventions is missing (git history for main is unavailable). Not writing a report without it.');
+}
+
 function main() {
   const args = process.argv.slice(2);
   const wi = args.indexOf('--week-ending');
@@ -178,10 +184,13 @@ function main() {
     weekEnding, siteRevision: git(['rev-parse', '--short', 'HEAD'])?.trim() ?? null,
     mainCommits: commits, agentMerged, changes: readJson('data/changes.json'),
   });
+  assertInterventionCount(report);
   mkdirSync('reports/weekly', { recursive: true });
   writeFileSync(join('reports/weekly', `${weekEnding}.json`), JSON.stringify(report, null, 2) + '\n');
   writeFileSync(join('reports/weekly', `${weekEnding}.md`), toMarkdown(report));
   console.log(`wrote reports/weekly/${weekEnding}.{json,md}`);
 }
 
-if (process.argv[1]?.endsWith('weekly-report.ts')) main();
+if (process.argv[1]?.endsWith('weekly-report.ts')) {
+  try { main(); } catch (e) { console.error(`report:weekly: ${(e as Error).message}`); process.exit(1); }
+}

@@ -2,6 +2,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** The one allowed third-party script: Cloudflare Web Analytics, only present when PUBLIC_CF_WA_TOKEN is set. It is not counted in the own-JS budget. */
+export const ALLOWED_THIRD_PARTY = 'https://static.cloudflareinsights.com/beacon.min.js';
 export const BUDGET_BYTES = 15 * 1024;
 /** The calculator page may carry its island, but not more than this. */
 export const CALC_BUDGET_BYTES = 10 * 1024;
@@ -23,6 +25,7 @@ export function checkHtml(file: string, html: string, dist: string): PerfFinding
     if (/type="application\/ld\+json"/.test(attrs)) continue;
     const src = /src="([^"]+)"/.exec(attrs)?.[1];
     if (src) {
+      if (src === ALLOWED_THIRD_PARTY) continue;
       if (/^(https?:)?\/\//.test(src) && !src.startsWith('/')) out.push({ file, problem: `third-party script ${src}` });
       else {
         try { own += statSync(join(dist, src.split('?')[0])).size; } catch { out.push({ file, problem: `missing script ${src}` }); }

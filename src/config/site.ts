@@ -40,7 +40,7 @@ export const SITE_URL = (process.env.SITE_URL ?? 'https://harborclaw.ai').replac
 export const SITE_INDEXABLE = process.env.SITE_INDEXABLE === 'true';
 
 export const SITE_NAME = 'Harborclaw';
-export const REPO_URL = 'https://github.com/lmanchu/harborclaw';
+export const REPO_URL = 'https://github.com/harborclaw/harborclaw';
 export const DATA_LICENSE = 'CC-BY-4.0';
 export const DATA_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/';
 export const DATA_VERSION = 'v1';

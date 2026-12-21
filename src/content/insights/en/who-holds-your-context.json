@@ -1,0 +1,15 @@
+{
+  "slug": "who-holds-your-context",
+  "locale": "en",
+  "title": "Who Holds Your Context",
+  "thesis": "The model is a commodity and it gets swapped. The record an agent builds about you is what to keep.",
+  "takeaways": [
+    "Centralizing inference is an engineering fact. A frontier model does not fit on a laptop. The record of who you are is a separate decision.",
+    "Local is not portable. The test is whether you can read the record, move it, and delete it so the delete is real.",
+    "Harborclaw's radar is there so the model can change. Each change stays on the page with its source. The model leaves. The log stays."
+  ],
+  "source_url": "https://lmanchu.github.io/writing/who-holds-your-context/",
+  "source_title": "Who Holds Your Context",
+  "source_published": "2026-09-19",
+  "updated": "2026-12-21"
+}

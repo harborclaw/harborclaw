@@ -57,8 +57,8 @@ export const STATIC_PAGES: StaticPage[] = [
     slug: s,
     title: { en: legalTitle(s, 'en'), 'zh-tw': legalTitle(s, 'zh-tw') },
     description: {
-      en: { terms: 'Draft terms of sale and use for Harborclaw.', privacy: 'Draft privacy policy for Harborclaw.', refund: 'Draft refund policy for Harborclaw.' }[s],
-      'zh-tw': { terms: 'Harborclaw 服務條款（草稿）。', privacy: 'Harborclaw 隱私權政策（草稿）。', refund: 'Harborclaw 退款政策（草稿）。' }[s],
+      en: { terms: 'Terms of sale and use for Harborclaw.', privacy: 'Privacy policy for Harborclaw.', refund: 'Refund policy for Harborclaw.' }[s],
+      'zh-tw': { terms: 'Harborclaw 服務條款。', privacy: 'Harborclaw 隱私權政策。', refund: 'Harborclaw 退款政策。' }[s],
     },
     body: (lang: Locale) => legalBody(s, lang),
   })),

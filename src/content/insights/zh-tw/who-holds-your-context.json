@@ -1,0 +1,15 @@
+{
+  "slug": "who-holds-your-context",
+  "locale": "zh-tw",
+  "title": "誰握著你的 context",
+  "thesis": "模型是商品，會被換掉。該留下的，是 agent 累積的那份紀錄。",
+  "takeaways": [
+    "推論集中是工程事實。前沿模型塞不進筆電。關於你是誰的紀錄，是另一個決定。",
+    "放在本機，不等於帶得走。檢驗是讀得到、搬得走、刪了算數。",
+    "Harborclaw 的雷達用來換模型。每一筆變動留在頁上，附來源。模型可以走，紀錄留下。"
+  ],
+  "source_url": "https://lmanchu.github.io/writing/who-holds-your-context/",
+  "source_title": "誰握著你的 context",
+  "source_published": "2026-09-19",
+  "updated": "2026-12-21"
+}

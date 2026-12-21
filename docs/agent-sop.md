@@ -7,26 +7,48 @@ Phase 1 rule: the agent opens PRs and never merges. Lman merges.
 ## What the agent must never do
 
 - Read raw snapshot text. `radar:apply` reads it; the agent only reads the summary.
-- Touch `.github/workflows/`, any repo other than `lmanchu/harborclaw`, `main` directly, `SITE_INDEXABLE`, domains, Polar, or Cloudflare.
+- Touch `.github/workflows/`, any repo other than `harborclaw/harborclaw`, `main` directly, `SITE_INDEXABLE`, domains, Polar, or Cloudflare.
 - Merge a PR, force push, skip hooks, or edit `data/*.json` by hand.
 - Print, write down, or put the token in a URL. Never run `gh auth login`.
 
 ## Token
 
-`GH_TOKEN` is a fine-grained PAT stored in the macOS keychain under the service name `harborclaw`. Read it inline, for one command at a time:
+`GH_TOKEN` is a fine-grained PAT (two repos) stored in the macOS login keychain under the service name `harborclaw`. Lman's own `gh` login and git credential can write to other repos, so **never fall back to them**. Every command below fails closed.
+
+Before every push or `gh` call, check that the entry exists (no `-w`, nothing is printed):
 
 ```
-GH_TOKEN="$(security find-generic-password -s harborclaw -w)" gh issue list --label radar-change --state open
+security find-generic-password -s harborclaw >/dev/null 2>&1
 ```
 
-Every `gh` and every `git push` that needs auth gets its own such prefix. Do not `export` the variable, do not echo it, do not put it in a file or a remote URL. `scripts/open-pr.ts` honors `GH_TOKEN` from its environment, so run it with the same prefix.
+If it fails, do not push and do not call `gh`. Finish the work, commit locally, and report "waiting for PAT". Do not poll.
 
-### One-time check (do once per machine, then after any keychain change)
+**gh, always in this form** (read the token, abort if empty, run gh with a fresh empty config dir so it cannot use `~/.config/gh/hosts.yml`). One command at a time:
 
-1. `GH_TOKEN="$(security find-generic-password -s harborclaw -w)" gh auth status` must show the token source as `GH_TOKEN`, not the default `gh` login.
-2. Push a throwaway branch: `git switch -c agent/token-check-<date>`, make an empty commit, then `GH_TOKEN="$(security find-generic-password -s harborclaw -w)" git push -u origin agent/token-check-<date>`. It must authenticate with that token and not the default gh login. If it asks for credentials or uses another identity, stop and report. Delete the branch afterwards: `GH_TOKEN=... git push origin --delete agent/token-check-<date>`.
+```
+T="$(security find-generic-password -s harborclaw -w)" && [ -n "$T" ] && GH_TOKEN="$T" GH_CONFIG_DIR="$(mktemp -d)" gh issue list --label radar-change --state open
+```
 
-If git does not use the token for push, report it as a blocker. Do not work around it with a URL that contains the token.
+**There is no raw push or branch-delete command in this SOP.** Every push goes through `scripts/open-pr.ts`, which does the fail-closed work itself. It aborts with an error before any git or gh call when `GH_TOKEN` is empty, runs gh with an empty throwaway `GH_CONFIG_DIR`, resets both credential helpers for `git push` and answers only from `GH_TOKEN`, and refuses to push unless `origin` is exactly `https://github.com/harborclaw/harborclaw.git` or `https://github.com/harborclaw/harborclaw-pro.git` (no variant without `.git`, no old `lmanchu/` redirect, no ssh, no URL with credentials). Run it like this:
+
+```
+T="$(security find-generic-password -s harborclaw -w)" && [ -n "$T" ] && GH_TOKEN="$T" npx tsx scripts/open-pr.ts --run-id <run-id> --branch <branch> --title "<title>" --body-file <file> --paths <a,b>
+```
+
+Never `export` the token, echo it, write it to a file, put it in a remote URL, or run `gh auth login`.
+
+### One-time check (once per machine, and after any keychain change)
+
+1. `T="$(security find-generic-password -s harborclaw -w)" && [ -n "$T" ] && GH_TOKEN="$T" GH_CONFIG_DIR="$(mktemp -d)" gh auth status` must show the token source as `GH_TOKEN` and no other login.
+2. Run the token check. It is one command and it cleans up after itself:
+
+```
+npx tsx scripts/open-pr.ts --token-check
+```
+
+It loads the PAT fail closed (the keychain entry must exist, an empty token aborts, `GH_CONFIG_DIR` is an empty temp dir, both credential helpers are reset), builds the branch name itself as `agent/token-check-YYYYMMDD` (and refuses anything that does not match `^agent/token-check-[0-9]{8}$`), makes an empty commit on top of `origin/main` with the `Agent-Run:` trailer (it cannot touch `.github/workflows`: the commit has the same tree as `origin/main`), pushes it without force, deletes the branch through the REST API (`DELETE /repos/<owner>/<repo>/git/refs/heads/agent/token-check-<date>`) with the same PAT, then reads the ref again and requires HTTP 404. It prints `token-check ok` on success. On any failure it exits non-zero and prints `LEFT BEHIND: ...` (for example a branch that still exists) and never prints the token. If it fails, stop and report the output; do not delete anything by hand with raw git or gh commands.
+
+If the token check fails on authentication, report it as a blocker. Do not work around it with a URL that contains the token.
 
 ## Daily flow
 
@@ -40,7 +62,7 @@ radar-change issue open?
            2 -> usage/config/eval-gate error: label needs-human, comment, stop
 ```
 
-1. List open issues: `gh issue list --label radar-change --state open --json number,title` (with the token prefix).
+1. List open issues: `gh issue list --label radar-change --state open --json number,title` (in the gh form from the Token section).
 2. Find the run id from the issue body (`Raw snapshots (artifact)` link). Download the artifact into a fresh, empty temp dir outside the repo:
    `D="$(mktemp -d)"` then `gh run download <run-id> -n radar-snapshots -D "$D"`. Never open the files in it.
 3. From a clean checkout of `origin/main`: `npm ci`, then
@@ -55,10 +77,10 @@ radar-change issue open?
 | 4 | Missing known plan or model, ambiguous match, extractor or validation error. Nothing was written | Add label `needs-human`, comment with the summary's `missing_known_plans`, `missing_known_models`, `ambiguous` and `errors`, leave the issue open |
 | 2 | Bad arguments, unknown source, missing snapshot report, or the model failed the eval gate | Add label `needs-human`, comment with the one-line message, leave the issue open |
 
-5. Branch and PR. Run `npm run validate:data` and `npm test` first. Then, on a detached HEAD at `origin/main` with the changes uncommitted:
-   `GH_TOKEN="$(security find-generic-password -s harborclaw -w)" npx tsx scripts/open-pr.ts --run-id <run-id> --branch agent/radar-<date> --title "Radar: price update <date>" --body-file <file> --paths data/api-pricing.json,data/plans.json,data/changes.json`
+5. Branch and PR. Run `npm run ci` first (it runs `validate:data`, `build`, `check:perf` and `npm test`; `npm test` alone fails without a build because it checks the build output). Then, on a detached HEAD at `origin/main` with the changes uncommitted:
+   `T="$(security find-generic-password -s harborclaw -w)" && [ -n "$T" ] && GH_TOKEN="$T" npx tsx scripts/open-pr.ts --run-id <run-id> --branch agent/radar-<date> --title "Radar: price update <date>" --body-file <file> --paths data/api-pricing.json,data/plans.json,data/changes.json`
    The `/changes` page and both feeds pick the entries up on the next build, so no other file needs editing. Entry ids are `<date>-<data row id>-price`; running `radar:apply` again for the same snapshot adds nothing (exit 3, or an id that already exists is skipped). The entry text is generated, flagged as auto-extracted and not yet reviewed; Lman can rewrite it in the PR. The body lists each change from the summary as `old -> new` with its `source_url`. `open-pr` adds the `Agent-Run: <id>` trailer and the `agent` label.
-6. Link the PR on the issue with a comment (`gh issue comment <n> --body "PR: <url>"`).
+6. Link the PR on the issue with a comment (`gh issue comment <n> --body "PR: <url>"`, gh form from the Token section).
 7. Stop. Lman merges. The issue closes when the PR is merged or when the next run sees no change.
 
 ## Counting human interventions

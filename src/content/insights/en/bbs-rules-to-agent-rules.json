@@ -1,0 +1,15 @@
+{
+  "slug": "bbs-rules-to-agent-rules",
+  "locale": "en",
+  "title": "Writing BBS Rules in 1994, Writing Agent Rules in 2026",
+  "thesis": "Running agents is the same job as running a BBS: who can do what, and what happens when they cross the line.",
+  "takeaways": [
+    "In 1994 I was writing station rules. The C code was the easier half. Prompts are that job again.",
+    "I checked 18 pieces a writing agent had published for me. It invented three products I never shipped. A first-person line that is not in my written record gets deleted. It does not get a vaguer rewrite.",
+    "On Harborclaw, a price or rate-limit change with no source link does not count. I do not publish it as a guess."
+  ],
+  "source_url": "https://lmanchu.github.io/writing/bbs-rules-to-agent-rules/",
+  "source_title": "Writing BBS Rules in 1994, Writing Agent Rules in 2026",
+  "source_published": "2026-09-16",
+  "updated": "2026-12-21"
+}

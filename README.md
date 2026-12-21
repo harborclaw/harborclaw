@@ -5,6 +5,7 @@ Lman Chu's personal experiment site (harborclaw.ai). Separate from IrisGo. AI ag
 - Static site: Astro 7, `output: 'static'`, **no adapter**. Deployed later to Cloudflare Workers Static Assets (not Pages).
 - Data lives as JSON in this repo (`data/`), validated against JSON Schemas (`data/schema/`). No database.
 - Data license: **CC BY 4.0** (`/data/v1/*.json`). Code: see `docs/licenses.md` for dependencies.
+- Licenses today: site content is All rights reserved; the data under `/data/v1/` is CC BY 4.0; no license is granted for the code (`UNLICENSED`).
 - Locales built today: `en`, `zh-tw` (`enabledLocales` in `src/config/site.ts`). `zh-cn`, `ja`, `th` produce no pages and never appear in hreflang or sitemaps.
 
 ## Run locally
@@ -69,7 +70,7 @@ Rules for every LLM call that reads web content (page content is untrusted): no 
 
 `scripts/open-pr.ts` is the only way an agent run lands changes. It creates a branch, makes commits that carry an `Agent-Run: <id>` trailer, pushes, and opens a PR with the label `agent`.
 
-In the weekly report, `human_interventions` counts **merged PRs or commits on `main` that carry neither the `Agent-Run:` trailer nor the `agent` label**. It does not count Lman's merge click on an agent PR. The generator (`npm run report:weekly`) implements the git half of this rule (first-parent commits on `main` without the trailer, excluding merges of branches whose commits carry it). The label half needs GitHub data and is not wired yet; the report says so in `intervention_notes`.
+In the weekly report, `human_interventions` counts **merged PRs or commits on `main` that carry neither the `Agent-Run:` trailer nor the `agent` label**. It does not count Lman's merge click on an agent PR. The generator (`npm run report:weekly`) implements the git half of this rule (first-parent commits on `main` without the trailer, excluding merges of branches whose commits carry it). The label half needs GitHub data and is not wired yet; the report says so in `intervention_notes`. `npm run report:weekly` exits non-zero and writes no file when the count is missing (no git history for `main`), because the report opens with that number.
 
 `npm run radar:apply -- --snapshots <dir>` turns a snapshot download into reviewed data changes (exit 0 changes, 3 none, 4 a human must look). Ops agents follow `docs/agent-sop.md`.
 

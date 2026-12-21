@@ -6,7 +6,8 @@ import Coffee from '../../components/Coffee.astro';
 import { SITE_NAME, type Locale } from '../../config/site';
 import { ui } from '../../i18n/ui';
 import { apiPrices, changes, maxDate, plans } from '../../lib/data';
-import { dataset, person, softwareApplication, webSite } from '../../lib/jsonld';
+import { INSIGHTS_SECTION, insightsFor } from '../../lib/insights';
+import { dataset, insightArticle, insightsList, person, softwareApplication, webSite } from '../../lib/jsonld';
 import { renderMarkdown } from '../../lib/md';
 import { getPages, pagePath } from '../../lib/pages';
 
@@ -28,6 +29,9 @@ if (page.kind === 'radar')
     description: page.description(lang), dateModified: page.lastmod, files: ['api-pricing', 'plans', 'changes'],
   }));
 if (page.kind === 'calculator') jsonld.push(softwareApplication(lang, { name: `${SITE_NAME} ${u.nav.calculator}`, description: page.description(lang) }));
+
+if (page.kind === 'insights') jsonld.push(insightsList(lang, INSIGHTS_SECTION, page.title(lang), insightsFor(lang)));
+if (page.kind === 'insight') jsonld.push(insightArticle(lang, INSIGHTS_SECTION, insightsFor(lang).find((c) => c.slug === page.insightSlug)!));
 
 const html = renderMarkdown(page.markdown(lang));
 const feed = page.kind === 'changes' ? `/${lang}/changes/feed.xml` : null;
