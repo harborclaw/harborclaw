@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Converter } from 'opencc-js';
 import { DISCLAIMER } from '../src/i18n/disclaimer';
 import { UI } from '../src/i18n/ui';
-import { STATIC_PAGES } from '../src/content/static';
+import { publishedRoles, ROLES, STATIC_PAGES } from '../src/content/static';
 import { changes } from '../src/lib/data';
 import { dataset, faqPage, person, serialize, softwareApplication, webSite } from '../src/lib/jsonld';
 import { alternates, getPages } from '../src/lib/pages';
@@ -35,6 +35,17 @@ describe('zh-tw text is Traditional (OpenCC)', () => {
     expect(bad).toEqual([]);
   });
   it('detects Simplified text (sanity)', () => expect(toTw('这是简体中文')).not.toBe('这是简体中文'));
+});
+
+describe('role cards', () => {
+  it('publishes only chief-of-staff', () => {
+    expect(publishedRoles().map((r) => r.slug)).toEqual(['chief-of-staff']);
+    for (const r of ROLES) if (r.slug !== 'chief-of-staff') expect(r.body).toBeUndefined();
+    const slugs = getPages().map((p) => p.slug);
+    expect(slugs).toContain('roles');
+    expect(slugs).toContain('roles/chief-of-staff');
+    expect(slugs.some((s) => /roles\/(personal-social|intelligence-officer|legal-first-pass|finance-tracking)/.test(s))).toBe(false);
+  });
 });
 
 describe('disclaimer', () => {

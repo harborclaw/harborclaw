@@ -2,6 +2,7 @@ import type { Locale } from '../config/site';
 import { DISCLAIMER } from '../i18n/disclaimer';
 import { ui } from '../i18n/ui';
 import { LEGAL_SLUGS, legalBody, legalTitle } from './legal';
+import { CHIEF_OF_STAFF } from './role-chief-of-staff';
 
 export interface StaticPage {
   slug: string;
@@ -11,8 +12,8 @@ export interface StaticPage {
 }
 
 /** A role card exists on the site only once it has `body` (real content in both locales). Until then: no page, no nav link, no sitemap or llms.txt entry. */
-const ROLES: { slug: string; en: string; 'zh-tw': string; body?: { en: string; 'zh-tw': string } }[] = [
-  { slug: 'chief-of-staff', en: 'Chief of staff', 'zh-tw': '幕僚長' },
+const ROLES: { slug: string; en: string; 'zh-tw': string; updated?: string; description?: { en: string; 'zh-tw': string }; body?: { en: string; 'zh-tw': string } }[] = [
+  { slug: 'chief-of-staff', en: 'Chief of Staff', 'zh-tw': '幕僚長', updated: CHIEF_OF_STAFF.updated, description: CHIEF_OF_STAFF.description, body: CHIEF_OF_STAFF.body },
   { slug: 'personal-social', en: 'Personal social', 'zh-tw': '個人社群' },
   { slug: 'intelligence-officer', en: 'Intelligence officer', 'zh-tw': '情報官' },
   { slug: 'legal-first-pass', en: 'Legal first-pass', 'zh-tw': '法務初審' },
@@ -54,7 +55,10 @@ export const STATIC_PAGES: StaticPage[] = [
   ...publishedRoles().map<StaticPage>((r) => ({
     slug: `roles/${r.slug}`,
     title: { en: r.en, 'zh-tw': r['zh-tw'] },
-    description: { en: `The ${r.en.toLowerCase()} role.`, 'zh-tw': `「${r['zh-tw']}」角色。` },
+    description: {
+      en: r.description?.en ?? `The ${r.en.toLowerCase()} role.`,
+      'zh-tw': r.description?.['zh-tw'] ?? `「${r['zh-tw']}」角色。`,
+    },
     body: (lang: Locale) => r.body![lang],
   })),
   ...LEGAL_SLUGS.map<StaticPage>((s) => ({

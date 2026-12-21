@@ -142,12 +142,49 @@ describe('cloudflare files', () => {
     expect(hits).toEqual([]);
   });
 
-  it('role cards without real content have no page, nav link, sitemap entry or llms.txt line', () => {
-    expect(existsSync(join(DIST, 'en', 'roles'))).toBe(false);
-    expect(existsSync(join(DIST, 'zh-tw', 'roles'))).toBe(false);
-    expect(existsSync(join(DIST, 'en', 'roles.md'))).toBe(false);
-    for (const f of walk(DIST).filter((x) => /\.(html|md|txt|xml)$/.test(x))) expect(read(f), f).not.toMatch(/\/(en|zh-tw)\/roles(\/|\.md|<|\s|\))/);
-    for (const f of htmlFiles) expect(read(f), f).not.toMatch(/href="\/(en|zh-tw)\/roles\/"/);
+  it('only the chief-of-staff role card is published', () => {
+    const hidden = ['personal-social', 'intelligence-officer', 'legal-first-pass', 'finance-tracking'];
+    for (const l of ['en', 'zh-tw']) {
+      expect(existsSync(join(DIST, l, 'roles', 'index.html'))).toBe(true);
+      expect(existsSync(join(DIST, l, 'roles', 'chief-of-staff', 'index.html'))).toBe(true);
+      const list = read(join(DIST, l, 'roles', 'index.html'));
+      expect(list).toContain(`/${l}/roles/chief-of-staff/`);
+      const home = read(join(DIST, l, 'index.html'));
+      expect(home).toContain(`href="/${l}/roles/"`);
+      for (const s of hidden) {
+        expect(existsSync(join(DIST, l, 'roles', s))).toBe(false);
+        expect(list).not.toContain(`/roles/${s}/`);
+      }
+    }
+    const llms = read(join(DIST, 'llms.txt'));
+    expect(llms).toContain('/en/roles/chief-of-staff.md');
+    expect(llms).toContain('/zh-tw/roles/chief-of-staff.md');
+    const enMap = read(join(DIST, 'sitemap-en.xml'));
+    const zhMap = read(join(DIST, 'sitemap-zh-tw.xml'));
+    expect(enMap).toContain('/en/roles/chief-of-staff/');
+    expect(zhMap).toContain('/zh-tw/roles/chief-of-staff/');
+    for (const s of hidden) {
+      expect(llms).not.toContain(`/roles/${s}`);
+      expect(enMap).not.toContain(`/roles/${s}/`);
+      expect(zhMap).not.toContain(`/roles/${s}/`);
+    }
+    const card = read(join(DIST, 'en', 'roles', 'chief-of-staff', 'index.html'));
+    expect(card).toContain('href="/en/calculator/"');
+    expect(card).toContain('href="/en/coffee/"');
+    expect(card).toContain('href="/en/radar/#radar-plans"');
+    const blocks = [...card.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const article = blocks.find((j) => j['@type'] === 'Article');
+    expect(article.headline).toBe('Chief of Staff');
+    expect(article.url).toBe('https://harborclaw.ai/en/roles/chief-of-staff/');
+    const listHtml = read(join(DIST, 'en', 'roles', 'index.html'));
+    const listLd = [...listHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((j) => j['@type'] === 'ItemList');
+    expect(listLd.numberOfItems).toBe(1);
+    expect(listLd.itemListElement).toHaveLength(1);
+    expect(listLd.itemListElement[0].item.url).toBe('https://harborclaw.ai/en/roles/chief-of-staff/');
+    const zh = read(join(DIST, 'zh-tw', 'roles', 'chief-of-staff', 'index.html'));
+    expect(zh).toContain('href="/zh-tw/calculator/"');
+    expect(zh).toContain('href="/zh-tw/coffee/"');
+    expect(zh).not.toContain('/roles/personal-social/');
   });
 
   it('no investor, AI Fund or Andrew Ng mention, no worksFor, no Roaster anywhere in the build; IrisGo only in the disclaimer and the legal pages', () => {
