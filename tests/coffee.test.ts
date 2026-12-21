@@ -1,0 +1,72 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { Converter } from 'opencc-js';
+import { coffeeMarkdown, coffeeTiers } from '../src/content/coffee';
+import { readJson } from '../src/lib/schemas';
+
+const html = (l: string) => readFileSync(`dist/${l}/coffee/index.html`, 'utf8');
+const LOCKED = [
+  { id: 'drip', monthly: 3, annual: 30 },
+  { id: 'americano', monthly: 5, annual: 50 },
+  { id: 'pourover', monthly: 10, annual: 100 },
+];
+
+describe('data/coffee.json (single source for the page and the Polar mapping)', () => {
+  it('holds the locked prices and tier ids', () => {
+    expect(coffeeTiers().map((t) => ({ id: t.id, monthly: t.price_monthly, annual: t.price_annual }))).toEqual(LOCKED);
+  });
+  it('annual is the 10-cup Coffee Pass (10 x monthly, 2 free cups, 12 months)', () => {
+    for (const t of coffeeTiers()) expect(t.coffee_pass).toEqual({ paid_cups: 10, free_cups: 2, months: 12 });
+  });
+  it('checkout hrefs are the agreed placeholders', () => {
+    for (const t of coffeeTiers()) expect(t.checkout).toEqual({ monthly: `#checkout-${t.id}-monthly`, annual: `#checkout-${t.id}-annual` });
+  });
+});
+
+describe.each(['en', 'zh-tw'])('/%s/coffee/ built page', (l) => {
+  const h = html(l);
+  it('shows every locked price and none of the old ones', () => {
+    for (const t of LOCKED) { expect(h).toContain(`US$${t.monthly}<`); expect(h).toContain(`US$${t.annual}<`); }
+    for (const old of ['US$12', 'US$29', 'US$120', 'US$290', '$5<', '>$50<']) expect(h.replace(/US\$/g, 'US')).not.toContain(old.replace(/US\$/g, 'US'));
+  });
+  it('has no proposed / TBD / Specialty wording', () => {
+    expect(h).not.toMatch(/proposed|\bTBD\b|暫定|待定|尚未定案|specialty/i);
+  });
+  it('is zero-JS and has exactly one checkout bar with a placeholder link per tier and period', () => {
+    expect(h).not.toMatch(/<script/i);
+    expect(h.match(/class="sum"/g)).toHaveLength(1);
+    const bar = h.slice(h.indexOf('class="sum"'), h.indexOf('class="roaster"'));
+    const hrefs = [...bar.matchAll(/class="cta p[ma]" href="([^"]+)"/g)].map((m) => m[1]).sort();
+    expect(hrefs).toEqual(LOCKED.flatMap((t) => [`#checkout-${t.id}-annual`, `#checkout-${t.id}-monthly`]).sort());
+    expect([...h.matchAll(/class="cta /g)]).toHaveLength(6);
+  });
+  it('is noindex while SITE_INDEXABLE is false', () => {
+    if (process.env.SITE_INDEXABLE !== 'true') expect(h).toContain('<meta name="robots" content="noindex">');
+  });
+  it('has the site header disclaimer and a single h1', () => {
+    expect(h).toContain('class="disclaimer"');
+    expect(h.match(/<h1/g)).toHaveLength(1);
+  });
+});
+
+describe('copy', () => {
+  it('zh-tw coffee page contains no Simplified characters (OpenCC)', () => {
+    const text = html('zh-tw').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
+    const toTw = Converter({ from: 'cn', to: 'tw' });
+    expect(toTw(text)).toBe(text);
+    expect(text).toContain('手沖 Pour Over');
+    expect(text).toContain('滴濾 Drip');
+  });
+  it('markdown twin lists every tier and price', () => {
+    for (const l of ['en', 'zh-tw'] as const) {
+      const md = coffeeMarkdown(l);
+      for (const t of LOCKED) { expect(md).toContain(`US$${t.monthly}`); expect(md).toContain(`US$${t.annual}`); }
+      expect(md).not.toMatch(/proposed|TBD|暫定|specialty/i);
+    }
+    expect(coffeeMarkdown('en')).toContain('Pour Over');
+  });
+  it('weekly report uses coffee.pour_over_cups and never specialty_cups', () => {
+    const props = (readJson('reports/schema/weekly.schema.json') as any).properties.coffee.properties;
+    expect(Object.keys(props)).toEqual(['drip_cups', 'americano_cups', 'pour_over_cups', 'amount_usd', 'api_cost_usd_per_day', 'radar_runway_days']);
+  });
+});

@@ -1,0 +1,87 @@
+---
+// /coffee: ported from design/coffee-mockups/final (roaster lab base, hand-drawn cups). Zero JS: radio + :has() do the selecting and the billing toggle.
+import '../styles/coffee.css';
+import type { Locale } from '../config/site';
+import { coffeeView, usd } from '../content/coffee';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const v = coffeeView(lang);
+const { t } = v;
+const SHAPES: Record<string, { empty: number; full: number; steamY: number; clip: string; ly: number; art: string }> = {
+  drip: { empty: 72, full: 12, steamY: 40, clip: 'M52 94 L108 94 L103 168 Q80 176 57 168 Z', ly: 94,
+    art: '<path class="ol" d="M36 44 H124 L100 84 H60 Z"/><path class="ol" d="M62 84 V92 M98 84 V92"/><path class="ol" d="M52 94 L108 94 L103 168 Q80 176 57 168 Z"/>' },
+  americano: { empty: 92, full: 10, steamY: 68, clip: 'M34 80 H116 V134 Q116 172 75 172 Q34 172 34 134 Z', ly: 80,
+    art: '<path class="ol" d="M34 80 H116 V134 Q116 172 75 172 Q34 172 34 134 Z"/><path class="ol" d="M116 94 h12 q14 0 14 20 q0 20 -14 20 h-12"/>' },
+  pourover: { empty: 68, full: 22, steamY: 38, clip: 'M40 42 H120 L90 102 V108 L120 170 H40 L70 108 V102 Z', ly: 100,
+    art: '<path class="ol" d="M40 42 H120 L90 102 V108 L120 170 H40 L70 108 V102 Z"/><path class="ol" d="M66 100 H94"/>' }
+};
+const shapeOf = (id: string) => SHAPES[id];
+---
+<div class="coffee">
+  <Fragment set:html={`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<symbol id="mug" viewBox="0 0 32 32"><path class="mi" d="M4 9h18v9q0 8-9 8T4 18z"/><path class="mi" d="M22 12h2.5q3.5 0 3.5 4t-3.5 4H21" fill="none"/></symbol>
+<symbol id="gift" viewBox="0 0 32 32"><path class="mi" d="M4 11h18v8q0 8-9 8T4 19z"/><path class="mi" d="M22 14h2.5q3.5 0 3.5 4t-3.5 4H21" fill="none"/><path class="mi bow" d="M13 11C9 5 5 7 7 9.5S13 11 13 11C13 11 19 11.5 19 9.5S17 5 13 11z"/></symbol></defs></svg>`} />
+  <section class="hero">
+    <div><p class="kicker">{t('kicker')}</p><h1>{t('title')}</h1></div>
+    <div>
+      <p class="sub">{t('sub')}</p>
+      <fieldset class="seg bill"><legend class="sr">{t('billing')}</legend>
+        <label><input type="radio" name="bill" id="b-monthly" checked />{t('monthly')}</label>
+        <label><input type="radio" name="bill" id="b-annual" />{t('annual')}</label>
+      </fieldset>
+    </div>
+  </section>
+  <section class="chart">
+    <Fragment set:html={`<svg viewBox="0 0 900 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="curveg"><stop offset="0" stop-color="#d9a54f"/><stop offset=".5" stop-color="#9c592a"/><stop offset="1" stop-color="#4a2a1a"/></linearGradient></defs>
+<path class="grid" d="M0 37H900M0 75H900M0 112H900"/><path class="mk" d="M150 0V150M450 0V150M750 0V150"/><path class="curve" d="M0 140C120 130 160 60 250 48S480 30 560 40 760 70 900 20"/></svg>`} />
+    <div class="roastbar"><ul>{v.tiers.map((x, i) => <li><i class={`dot r${i + 1}`}></i>{x.roast} · {x.nameEn}</li>)}</ul></div>
+  </section>
+  <div class="tiers" role="radiogroup" aria-label={t('title')}>
+    {v.tiers.map((x, i) => {
+      const s = shapeOf(x.data.id);
+      const id = x.data.id;
+      return (
+        <article class={`tier t-${id}`} data-i={`0${i + 1}`}>
+          <label class="cup">
+            <svg class={`cupsvg r${i + 1}`} viewBox="0 0 160 190" aria-hidden="true" style={`--empty:${s.empty}px;--full:${s.full}px`}>
+              <defs><clipPath id={`clip-${id}`}><path d={s.clip} /></clipPath></defs>
+              <circle class="halo" cx="80" cy="110" r="72" />
+              <g class="steam">{[62, 80, 98].map((px) => <path d={`M${px} ${s.steamY} q-7 -9 0 -18 q7 -9 0 -18`} />)}</g>
+              <g class="art"><path class="glass" d={s.clip} /><g clip-path={`url(#clip-${id})`}><rect class="liquid" x="20" y={s.ly} width="130" height="100" /></g><Fragment set:html={s.art} /></g>
+            </svg>
+            <span class="pick"><input type="radio" name="size" id={`s-${id}`} checked={i === 0} /><span class="nm">{x.name}</span><span class="sz">{x.size}</span></span>
+          </label>
+          <div class="info">
+            <span class="badge">{t('selected')}</span>
+            <p class="roast"><i class="dot"></i>{x.roast}</p>
+            <h2 class="tag">{x.tag}</h2>
+            <p class="price"><span class="amt"><span class="pm">{usd(x.data.price_monthly)}</span><span class="pa">{usd(x.data.price_annual)}</span></span> <span class="per"><span class="pm">{t('perMo')}</span><span class="pa">{t('perYear')}</span></span></p>
+            <div class="pass">
+              <p class="pt">{t('passTitle')}</p>
+              <div class="cups" role="img" aria-label={t('passAria')}>
+                <span class="row">{Array.from({ length: x.data.coffee_pass.paid_cups }, () => <svg class="mg"><use href="#mug" /></svg>)}</span>
+                <span class="row gifts">{Array.from({ length: x.data.coffee_pass.free_cups }, () => <svg class="mg gf"><use href="#gift" /></svg>)}</span>
+              </div>
+              <p class="ps">{t('passSub')} <span class="giftchip"><svg class="mg"><use href="#gift" /></svg>{t('passFree')}</span></p>
+            </div>
+            <p class="lead">{t('whatsIn')}</p>
+            <ul>{x.features.map((f) => <li>{f}</li>)}</ul>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+  <p class="note"><span class="pm">{t('note')}</span><span class="pa">{t('passNote')}</span></p>
+  <div class="sum" role="status">
+    {v.tiers.map((x) => (
+      <div class={`sum-item sum-${x.data.id}`}>
+        <span class="sl">{t('yourCup')}:</span> <b>{x.name}</b>
+        <span class="sp"><span class="pm">{usd(x.data.price_monthly)}{t('perMo')}</span><span class="pa">{usd(x.data.price_annual)}{t('perYear')}</span></span>
+        <a class="cta pm" href={x.data.checkout.monthly}>{t('checkout')}</a>
+        <a class="cta pa" href={x.data.checkout.annual}>{t('checkout')}</a>
+      </div>
+    ))}
+  </div>
+  <section class="roaster"><h2>{t('roasterTitle')}</h2><div><p>{t('roasterText')}</p><p><a class="mail" href="mailto:hello@harborclaw.ai">{t('roasterCta')}</a></p></div></section>
+</div>

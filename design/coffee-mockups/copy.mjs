@@ -1,0 +1,57 @@
+// FINAL copy from Orpheus (task update). Single place for ALL page copy (Orpheus final copy for tiers/roaster/note; other UI strings are mockup placeholders).
+// Each entry: { en, zh } (zh = zh-TW, Traditional Chinese).
+export const COPY = {
+  brand: { en: 'HarborClaw', zh: 'HarborClaw' },
+  mock: { en: 'Design mockup · placeholder copy · annual prices proposed, not final', zh: '設計 mockup · 文案為暫代 · 年繳價格為暫定' },
+  title: { en: 'Pick your cup size.', zh: '挑一個你的杯型。' },
+  sub: { en: 'Three plans, one rule: every cup tells you exactly what is inside. Bigger cup, bigger plan.', zh: '三種方案，一個原則：每個杯子裡裝了什麼，一眼就看懂。杯子越大，方案內容越多。' },
+  kicker: { en: 'Plans · choose a cup', zh: '方案 · 選一個杯型' },
+  monthly: { en: 'Monthly', zh: '每月' },
+  annual: { en: 'Annual', zh: '每年' },
+  billing: { en: 'Billing', zh: '計費週期' },
+  language: { en: 'Language', zh: '語言' },
+  perMo: { en: '/mo', zh: '/月' },
+  perYr: { en: 'annual price', zh: '年繳價格' },
+  tbd: { en: 'TBD', zh: '待定' },
+  proposed: { en: 'proposed', zh: '暫定' },
+  perYear: { en: '/yr', zh: '/年' },
+  passTitle: { en: '10-cup Coffee Pass · 12 months', zh: '10 杯咖啡卡 · 12 個月' },
+  passSub: { en: 'Pay for 10 cups, drink for 12 months.', zh: '買 10 杯的價錢，喝滿 12 個月。' },
+  passFree: { en: '2 free', zh: '送 2 杯' },
+  passNote: { en: 'Annual is a 10-cup Coffee Pass: pay for 10 months, get 12. Prices are proposed, not final.', zh: '年繳是「10 杯咖啡卡」：付 10 個月的錢，用滿 12 個月。價格為暫定，尚未定案。' },
+  whatsIn: { en: 'What is in this cup', zh: '這一杯裡有什麼' },
+  cta: { en: 'Choose this cup', zh: '選這一杯' },
+  selected: { en: 'Selected', zh: '已選擇' },
+  yourCup: { en: 'Your cup', zh: '你的杯型' },
+  checkout: { en: 'Continue to checkout', zh: '前往結帳' },
+  roastScale: { en: 'Roast scale: light to dark', zh: '烘焙度：淺焙到深焙' },
+  roast1: { en: 'Light roast', zh: '淺焙' },
+  roast2: { en: 'Medium roast', zh: '中焙' },
+  roast3: { en: 'Dark roast', zh: '深焙' },
+  demoLabel: { en: 'demo', zh: 'demo' },
+  meterA: { en: 'Cups poured this month', zh: '本月已沖的杯數' },
+  meterC: { en: 'Radar kept running for', zh: '雷達已連續運轉' },
+  meterCval: { en: '17 days', zh: '17 天' },
+  note: { en: 'Prices on the cups are monthly. Annual billing is separate.', zh: '杯子上的價格是月繳。年繳另計。' },
+  roasterTitle: { en: 'Roaster', zh: '烘焙 Roaster' },
+  roasterText: { en: 'This is not a checkout. Email hello@harborclaw.ai for one line and one link on the radar page. No logo wall.', zh: '這一檔不結帳。要雷達頁上一行字和一個連結，寫信到 hello@harborclaw.ai。不砌 logo 牆。' },
+  roasterCta: { en: 'hello@harborclaw.ai', zh: 'hello@harborclaw.ai' },
+  tiers: [
+    { id: 'drip', name: { en: 'Drip', zh: '滴濾 Drip' }, size: { en: 'Small', zh: '小杯' }, roast: 'roast1', price: '$5', annual: '$50',
+      tag: { en: 'The house cup.', zh: '店裡的固定杯。' },
+      features: [
+        { en: 'Read access to a private GitHub repo with the Pro template pack, updated every month.', zh: '私有 GitHub repo 的讀取權，裡面是 Pro 模板包，每月更新。' } ] },
+    { id: 'americano', name: { en: 'Americano', zh: '美式 Americano' }, size: { en: 'Medium', zh: '中杯' }, roast: 'roast2', price: '$12', annual: '$120',
+      tag: { en: 'A longer pull.', zh: '多萃一輪。' },
+      features: [
+        { en: 'Everything in Drip.', zh: '含滴濾的全部。' },
+        { en: 'A monthly cross-model cost report in PDF and Markdown.', zh: '每月一份跨模型成本實測，PDF 和 Markdown 都有。' },
+        { en: 'New exec role cards before they are released on the open site.', zh: '新的高管 AI 崗位卡，公開頁上架前先給。' } ] },
+    { id: 'specialty', name: { en: 'Specialty', zh: '單品 Specialty' }, size: { en: 'Large', zh: '大杯' }, roast: 'roast3', price: '$29', annual: '$290',
+      tag: { en: 'You taste the difference.', zh: '你喝得出差別。' },
+      features: [
+        { en: 'Everything in Americano.', zh: '含美式的全部。' },
+        { en: 'A license key for team and commercial use.', zh: '團隊與商用的 License Key。' },
+        { en: 'The full set of Workflow JSON files.', zh: '整套 Workflow JSON。' } ] }
+  ]
+};

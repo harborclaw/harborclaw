@@ -52,12 +52,6 @@ export const STATIC_PAGES: StaticPage[] = [
     description: { en: `Stub page for the ${r.en.toLowerCase()} role.`, 'zh-tw': `「${r['zh-tw']}」角色的空殼頁面。` },
     body: (lang: Locale) => ui(lang).rolesStub,
   })),
-  {
-    slug: 'coffee',
-    title: { en: 'Coffee', 'zh-tw': '咖啡' },
-    description: { en: 'Placeholder for the coffee page.', 'zh-tw': '咖啡頁的佔位頁面。' },
-    body: (lang) => ui(lang).coffeeStub,
-  },
   ...(['terms', 'privacy', 'refund'] as const).map<StaticPage>((s) => ({
     slug: s,
     title: {

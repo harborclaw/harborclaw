@@ -16,6 +16,8 @@ Checked 2026-12-21 against `package.json` and the installed tree (`node scripts/
 | Asset | License | Notes |
 | --- | --- | --- |
 | Noto Sans TC Bold (subset in `assets/fonts/`) | SIL OFL 1.1 | Source: github.com/notofonts/noto-cjk. License text: `assets/fonts/OFL.txt`. A subset is a modified version: it must not be sold alone, and the reserved font name rule applies if it is redistributed as a font. We only embed rendered glyphs in PNGs. |
+| axe-core 4.14.1 (accessibility check) | MPL-2.0 | Not a dependency of this repo. Installed in a temp dir outside it and injected at test time by `scripts/a11y-check.mjs`. |
+| playwright-core 1.66.1 | Apache-2.0 | Same: installed outside the repo for `scripts/a11y-check.mjs`. |
 | Site data (`data/`, `/data/v1/*.json`) | CC BY 4.0 | Prices are quoted facts from vendor pages, each with `source_url`. |
 | LiteLLM `model_prices_and_context_window.json` | MIT | Cross-check only, not republished. |
 | OpenRouter `/api/v1/models` | n/a | Cross-check only. Not republished. |

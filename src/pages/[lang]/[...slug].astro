@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
+import Coffee from '../../components/Coffee.astro';
 import { SITE_NAME, type Locale } from '../../config/site';
 import { ui } from '../../i18n/ui';
 import { apiPrices, changes, maxDate, plans } from '../../lib/data';
@@ -40,8 +41,10 @@ const calcModels = page.kind === 'calculator'
   : [];
 const feed = page.kind === 'changes' ? `/${lang}/changes/feed.xml` : null;
 ---
-<Base page={page} lang={lang} jsonld={jsonld}>
-  {page.kind === 'calculator' ? (
+<Base page={page} lang={lang} jsonld={jsonld} wide={page.kind === 'coffee'} hideTitle={page.kind === 'coffee'}>
+  {page.kind === 'coffee' ? (
+    <Coffee lang={lang} />
+  ) : page.kind === 'calculator' ? (
     <>
       <p>{u.calc.note}</p>
       <div class="calc" id="calc" data-models={JSON.stringify(calcModels)} data-currency="USD">
