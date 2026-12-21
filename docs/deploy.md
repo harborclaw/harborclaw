@@ -39,3 +39,9 @@ If the first deploy fails with an authentication error naming a missing permissi
 ## Rollback and cleanup
 
 Deleting the Worker `harborclaw-preview` in the dashboard removes the preview. Revoking the token stops all deploys.
+
+## Launch gate (L2)
+
+`SITE_INDEXABLE` stays false on the preview. With it false, `robots.txt` allows ordinary crawlers (so they can read `noindex`) and disallows the AI training crawlers listed in `src/lib/seo.ts` (sources in `docs/legal-sources.md`); every response carries `X-Frame-Options: DENY`.
+
+When Lman flips `SITE_INDEXABLE` to true, `robots.txt` becomes the fully open file, the `noindex` header and meta go away, and the build fails unless every coffee tier has an `https` Polar checkout URL (`data/coffee.json` `checkout`) and a non-null `polar_product_id` for both periods (`src/lib/launch-gate.ts`). Accepted hosts are `buy.polar.sh` and `polar.sh` checkout paths; the sandbox host is refused. Polar's docs do not print the host of a checkout link, so check the first real link against `isPolarCheckoutUrl` and adjust the function if Polar uses another form.

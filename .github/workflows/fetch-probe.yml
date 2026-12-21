@@ -23,7 +23,8 @@ jobs:
         run: |
           echo '### fetch-probe' >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          cat probe/probe-report.json >> "$GITHUB_STEP_SUMMARY"
+          # Page text is untrusted: the summary shows the report without price_snippets (they stay in the artifact only).
+          jq '.report |= map(del(.price_snippets))' probe/probe-report.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
