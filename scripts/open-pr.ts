@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { assertToken, minimalEnv, tokenlessEnv } from './gh-env';
 
 export const AGENT_LABEL = 'agent';
 const SAFE = /^[A-Za-z0-9._\-\/]+$/;
@@ -79,11 +80,11 @@ function runInner(a: string[], d: RunDeps): void {
   const steps = plan({ runId: need('run-id'), branch: need('branch'), title: need('title'), body: bodyFile ? d.readFile(bodyFile) : '', paths: get('paths')?.split(',') ?? [], base: get('base') ?? 'main' });
   const token = (d.env.GH_TOKEN ?? '').trim();
   if (!token && !dry) throw new Error('GH_TOKEN is empty. Refusing to run: open-pr never falls back to a default git or gh login. Read the token first: GH_TOKEN="$(security find-generic-password -s harborclaw -w)" (and stop if that fails). See docs/agent-sop.md.');
+  if (!dry) assertToken(token); // outside [A-Za-z0-9_]: stop before any git or gh call
   const show = (s: { cmd: string; args: string[] }) => `$ ${s.cmd} ${s.args.map((x) => (x.includes('\n') || x.length > 60 ? `'${x.slice(0, 40).replace(/\n/g, ' ')}...'` : x)).join(' ')}`;
   if (dry) { for (const s of steps) d.log(show(s)); return; }
   // Isolated gh config: empty, throwaway, so gh cannot read ~/.config/gh/hosts.yml.
-  const env: NodeJS.ProcessEnv = { ...d.env, GH_TOKEN: token, GH_CONFIG_DIR: d.mkTmp(), GH_PROMPT_DISABLED: '1', GIT_TERMINAL_PROMPT: '0' };
-  delete env.GITHUB_TOKEN;
+  const env = minimalEnv(d.env, token, d.mkTmp());
   const origin = String(d.exec('git', ['remote', 'get-url', 'origin'], { env, stdio: 'pipe' }) ?? '').trim();
   if (!originAllowed(origin)) throw new Error(`origin is not on the allowlist (${ORIGIN_ALLOWLIST.join(' or ')}); got "${redact(origin)}". Refusing to push.`);
   for (const s of steps) {
@@ -117,12 +118,12 @@ export function tokenCheck(d: RunDeps): void {
   const scrub = (t: string) => (token ? t.split(token).join('***') : t);
   try {
     // 1. The keychain entry must exist (no -w, nothing printed), then the PAT is read. An empty token aborts before any git or gh call.
-    const base: NodeJS.ProcessEnv = { ...d.env };
-    delete base.GH_TOKEN; delete base.GITHUB_TOKEN;
+    const base = tokenlessEnv(d.env);
     try { d.exec('security', ['find-generic-password', '-s', 'harborclaw'], { env: base, stdio: 'pipe' }); } catch { throw new Error('the keychain entry "harborclaw" does not exist: waiting for PAT. Nothing was pushed.'); }
     token = String(d.exec('security', ['find-generic-password', '-s', 'harborclaw', '-w'], { env: base, stdio: 'pipe' }) ?? '').trim();
     if (!token) throw new Error('the keychain entry is empty. Nothing was pushed.');
-    const env: NodeJS.ProcessEnv = { ...base, ...NOREPLY, GH_TOKEN: token, GH_CONFIG_DIR: d.mkTmp(), GH_PROMPT_DISABLED: '1', GIT_TERMINAL_PROMPT: '0' };
+    assertToken(token);
+    const env: NodeJS.ProcessEnv = { ...minimalEnv({ ...d.env, ...NOREPLY }, token, d.mkTmp()) };
     const git = (args: string[], cred = false) => String(d.exec('git', cred ? pushArgs(args) : args, { env, stdio: 'pipe' }) ?? '').trim();
 
     // 2. Origin on the exact allowlist; owner/repo come from it.

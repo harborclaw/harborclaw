@@ -39,8 +39,8 @@ export const STATIC_PAGES: StaticPage[] = [
     description: { en: 'Who runs Harborclaw, and how the radar crawler behaves.', 'zh-tw': '誰在經營 Harborclaw，以及雷達爬蟲的行為。' },
     body: (lang) =>
       lang === 'zh-tw'
-        ? `${DISCLAIMER['zh-tw']}\n\n## 雷達爬蟲\n\n爬蟲的 User-Agent 是 \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`。每次抓取前先讀該站的 robots.txt，被禁止就不抓；使用 ETag 與 If-Modified-Since 降低流量；每個來源每天最多抓一次。`
-        : `${DISCLAIMER.en}\n\n## Radar crawler\n\nThe crawler's User-Agent is \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`. It reads each site's robots.txt before every fetch and skips anything disallowed. It uses ETag and If-Modified-Since to cut traffic, and fetches each source at most once a day.`,
+        ? `${DISCLAIMER['zh-tw']}\n\n## 雷達爬蟲\n\n爬蟲的 User-Agent 是 \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`。每次抓取前先讀該站的 robots.txt，被禁止就不抓；使用 ETag 與 If-Modified-Since 降低流量；每個來源每天最多抓一次。\n\n聯絡方式：[hello@harborclaw.ai](mailto:hello@harborclaw.ai)`
+        : `${DISCLAIMER.en}\n\n## Radar crawler\n\nThe crawler's User-Agent is \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`. It reads each site's robots.txt before every fetch and skips anything disallowed. It uses ETag and If-Modified-Since to cut traffic, and fetches each source at most once a day.\n\nContact: [hello@harborclaw.ai](mailto:hello@harborclaw.ai)`,
   },
   // Role cards: no page exists until a card is published with real content (see ROLES).
   ...(publishedRoles().length
