@@ -2,13 +2,15 @@
   // Production Worker for harborclaw.ai. Deployed ONLY by .github/workflows/deploy-prod.yml (manual, gated, environment `production`):
   //   npx wrangler deploy --config wrangler.prod.jsonc
   // A different Worker name than harborclaw-preview, so the preview deploy can never overwrite it.
-  // No `routes` / custom domain yet: binding harborclaw.ai is an L2 step (Lman only), see docs/launch-l2.md.
+  // Binds harborclaw.ai as a Custom Domain on the next deploy (option b in docs/launch-l2.md). Merge this only when Lman decides to bind the domain,
+  // after the stale apex DNS record is deleted (launch-l2.md, Step 4).
   // No Worker script (`main`): _redirects and _headers are applied by Workers Static Assets itself.
   // The build stays SITE_INDEXABLE=false (noindex meta + X-Robots-Tag) until Lman flips it at launch.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "harborclaw",
   "compatibility_date": "2026-12-21",
   "workers_dev": false,
+  "routes": [{ "pattern": "harborclaw.ai", "custom_domain": true }],
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
