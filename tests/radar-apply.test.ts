@@ -1,9 +1,11 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { makeAjv } from '../src/lib/schemas';
 import { evalGate, runApply } from '../scripts/radar-apply';
-import { applyChanges, diffApi, diffPlans, exitCodeFor, safeMessage, type ApiRow, type PlanRow } from '../src/lib/radar-apply';
+import { applyChanges, changeEntries, diffApi, diffPlans, exitCodeFor, safeMessage, type ApiRow, type PlanRow } from '../src/lib/radar-apply';
 import type { ApiRecord, ExtractRequest, Extractor, PlanRecord } from '../src/lib/extract/types';
 
 const MARKER = 'SNAPSHOT-BODY-MARKER-do-not-print';
@@ -40,7 +42,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'radar-apply-test-'));
   dataDir = join(dir, 'data'); snaps = join(dir, 'snaps');
   mkdirSync(dataDir); mkdirSync(snaps);
-  for (const f of ['api-pricing', 'plans']) cpSync(`data/${f}.json`, join(dataDir, `${f}.json`));
+  for (const f of ['api-pricing', 'plans', 'changes']) cpSync(`data/${f}.json`, join(dataDir, `${f}.json`));
   writeFileSync(join(snaps, 'anthropic-api.txt'), `# Pricing\n${MARKER}\n`);
   writeFileSync(join(snaps, 'report.json'), JSON.stringify({ changed: [{ id: 'anthropic-api' }] }));
 });
@@ -73,6 +75,52 @@ describe('radar:apply exit codes and summary', () => {
     expect(readFileSync(join(dataDir, 'api-pricing.json'), 'utf8').endsWith('\n')).toBe(true);
   });
 
+  it('0: appends one valid changes.json entry per change, and a re-run adds nothing', async () => {
+    const chgPath = join(dataDir, 'changes.json');
+    const before = JSON.parse(readFileSync(chgPath, 'utf8'));
+    const recs = unchangedAnthropic();
+    recs.find((x) => x.model === 'Claude Sonnet 5.5')!.input_usd_per_1m = 2.5;
+    const r = await run({ 'Anthropic:api-pricing': recs });
+    expect(r.exit).toBe(0);
+    const after = JSON.parse(readFileSync(chgPath, 'utf8'));
+    expect(after.records.slice(0, before.records.length)).toEqual(before.records);
+    const added = after.records.slice(before.records.length);
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({ id: `${DATE}-anthropic-claude-sonnet-5-5-input-price`, vendor: 'Anthropic', model: 'Claude Sonnet 5.5', unit: 'per_1m_input_tokens', change_type: 'price_change', price: 2.5, previous_price: 2, currency: 'USD', source_url: 'https://platform.claude.com/docs/en/about-claude/pricing.md', observed_at: DATE, verification: 'auto' });
+    expect(added[0].i18n['zh-tw'].title).toBeTruthy();
+    expect(r.summary.change_entries).toEqual([added[0].id]);
+    const v = makeAjv().compile(JSON.parse(readFileSync('data/schema/changes.schema.json', 'utf8')));
+    expect(v(after), JSON.stringify(v.errors)).toBe(true);
+    // Same snapshot again: data already updated, so exit 3 and nothing appended.
+    const again = await run({ 'Anthropic:api-pricing': recs });
+    expect(again.exit).toBe(3);
+    expect(JSON.parse(readFileSync(chgPath, 'utf8')).records).toHaveLength(after.records.length);
+  });
+
+  it('0: an entry id that already exists is not added twice', async () => {
+    const chgPath = join(dataDir, 'changes.json');
+    const recs = unchangedAnthropic();
+    recs.find((x) => x.model === 'Claude Sonnet 5.5')!.input_usd_per_1m = 2.5;
+    await run({ 'Anthropic:api-pricing': recs });
+    const n = JSON.parse(readFileSync(chgPath, 'utf8')).records.length;
+    // A second change to the same row on the same day: the data moves again, the entry id is the same.
+    recs.find((x) => x.model === 'Claude Sonnet 5.5')!.input_usd_per_1m = 2.75;
+    const r = await run({ 'Anthropic:api-pricing': recs });
+    expect(r.exit).toBe(0);
+    expect(r.summary.change_entries).toEqual([]);
+    expect(JSON.parse(readFileSync(chgPath, 'utf8')).records).toHaveLength(n);
+  });
+
+  it('3 and 4 leave changes.json untouched', async () => {
+    const chgPath = join(dataDir, 'changes.json');
+    const before = readFileSync(chgPath, 'utf8');
+    await run({ 'Anthropic:api-pricing': unchangedAnthropic() });
+    const recs = unchangedAnthropic().filter((x) => x.model !== 'Claude Opus 5.5');
+    recs.find((x) => x.model === 'Claude Sonnet 5.5')!.input_usd_per_1m = 3;
+    await run({ 'Anthropic:api-pricing': recs });
+    expect(readFileSync(chgPath, 'utf8')).toBe(before);
+  });
+
   it('4: a known model missing from the extraction means a human must look, and nothing is written', async () => {
     const recs = unchangedAnthropic().filter((x) => x.model !== 'Claude Opus 5.5');
     recs.find((x) => x.model === 'Claude Sonnet 5.5')!.input_usd_per_1m = 3; // a real change in the same run must still not be written
@@ -99,7 +147,7 @@ describe('radar:apply exit codes and summary', () => {
 
   it('summary has the documented shape and never carries snapshot text', async () => {
     const r = await run({ 'Anthropic:api-pricing': unchangedAnthropic() });
-    expect(Object.keys(r.summary).sort()).toEqual(['changes', 'date', 'errors', 'exit_code', 'extractor', 'missing_known_models', 'missing_known_plans', 'ambiguous', 'no_data_change', 'schema', 'sources', 'wrote'].sort());
+    expect(Object.keys(r.summary).sort()).toEqual(['change_entries', 'changes', 'date', 'errors', 'exit_code', 'extractor', 'missing_known_models', 'missing_known_plans', 'ambiguous', 'no_data_change', 'schema', 'sources', 'wrote'].sort());
     expect(r.summary.extractor.api_pricing).toBe('cli:claude:claude-haiku-5-5');
     expect(JSON.stringify(r.summary)).not.toContain(MARKER);
     const failing = await run({ 'Anthropic:api-pricing': 'fail' });
@@ -183,4 +231,32 @@ describe('CLI refuses to put the summary inside the repo', () => {
   it('has the guard', () => expect(readFileSync('scripts/radar-apply.ts', 'utf8')).toContain('--summary must be outside the repository'));
   it('exists as an npm script', () => expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts['radar:apply']).toMatch(/radar-apply/));
   it('does not touch the real data dir in these tests', () => expect(existsSync('data/api-pricing.json')).toBe(true));
+});
+
+describe('change entries from radar:apply render on the site', () => {
+  it('plan entries validate too', () => {
+    const plan: PlanRow = { id: 'v-pro-monthly', vendor: 'V', product: 'Pro', billing: 'monthly', period: 'month', currency: 'USD', price: 20, source_url: 'https://example.test/p', observed_at: '2026-01-01', verified_at: '2026-01-01', verification: 'auto', confidence: 'high' };
+    const e = changeEntries([{ file: 'plans', id: 'v-pro-monthly', label: 'x', old: 20, new: 22, source_url: 'https://example.test/p' }], { 'api-pricing': [], plans: [plan] }, DATE);
+    const doc = { ...JSON.parse(readFileSync('data/changes.json', 'utf8')), records: e };
+    const v = makeAjv().compile(JSON.parse(readFileSync('data/schema/changes.schema.json', 'utf8')));
+    expect(v(doc), JSON.stringify(v.errors)).toBe(true);
+    expect(e[0]).toMatchObject({ product: 'Pro', period: 'month', price: 22, previous_price: 20 });
+  });
+
+  it('build (in a temp copy of the repo): /changes page, entry page and feed include an auto entry in both locales', () => {
+    const copy = mkdtempSync(join(tmpdir(), 'radar-site-'));
+    const out = join(copy, 'dist');
+    execFileSync('rsync', ['-a', '--exclude', 'node_modules', '--exclude', 'dist', '--exclude', '.git', '--exclude', '.snapshots', './', `${copy}/`]);
+    symlinkSync(join(process.cwd(), 'node_modules'), join(copy, 'node_modules'));
+    const live = JSON.parse(readFileSync('data/changes.json', 'utf8'));
+    const api = JSON.parse(readFileSync('data/api-pricing.json', 'utf8')).records.find((r: ApiRow) => r.unit === 'per_1m_input_tokens');
+    const [entry] = changeEntries([{ file: 'api-pricing', id: api.id, label: 'x', old: api.price, new: api.price + 1, source_url: api.source_url }], { 'api-pricing': [api], plans: [] }, '2099-01-01');
+    writeFileSync(join(copy, 'data/changes.json'), JSON.stringify({ ...live, records: [...live.records, entry] }, null, 2) + '\n');
+    execFileSync('node', [join(process.cwd(), 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: copy, stdio: 'pipe' });
+    for (const lang of ['en', 'zh-tw']) {
+      expect(readFileSync(join(out, lang, 'changes', 'index.html'), 'utf8')).toContain(`changes/${entry.id}/`);
+      expect(existsSync(join(out, lang, 'changes', entry.id, 'index.html'))).toBe(true);
+      expect(readFileSync(join(out, lang, 'changes', 'feed.xml'), 'utf8')).toContain(`changes/${entry.id}/`);
+    }
+  }, 180_000);
 });
