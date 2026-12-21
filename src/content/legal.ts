@@ -41,9 +41,9 @@ ${plans(l)}
 
 ## 怎麼取得內容
 
-- **GitHub repo 讀取權**：你需要自己的 GitHub 帳號。付款後，在 Polar 的結帳確認頁或客戶入口連結你的 GitHub 帳號並按「Request my invite」，再到 GitHub 接受邀請。方案結束時，存取權會被移除。
+- **GitHub repo 讀取權**（三個方案都有）：私有 repo harborclaw/harborclaw-pro，透過 Polar 的 GitHub repository access 權益發送邀請。你需要自己的 GitHub 帳號。付款後，在 Polar 的結帳確認頁或客戶入口連結你的 GitHub 帳號並按「Request my invite」，再到 GitHub 接受邀請。方案結束時，存取權會被移除。
 - **License Key**（Pour Over）：由 Polar 發放，在客戶入口查看。
-- **PDF 與 Markdown 報告**（Americano 起）：依方案說明提供，細節以購買當下方案頁為準。
+- **檔案**（Americano 的每月成本報告 PDF 與 Markdown、Pour Over 的 Workflow JSON）：以 Polar 的檔案下載（File Downloads）權益提供。購買後到 Polar 客戶入口下載。細節以購買當下方案頁為準。
 
 我們承諾上表列出的項目，不承諾其他功能或特定的更新內容。
 
@@ -107,9 +107,9 @@ The annual 10-cup Coffee Pass renews every year. You can cancel any time in the 
 
 ## How you get it
 
-- **GitHub repo read access:** you need your own GitHub account. After you pay, connect it on the Polar checkout confirmation page or in the customer portal, click "Request my invite", then accept the invitation on GitHub. When your plan ends, the access is removed.
+- **GitHub repo read access** (all three plans): the private repo harborclaw/harborclaw-pro, with the invitation sent through Polar's GitHub repository access benefit. You need your own GitHub account. After you pay, connect it on the Polar checkout confirmation page or in the customer portal, click "Request my invite", then accept the invitation on GitHub. When your plan ends, the access is removed.
 - **License key** (Pour Over): issued by Polar and shown in the customer portal.
-- **PDF and Markdown reports** (Americano and up): delivered as described for the plan. The plan page at the time of purchase is the reference.
+- **Files** (the Americano monthly cost report in PDF and Markdown, and the Pour Over Workflow JSON): provided as Polar File Downloads benefits. After purchase, download them from the Polar customer portal. The plan page at the time of purchase is the reference.
 
 We promise the items listed in the table. We do not promise other features or any particular content in future updates.
 
@@ -183,7 +183,7 @@ function privacy(l: Locale): string {
 ## 誰會處理你的資料
 
 - **Polar**（Merchant of Record）：結帳、付款、稅金、收據與客戶入口。
-- **GitHub**：三個方案（Drip、Americano、Pour Over）都含 repo 存取。你要把 GitHub 帳號連到 Polar 並接受邀請。我會處理你的 GitHub 使用者名稱，並在 repo 的協作者名單看到它。方案結束或退款時移除。
+- **GitHub**：三個方案（Drip、Americano、Pour Over）都含 repo 存取。你要把 GitHub 帳號連到 Polar（Polar 的 GitHub repository access 權益會把邀請發到你的 GitHub 使用者名稱）並接受邀請。我會處理你的 GitHub 使用者名稱，並在 repo 的協作者名單看到它。方案結束或退款時移除。
 - **Cloudflare**：託管本站、Web Analytics，以及 ${MAIL} 的 Email Routing。每次請求時，Cloudflare 必須處理技術資料（IP 位址、請求的網址、瀏覽器類型）才能送出頁面。我只看它提供的彙總數字。
 - **Google**：${MAIL} 的信件經 Cloudflare Email Routing 轉到我的 Google Gmail 信箱。
 
@@ -243,7 +243,7 @@ Sources, from Cloudflare's docs: [About](https://developers.cloudflare.com/web-a
 ## Who handles your data
 
 - **Polar** (Merchant of Record): checkout, payment, tax, receipts and the customer portal.
-- **GitHub:** all three plans (Drip, Americano and Pour Over) include repo access. You connect your GitHub account to Polar and accept an invitation. I process your GitHub username, and I see it in the repo's collaborator list. It is removed when your plan ends or is refunded.
+- **GitHub:** all three plans (Drip, Americano and Pour Over) include repo access. You connect your GitHub account to Polar (Polar's GitHub repository access benefit sends the invitation to your GitHub username) and accept the invitation. I process your GitHub username, and I see it in the repo's collaborator list. It is removed when your plan ends or is refunded.
 - **Cloudflare:** hosts this site, runs Web Analytics, and provides Email Routing for ${MAIL}. For each request, Cloudflare has to process technical data (IP address, the requested URL, browser type) to deliver the page. I only look at the aggregate numbers it shows me.
 - **Google:** mail to ${MAIL} is routed by Cloudflare Email Routing to a Google Gmail inbox that I use.
 
@@ -311,7 +311,7 @@ function refund(l: Locale): string {
 
 ## 內容無法提供
 
-若你付了款但我無法提供內容（例如 repo 無法使用），你可以依比例退款或更換，由我與 Polar 處理。
+若你付了款但我無法提供內容（例如 repo 或檔案下載無法使用），你可以依比例退款或更換，由我與 Polar 處理。
 
 ## 歐盟買家：撤銷權
 
@@ -357,7 +357,7 @@ Cancel in the Polar customer portal. Cancelling stops the next renewal, you keep
 
 ## If we cannot deliver
 
-If you paid and I cannot provide the content (for example the repo is unavailable), you can get a pro-rata refund or a replacement, handled by me and Polar.
+If you paid and I cannot provide the content (for example the repo or a file download is unavailable), you can get a pro-rata refund or a replacement, handled by me and Polar.
 
 ## EU buyers: right of withdrawal
 

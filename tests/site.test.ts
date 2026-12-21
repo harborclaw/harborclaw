@@ -149,4 +149,29 @@ describe('cloudflare files', () => {
     for (const f of walk(DIST).filter((x) => /\.(html|md|txt|xml)$/.test(x))) expect(read(f), f).not.toMatch(/\/(en|zh-tw)\/roles(\/|\.md|<|\s|\))/);
     for (const f of htmlFiles) expect(read(f), f).not.toMatch(/href="\/(en|zh-tw)\/roles\/"/);
   });
+
+  it('no investor, AI Fund or Andrew Ng mention, no worksFor, no Roaster anywhere in the build; IrisGo only in the disclaimer and the legal pages', () => {
+    const files = walk(DIST).filter((f) => /\.(html|md|txt|xml|json)$/.test(f) && !f.includes('/data/'));
+    expect(files.length).toBeGreaterThan(20);
+    const disclaimers = ['An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.', 'Lman Chu 獨資專案，與 IrisGo 無關'];
+    for (const f of files) {
+      let t = read(f);
+      expect(t, f).not.toMatch(/AI Fund|Andrew Ng|吳恩達|investor|投資人|worksFor|seed round|種子輪/i);
+      expect(t, f).not.toMatch(/roaster/i);
+      for (const d of disclaimers) t = t.split(d).join('');
+      if (!/\/(terms|privacy|refund)(\/|\.md)/.test(f) && !/llms-full\.txt$/.test(f)) expect(t, f).not.toMatch(/IrisGo/i);
+    }
+    // the disclaimer itself is in the header of every page, exactly
+    for (const f of htmlFiles) {
+      const lang = /\/zh-tw\//.test(f) ? 'zh-tw' : 'en';
+      expect(read(f), f).toContain(`<p class="disclaimer">${lang === 'en' ? 'An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.' : 'Lman Chu 獨資專案，與 IrisGo 無關'}</p>`);
+    }
+  });
+
+  it('About JSON-LD is a Person without worksFor', () => {
+    const h = read(join(DIST, 'en', 'about', 'index.html'));
+    const person = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((j) => j['@type'] === 'Person');
+    expect(person.name).toBe('Lman Chu');
+    expect(person).not.toHaveProperty('worksFor');
+  });
 });

@@ -87,10 +87,7 @@
 .cta.pa{display:none}
 .cta:hover{background:#8f3314}
 .coffee:has(#b-annual:checked) .cta.pa{display:inline-block}
-.roaster{margin:var(--sp-6) 0 0;padding:var(--sp-5) 0;border-top:var(--bw) solid var(--c-ink);display:grid;gap:var(--sp-1) var(--sp-7);grid-template-columns:1fr}
-@media(min-width:900px){.roaster{grid-template-columns:1fr 2fr}}
-.roaster h2{font:600 var(--fs-sm) var(--font-mono);letter-spacing:var(--track-label);text-transform:uppercase}
-.roaster p{margin:0 0 var(--sp-2);max-width:60ch}.mail{font-weight:700}
+
 @media(prefers-reduced-motion:reduce){
  *{animation:none!important;transition:none!important}
  .steam path{stroke-dasharray:none}

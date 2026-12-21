@@ -16,7 +16,6 @@ export function person(lang: Locale) {
   return {
     '@context': CTX, '@type': 'Person', '@id': PERSON_ID, name: 'Lman Chu',
     jobTitle: lang === 'zh-tw' ? '共同創辦人暨營運長' : 'Co-founder and COO',
-    worksFor: { '@type': 'Organization', name: 'IrisGo.AI' },
     url: `${SITE_URL}/${lang}/about/`,
     sameAs: ['https://lmanchu.github.io/'],
   };
