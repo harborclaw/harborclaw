@@ -3,6 +3,7 @@
 // (so it can never fall back to a default login), and `git push` resets every credential helper and answers only from GH_TOKEN.
 // Never called by an LLM directly with a shell string.
 // Usage: tsx scripts/open-pr.ts --run-id <id> --branch <name> --title <t> [--body-file f] [--paths a,b] [--dry-run]
+//        tsx scripts/open-pr.ts --merge <pr-number>   (L1 auto-merge, see docs/agent-sop.md; refuses unless every gate passes)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -73,6 +74,7 @@ export function run(a: string[], d: RunDeps): void {
 
 function runInner(a: string[], d: RunDeps): void {
   if (a.includes('--token-check')) return tokenCheck(d);
+  if (a.includes('--merge')) return mergePr(a, d);
   const get = (n: string) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : undefined; };
   const need = (n: string) => get(n) ?? (() => { throw new Error(`--${n} is required`); })();
   const dry = a.includes('--dry-run');
@@ -92,6 +94,93 @@ function runInner(a: string[], d: RunDeps): void {
     const args = s.cmd === 'git' && s.args[0] === 'push' ? pushArgs(s.args) : s.args;
     try { d.exec(s.cmd, args, { env, stdio: 'inherit' }); } catch (e) { if (!s.tolerateFailure) throw e; }
   }
+}
+
+/**
+ * L2 scope: owner-only files. An agent PR that touches any of these is never auto-merged (docs/agent-sop.md).
+ * The merge gate itself (this script, gh-env, the SOP) is on the list so an agent PR cannot loosen its own rules.
+ */
+export const L2_DENYLIST: readonly RegExp[] = [
+  /^\.github\//,                                   // workflows, CODEOWNERS, anything under .github
+  /^wrangler[^/]*$/,                                 // wrangler config (domains, routes, Workers names)
+  /^integrations\//,                                // x-robots-tag / _headers generation
+  /^public\/(robots\.txt|_headers|_redirects)$/,
+  /^src\/pages\//,                                  // routes, robots.txt endpoint
+  /^src\/config\//,                                 // SITE_INDEXABLE, locales, site constants
+  /^src\/i18n\//,                                   // locale tables and the disclaimer
+  /^src\/lib\/(launch-gate|seo)\.ts$/,
+  /^src\/layouts\/Base\.astro$/,                    // robots meta
+  /^src\/content\/legal\.ts$/,                      // Terms, Privacy, Refund
+  /^src\/content\/insights\/(?!en\/|zh-tw\/)/,       // any locale beyond en and zh-tw
+  /^data\/coffee\.json$/,                           // plans, prices, checkout links
+  /^(astro|vite|vitest)\.config\.[cm]?[jt]s$/,
+  /^(package|package-lock)\.json$/,                  // dependencies and scripts
+  /^scripts\/(open-pr|gh-env)\.ts$/,                 // the merge gate itself
+  /^docs\/(agent-sop|launch-l2)\.md$/,
+];
+export const deniedPath = (f: string): boolean => L2_DENYLIST.some((re) => re.test(f.replace(/^\.\//, '')));
+export const hasAgentTrailer = (message: string): boolean => /^Agent-Run:\s*\S+/m.test(message);
+
+export interface PrFacts {
+  state: string; baseRefName: string; headRefName: string; headRefOid: string; authorLogin: string; labels: string[]; mergeable: string;
+  files: { path: string; patch?: string }[]; commitMessages: string[];
+  checkRuns: { name: string; status: string; conclusion: string | null }[]; statuses: { context: string; state: string }[];
+}
+
+/** Every reason the PR must not be merged. Empty list means all gates passed. */
+export function mergeBlockers(f: PrFacts, tokenUser: string): string[] {
+  const out: string[] = [];
+  if (f.state !== 'OPEN') out.push(`PR is ${f.state}, not OPEN`);
+  if (f.baseRefName !== 'main') out.push(`base is ${f.baseRefName}, not main`);
+  if (!f.labels.includes(AGENT_LABEL)) out.push(`PR has no "${AGENT_LABEL}" label`);
+  if (!tokenUser || f.authorLogin !== tokenUser) out.push(`author ${f.authorLogin} is not the token user ${tokenUser || '(unknown)'}`);
+  if (f.mergeable !== 'MERGEABLE') out.push(`mergeable is ${f.mergeable}, not MERGEABLE`);
+  if (!f.commitMessages.length) out.push('PR has no commits');
+  f.commitMessages.forEach((m, i) => { if (!hasAgentTrailer(m)) out.push(`commit ${i + 1} of ${f.commitMessages.length} has no Agent-Run trailer`); });
+  if (!f.files.length) out.push('PR changes no files');
+  for (const x of f.files) {
+    if (deniedPath(x.path)) out.push(`changes an L2 owner-only path: ${x.path}`);
+    else if (/SITE_INDEXABLE/.test(x.patch ?? '')) out.push(`changes SITE_INDEXABLE in ${x.path}`);
+  }
+  if (!f.checkRuns.length) out.push('no check runs on the head SHA');
+  for (const c of f.checkRuns) if (c.status !== 'completed' || c.conclusion !== 'success') out.push(`check "${c.name}" is ${c.status}/${c.conclusion ?? 'none'}, not completed/success`);
+  for (const s of f.statuses) if (s.state !== 'success') out.push(`status "${s.context}" is ${s.state}, not success`);
+  return out;
+}
+
+/** --merge <n>: same fail-closed credentials as the push path. Rebase only, pinned to the head SHA that was checked. No --admin, no --auto, no fallback. */
+export function mergePr(a: string[], d: RunDeps): void {
+  const raw = a[a.indexOf('--merge') + 1] ?? '';
+  if (!/^[1-9][0-9]{0,6}$/.test(raw)) throw new Error('--merge needs a PR number');
+  const token = (d.env.GH_TOKEN ?? '').trim();
+  if (!token) throw new Error('GH_TOKEN is empty. Refusing to merge: no fallback to a default gh login. See docs/agent-sop.md.');
+  assertToken(token);
+  const env = minimalEnv(d.env, token, d.mkTmp());
+  const out = (cmd: 'git' | 'gh', args: string[]) => String(d.exec(cmd, args, { env, stdio: 'pipe' }) ?? '').trim();
+  const origin = out('git', ['remote', 'get-url', 'origin']);
+  if (!originAllowed(origin)) throw new Error(`origin is not on the allowlist (${ORIGIN_ALLOWLIST.join(' or ')}); got "${redact(origin)}". Nothing merged.`);
+  const [, owner, repo] = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\.git$/.exec(origin)!;
+  const slug = `${owner}/${repo}`;
+  if (repo !== 'harborclaw') throw new Error(`auto-merge is only allowed on harborclaw/harborclaw, not ${slug}. Nothing merged.`);
+  const lines = (s: string) => s.split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const objs = (s: string) => lines(s).map((l) => JSON.parse(l as string)); // jq `| tojson`: one compact JSON object per line, whatever gh does to tty output
+  const tokenUser = out('gh', ['api', 'user', '--jq', '.login']);
+  const pr = JSON.parse(out('gh', ['pr', 'view', raw, '--repo', slug, '--json', 'state,baseRefName,headRefName,headRefOid,author,labels,mergeable']));
+  const sha: string = pr.headRefOid;
+  const files = objs(out('gh', ['api', '--paginate', `repos/${slug}/pulls/${raw}/files`, '--jq', '.[] | ({path: .filename, patch: .patch}, (select(.previous_filename) | {path: .previous_filename})) | tojson'])) as { path: string; patch?: string }[];
+  const commitMessages = lines(out('gh', ['api', '--paginate', `repos/${slug}/pulls/${raw}/commits`, '--jq', '.[] | .commit.message | @json'])) as string[];
+  const checkRuns = objs(out('gh', ['api', '--paginate', `repos/${slug}/commits/${sha}/check-runs`, '--jq', '.check_runs[] | {name, status, conclusion} | tojson']));
+  const statuses = objs(out('gh', ['api', '--paginate', `repos/${slug}/commits/${sha}/status`, '--jq', '.statuses[] | {context, state} | tojson']));
+  const facts: PrFacts = { state: pr.state, baseRefName: pr.baseRefName, headRefName: pr.headRefName, headRefOid: sha, authorLogin: pr.author?.login ?? '', labels: (pr.labels ?? []).map((l: { name: string }) => l.name), mergeable: pr.mergeable, files, commitMessages, checkRuns, statuses };
+  const blockers = mergeBlockers(facts, tokenUser);
+  if (blockers.length) throw new Error(`refusing to merge PR #${raw}; nothing was merged:\n- ${blockers.join('\n- ')}`);
+  d.log(`$ gh pr merge ${raw} --rebase --match-head-commit ${sha}`);
+  d.exec('gh', ['pr', 'merge', raw, '--repo', slug, '--rebase', '--match-head-commit', sha], { env, stdio: 'inherit' }); // rebase refused -> throws, nothing else is tried
+  if (/^agent\/[A-Za-z0-9._\-\/]+$/.test(facts.headRefName)) {
+    d.log(`$ gh api -X DELETE repos/${slug}/git/refs/heads/${facts.headRefName}`);
+    d.exec('gh', ['api', '-X', 'DELETE', `repos/${slug}/git/refs/heads/${facts.headRefName}`], { env, stdio: 'pipe' });
+  }
+  d.log(`merged PR #${raw} (rebase) at head ${sha}`);
 }
 
 export const TOKEN_CHECK_BRANCH_RE = /^agent\/token-check-[0-9]{8}$/;

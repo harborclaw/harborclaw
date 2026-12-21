@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { currenciesSeen, priceSnippets } from '../scripts/fetch/probe';
 import { buildIssueBody, openOrUpdateIssue, type IssueDeps } from '../scripts/radar-issue';
-import { TOKEN_HELPER, assertTokenCheckBranch, commitMessage, originAllowed, plan, pushArgs, run, tokenCheck, tokenCheckBranch, type RunDeps } from '../scripts/open-pr';
+import { L2_DENYLIST, TOKEN_HELPER, assertTokenCheckBranch, commitMessage, deniedPath, hasAgentTrailer, mergeBlockers, originAllowed, plan, pushArgs, run, tokenCheck, tokenCheckBranch, type PrFacts, type RunDeps } from '../scripts/open-pr';
 import { loadModelsConfig } from '../src/lib/extract/config';
 
 describe('open-pr helper', () => {
@@ -442,5 +442,104 @@ describe('radar-issue fails closed', () => {
     openOrUpdateIssue({ results: [], changed: [] }, d, '2026-12-21');
     expect(calls).toEqual([]);
     expect(logs).toEqual(['no hash changes; no issue']);
+  });
+});
+
+describe('open-pr --merge (L1 auto-merge gate, mocked gh, no network)', () => {
+  const SHA = 'a'.repeat(40);
+  const good = (over: Partial<PrFacts> = {}): PrFacts => ({
+    state: 'OPEN', baseRefName: 'main', headRefName: 'agent/radar-20261221', headRefOid: SHA, authorLogin: 'lmanchu', labels: ['agent'], mergeable: 'MERGEABLE',
+    files: [{ path: 'data/api-pricing.json' }, { path: 'data/changes.json' }], commitMessages: ['Radar\n\nAgent-Run: r1\n'],
+    checkRuns: [{ name: 'test', status: 'completed', conclusion: 'success' }, { name: 'GitGuardian', status: 'completed', conclusion: 'success' }], statuses: [], ...over,
+  });
+  it('a clean radar PR has no blockers', () => expect(mergeBlockers(good(), 'lmanchu')).toEqual([]));
+  it.each([
+    ['closed', { state: 'MERGED' }, /not OPEN/], ['other base', { baseRefName: 'dev' }, /not main/], ['no label', { labels: [] }, /no "agent" label/],
+    ['other author', { authorLogin: 'someone' }, /not the token user/], ['conflicting', { mergeable: 'CONFLICTING' }, /not MERGEABLE/], ['unknown mergeable', { mergeable: 'UNKNOWN' }, /not MERGEABLE/],
+    ['no commits', { commitMessages: [] }, /no commits/], ['no files', { files: [] }, /no files/], ['no check runs', { checkRuns: [] }, /no check runs/],
+    ['pending check', { checkRuns: [{ name: 'test', status: 'in_progress', conclusion: null }] }, /not completed\/success/],
+    ['failed check', { checkRuns: [{ name: 'test', status: 'completed', conclusion: 'failure' }] }, /not completed\/success/],
+    ['skipped check', { checkRuns: [{ name: 'test', status: 'completed', conclusion: 'skipped' }] }, /not completed\/success/],
+    ['failed status', { statuses: [{ context: 'ext', state: 'pending' }] }, /status "ext"/],
+  ] as [string, Partial<PrFacts>, RegExp][])('blocks: %s', (_n, over, re) => expect(mergeBlockers(good(over), 'lmanchu').join('\n')).toMatch(re));
+  it('blocks when the token user is unknown', () => expect(mergeBlockers(good(), '')).not.toEqual([]));
+  it('every commit needs the Agent-Run trailer, not just one', () => {
+    const b = mergeBlockers(good({ commitMessages: ['a\n\nAgent-Run: r1\n', 'b: no trailer', 'c\n\nAgent-Run:\n'] }), 'lmanchu');
+    expect(b).toEqual(['commit 2 of 3 has no Agent-Run trailer', 'commit 3 of 3 has no Agent-Run trailer']);
+  });
+  it('hasAgentTrailer needs the trailer at the start of a line, with a value', () => {
+    expect(hasAgentTrailer('x\n\nAgent-Run: abc')).toBe(true);
+    expect(hasAgentTrailer('mentions Agent-Run: abc inline')).toBe(false);
+    expect(hasAgentTrailer('Agent-Run:   ')).toBe(false);
+  });
+  it.each([
+    '.github/workflows/ci.yml', '.github/workflows/deploy-prod.yml', '.github/CODEOWNERS', 'wrangler.jsonc', 'wrangler.prod.jsonc', 'integrations/cloudflare-files.ts',
+    'public/robots.txt', 'public/_headers', 'src/pages/robots.txt.ts', 'src/pages/[lang]/[...slug].astro', 'src/config/site.ts', 'src/i18n/ui.ts', 'src/i18n/disclaimer.ts',
+    'src/lib/launch-gate.ts', 'src/lib/seo.ts', 'src/layouts/Base.astro', 'src/content/legal.ts', 'src/content/insights/ja/x.json', 'src/content/insights/de/x.json', 'data/coffee.json',
+    'astro.config.ts', 'package.json', 'package-lock.json', 'scripts/open-pr.ts', 'scripts/gh-env.ts', 'docs/agent-sop.md', 'docs/launch-l2.md', './wrangler.jsonc',
+  ])('L2 denylist covers %s', (f) => expect(deniedPath(f)).toBe(true));
+  it.each(['data/api-pricing.json', 'data/plans.json', 'data/changes.json', 'radar/snapshot-hashes.json', 'radar/extracted/claude-consumer.json', 'src/content/insights/en/x.json', 'src/content/insights/zh-tw/x.json', 'README.md', 'docs/insights.md', 'tests/pipeline.test.ts'])('not denied: %s', (f) => expect(deniedPath(f)).toBe(false));
+  it('a rename out of a denied path is still blocked (previous filename is checked)', () => {
+    expect(mergeBlockers(good({ files: [{ path: 'docs/old.md' }, { path: 'wrangler.jsonc' }] }), 'lmanchu').join()).toMatch(/L2 owner-only path: wrangler\.jsonc/);
+  });
+  it('a patch that touches SITE_INDEXABLE is blocked even in an allowed file', () => {
+    expect(mergeBlockers(good({ files: [{ path: 'README.md', patch: '-SITE_INDEXABLE=false\n+SITE_INDEXABLE=true' }] }), 'lmanchu').join()).toMatch(/SITE_INDEXABLE/);
+  });
+  it('denylist has no empty regex', () => expect(L2_DENYLIST.every((r) => r.source.length > 3)).toBe(true));
+
+  // End to end through mergePr with a mocked gh/git.
+  const ORIGIN = 'https://github.com/harborclaw/harborclaw.git';
+  const j = (o: unknown) => JSON.stringify(o);
+  const mock = (facts: PrFacts, origin = ORIGIN, user = 'lmanchu') => {
+    const calls: { cmd: string; args: string[] }[] = [];
+    const d: RunDeps = {
+      env: { GH_TOKEN: 'ghp_testtoken123' }, log: () => {}, readFile: () => '', mkTmp: () => '/tmp/fake-empty-gh-config',
+      exec: (cmd, args) => {
+        calls.push({ cmd, args });
+        const a = args.join(' ');
+        if (cmd === 'git') return `${origin}\n`;
+        if (a.startsWith('api user')) return `${user}\n`;
+        if (a.startsWith('pr view')) return j({ state: facts.state, baseRefName: facts.baseRefName, headRefName: facts.headRefName, headRefOid: facts.headRefOid, author: { login: facts.authorLogin }, labels: facts.labels.map((name) => ({ name })), mergeable: facts.mergeable });
+        if (a.includes('/files')) return facts.files.map((f) => j(j(f))).join('\n');
+        if (a.includes('/pulls/') && a.includes('/commits')) return facts.commitMessages.map((m) => j(m)).join('\n');
+        if (a.includes('/check-runs')) return facts.checkRuns.map((c) => j(j(c))).join('\n');
+        if (a.includes('/status')) return facts.statuses.map((c) => j(j(c))).join('\n');
+        return '';
+      },
+    };
+    return { d, calls };
+  };
+  const merged = (calls: { cmd: string; args: string[] }[]) => calls.filter((c) => c.cmd === 'gh' && c.args[0] === 'pr' && c.args[1] === 'merge');
+  it('merges with --rebase pinned to the checked head SHA, never --admin, --auto, --squash or --merge, then deletes the agent/ branch', () => {
+    const { d, calls } = mock(good());
+    run(['--merge', '21'], d);
+    expect(merged(calls)).toHaveLength(1);
+    expect(merged(calls)[0].args).toEqual(['pr', 'merge', '21', '--repo', 'harborclaw/harborclaw', '--rebase', '--match-head-commit', SHA]);
+    expect(calls.at(-1)!.args).toEqual(['api', '-X', 'DELETE', 'repos/harborclaw/harborclaw/git/refs/heads/agent/radar-20261221']);
+  });
+  it('does not delete a branch that is not under agent/', () => {
+    const { d, calls } = mock(good({ headRefName: 'lmanchu/feature' }));
+    run(['--merge', '21'], d);
+    expect(merged(calls)).toHaveLength(1);
+    expect(calls.some((c) => c.args.includes('DELETE'))).toBe(false);
+  });
+  it('a blocked PR exits with an error and nothing is merged', () => {
+    const { d, calls } = mock(good({ files: [{ path: '.github/workflows/ci.yml' }] }));
+    expect(() => run(['--merge', '21'], d)).toThrow(/nothing was merged[\s\S]*\.github\/workflows\/ci\.yml/);
+    expect(merged(calls)).toHaveLength(0);
+  });
+  it('an empty token, a bad PR number, a foreign origin and another repo all stop before merging', () => {
+    const e = mock(good()); e.d.env = { GH_TOKEN: ' ' };
+    expect(() => run(['--merge', '21'], e.d)).toThrow(/GH_TOKEN is empty/); expect(e.calls).toEqual([]);
+    const n = mock(good()); expect(() => run(['--merge', '21; rm'], n.d)).toThrow(/PR number/); expect(n.calls).toEqual([]);
+    const o = mock(good(), 'https://github.com/someone-else/harborclaw.git'); expect(() => run(['--merge', '21'], o.d)).toThrow(/allowlist/); expect(merged(o.calls)).toHaveLength(0);
+    const r = mock(good(), 'https://github.com/harborclaw/harborclaw-pro.git'); expect(() => run(['--merge', '21'], r.d)).toThrow(/only allowed on harborclaw\/harborclaw/); expect(merged(r.calls)).toHaveLength(0);
+  });
+  it('if gh refuses the rebase, the error propagates and no other merge mode is tried', () => {
+    const { d, calls } = mock(good());
+    const base = d.exec; d.exec = (c, a, o) => { if (c === 'gh' && a[1] === 'merge') { calls.push({ cmd: c, args: a }); throw new Error('rebase not possible'); } return base(c, a, o); };
+    expect(() => run(['--merge', '21'], d)).toThrow(/rebase not possible/);
+    expect(merged(calls)).toHaveLength(1);
+    expect(calls.some((c) => c.args.includes('DELETE'))).toBe(false);
   });
 });
