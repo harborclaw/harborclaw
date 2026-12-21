@@ -18,8 +18,10 @@ describe('data/coffee.json (single source for the page and the Polar mapping)', 
   it('annual is the 10-cup Coffee Pass (10 x monthly, 2 free cups, 12 months)', () => {
     for (const t of coffeeTiers()) expect(t.coffee_pass).toEqual({ paid_cups: 10, free_cups: 2, months: 12 });
   });
-  it('checkout hrefs are the agreed placeholders', () => {
-    for (const t of coffeeTiers()) expect(t.checkout).toEqual({ monthly: `#checkout-${t.id}-monthly`, annual: `#checkout-${t.id}-annual` });
+  it('checkout hrefs are live Polar checkout links, one per plan and period, all different', () => {
+    const all = coffeeTiers().flatMap((t) => [t.checkout.monthly, t.checkout.annual]);
+    for (const h of all) expect(h).toMatch(/^https:\/\/buy\.polar\.sh\/polar_cl_[A-Za-z0-9]+$/);
+    expect(new Set(all).size).toBe(6);
   });
 });
 
@@ -32,12 +34,12 @@ describe.each(['en', 'zh-tw'])('/%s/coffee/ built page', (l) => {
   it('has no proposed / TBD / Specialty wording', () => {
     expect(h).not.toMatch(/proposed|\bTBD\b|暫定|待定|尚未定案|specialty/i);
   });
-  it('is zero-JS and has exactly one checkout bar with a placeholder link per tier and period', () => {
+  it('is zero-JS and has exactly one checkout bar with a Polar link per tier and period', () => {
     expect(h).not.toMatch(/<script/i);
     expect(h.match(/class="sum"/g)).toHaveLength(1);
     const bar = h.slice(h.indexOf('class="sum"'));
     const hrefs = [...bar.matchAll(/class="cta p[ma]" href="([^"]+)"/g)].map((m) => m[1]).sort();
-    expect(hrefs).toEqual(LOCKED.flatMap((t) => [`#checkout-${t.id}-annual`, `#checkout-${t.id}-monthly`]).sort());
+    expect(hrefs).toEqual(coffeeTiers().flatMap((t) => [t.checkout.annual, t.checkout.monthly]).sort());
     expect([...h.matchAll(/class="cta /g)]).toHaveLength(6);
   });
   it('is noindex while SITE_INDEXABLE is false', () => {

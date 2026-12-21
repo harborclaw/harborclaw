@@ -1,31 +1,31 @@
 {
   "schema_version": "1.0",
   "currency": "USD",
-  "note": "Single source for the /coffee page and, later, the Polar product mapping. Annual is the 10-cup Coffee Pass: price_annual = coffee_pass.paid_cups x price_monthly. Checkout hrefs are placeholders until Polar is wired. Polar product ids stay null until the products exist.",
+  "note": "Single source for the /coffee page and, later, the Polar product mapping. Annual is the 10-cup Coffee Pass: price_annual = coffee_pass.paid_cups x price_monthly. Checkout hrefs are the live Polar checkout links (Success URL empty). Polar product ids are the product ids from the Polar dashboard.",
   "tiers": [
     {
       "id": "drip",
       "price_monthly": 3,
       "price_annual": 30,
       "coffee_pass": { "paid_cups": 10, "free_cups": 2, "months": 12 },
-      "checkout": { "monthly": "#checkout-drip-monthly", "annual": "#checkout-drip-annual" },
-      "polar_product_id": { "monthly": null, "annual": null }
+      "checkout": { "monthly": "https://buy.polar.sh/polar_cl_fSnglVE6WywnOzxKCak7greFxAUulUNvIQJ4s4EmuSD", "annual": "https://buy.polar.sh/polar_cl_ZsOZSEc5V2w38TZEQYS02AsjKk5XDnpA37Zql1DYvit" },
+      "polar_product_id": { "monthly": "a65427e8-3a2a-4b59-a042-1ccf217bb49d", "annual": "384d5d5f-5adb-4faa-b281-3094662a090b" }
     },
     {
       "id": "americano",
       "price_monthly": 5,
       "price_annual": 50,
       "coffee_pass": { "paid_cups": 10, "free_cups": 2, "months": 12 },
-      "checkout": { "monthly": "#checkout-americano-monthly", "annual": "#checkout-americano-annual" },
-      "polar_product_id": { "monthly": null, "annual": null }
+      "checkout": { "monthly": "https://buy.polar.sh/polar_cl_I0zYzUJfLELNWzhzlBfkT2fPx6WV1FpSCDEC61GjiiJ", "annual": "https://buy.polar.sh/polar_cl_BnZeOHKVQMpaUaLava157WazTb8hInC0Q5rA73A8pUl" },
+      "polar_product_id": { "monthly": "611aa847-c6c5-46a2-90be-479dae8c1cfc", "annual": "fc2f10fc-8d9e-47bc-9330-557b83b00d25" }
     },
     {
       "id": "pourover",
       "price_monthly": 10,
       "price_annual": 100,
       "coffee_pass": { "paid_cups": 10, "free_cups": 2, "months": 12 },
-      "checkout": { "monthly": "#checkout-pourover-monthly", "annual": "#checkout-pourover-annual" },
-      "polar_product_id": { "monthly": null, "annual": null }
+      "checkout": { "monthly": "https://buy.polar.sh/polar_cl_9vVOVIZJ0IvY0AqjfUSeASyYEKZyF4ZBNkJ2U4eg1QF", "annual": "https://buy.polar.sh/polar_cl_9X8LGfAp4Uc3VQ3w2bp5EJGt1KT6wM2Hnowxn2hWBjA" },
+      "polar_product_id": { "monthly": "9c06c0e0-f1bc-44a7-8b5e-42392df6e6bd", "annual": "c2477f79-649b-4e94-95de-fed6c230fbd1" }
     }
   ]
 }

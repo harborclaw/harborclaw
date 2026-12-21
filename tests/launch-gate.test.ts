@@ -5,6 +5,11 @@ import { assertLaunchGate, isPolarCheckoutUrl, launchGateErrors } from '../src/l
 import { buildCopy } from './helpers/site-copy';
 
 const real = JSON.parse(readFileSync('data/coffee.json', 'utf8')).tiers;
+const placeholders = real.map((t: any) => ({
+  ...t,
+  checkout: { monthly: `#checkout-${t.id}-monthly`, annual: `#checkout-${t.id}-annual` },
+  polar_product_id: { monthly: null, annual: null },
+}));
 const ready = real.map((t: any) => ({
   ...t,
   checkout: { monthly: `https://buy.polar.sh/polar_cl_${t.id}m`, annual: `https://buy.polar.sh/polar_cl_${t.id}a` },
@@ -27,12 +32,16 @@ describe('isPolarCheckoutUrl', () => {
 });
 
 describe('launch gate', () => {
-  it('today\'s placeholders pass while not indexable and fail when indexable', () => {
-    expect(() => assertLaunchGate(false, real)).not.toThrow();
-    const errors = launchGateErrors(real);
+  it('the real data/coffee.json passes the gate: 6 live Polar links and 6 product ids', () => {
+    expect(launchGateErrors(real)).toEqual([]);
+    expect(() => assertLaunchGate(true, real)).not.toThrow();
+  });
+  it('placeholder data passes while not indexable and fails when indexable', () => {
+    expect(() => assertLaunchGate(false, placeholders)).not.toThrow();
+    const errors = launchGateErrors(placeholders);
     expect(errors.some((e) => e.includes('checkout href'))).toBe(true);
     expect(errors.some((e) => e.includes('polar_product_id is null'))).toBe(true);
-    expect(() => assertLaunchGate(true, real)).toThrow(/Launch gate/);
+    expect(() => assertLaunchGate(true, placeholders)).toThrow(/Launch gate/);
   });
   it('real checkout links but one null product id still fails; fully ready passes', () => {
     const oneNull = structuredClone(ready); oneNull[1].polar_product_id.annual = null;
@@ -48,7 +57,12 @@ describe('launch gate', () => {
 
 describe('launch gate in the build', () => {
   it('SITE_INDEXABLE=true with placeholder data fails the build', () => {
-    expect(() => buildCopy(() => {}, { SITE_INDEXABLE: 'true' })).toThrow();
+    expect(() => buildCopy((root) => {
+      const f = join(root, 'data/coffee.json');
+      const d = JSON.parse(readFileSync(f, 'utf8'));
+      d.tiers = placeholders;
+      writeFileSync(f, JSON.stringify(d));
+    }, { SITE_INDEXABLE: 'true' })).toThrow();
   }, 120_000);
   it('SITE_INDEXABLE=true with real links and product ids builds, and the page is indexable', () => {
     const site = buildCopy((root) => {
