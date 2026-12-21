@@ -4,6 +4,11 @@
 #   cli:gemini:<model>   gemini -p, tools denied      (existing login)
 #   http:openai-compatible:<model>   DORMANT: only works if LLM_BASE_URL and LLM_API_KEY are set in the environment
 # GitHub Actions never runs these. LLM work runs locally through Orca only.
+#
+# `npm run radar:apply` reads the extractors below. Changing a model id here is only allowed after
+#   npm run eval:extract -- --candidate <spec>
+# has scored 20/20 on the golden set (eval/golden). radar:apply refuses to run an extractor that has no 20/20 result in
+# eval/results, so a model switch without a passing eval fails closed (exit 2). Keep the passing result file in the same PR.
 tasks:
   extract_api_pricing:
     extractor: "cli:claude:claude-haiku-5-5"

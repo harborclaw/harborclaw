@@ -71,6 +71,8 @@ Rules for every LLM call that reads web content (page content is untrusted): no 
 
 In the weekly report, `human_interventions` counts **merged PRs or commits on `main` that carry neither the `Agent-Run:` trailer nor the `agent` label**. It does not count Lman's merge click on an agent PR. The generator (`npm run report:weekly`) implements the git half of this rule (first-parent commits on `main` without the trailer, excluding merges of branches whose commits carry it). The label half needs GitHub data and is not wired yet; the report says so in `intervention_notes`.
 
+`npm run radar:apply -- --snapshots <dir>` turns a snapshot download into reviewed data changes (exit 0 changes, 3 none, 4 a human must look). Ops agents follow `docs/agent-sop.md`.
+
 ## Coffee page
 
 `/en/coffee/` and `/zh-tw/coffee/` are ported from `design/coffee-mockups/final/` (roaster lab base, hand-drawn cups). Zero JS: radios and `:has()` do the cup selection and the monthly/annual toggle; the sticky bottom bar holds the only checkout action. Prices and tier ids live in `data/coffee.json` (annual = the 10-cup Coffee Pass = 10 x monthly); the page and, later, the Polar product mapping both read it. Checkout links are placeholders (`#checkout-<tier>-<monthly|annual>`). Design tokens are in `src/styles/tokens.css` and apply site-wide.
