@@ -16,6 +16,7 @@
     "fetch": "tsx scripts/fetch/run.ts",
     "report:weekly": "tsx scripts/weekly-report.ts",
     "eval:extract": "tsx eval/run.ts",
+    "radar:apply": "tsx scripts/radar-apply.ts",
     "verify:golden": "tsx scripts/verify-golden.ts",
     "subset-font": "node scripts/subset-font.mjs",
     "ci": "npm run validate:data && npm run build && npm run check:perf && npm test"
