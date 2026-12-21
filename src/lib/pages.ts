@@ -3,9 +3,10 @@ import { STATIC_PAGES } from '../content/static';
 import { coffeeDescription, coffeeMarkdown, coffeeTitle } from '../content/coffee';
 import { calcText } from '../i18n/calc';
 import { ui } from '../i18n/ui';
+import { INSIGHTS_SECTION, insightsFor, loadInsights, type Insight } from './insights';
 import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
 
-export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change' | 'coffee';
+export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change' | 'coffee' | 'insights' | 'insight';
 
 export interface Page {
   /** Locale-less slug: '' (home), 'radar', 'changes/<id>' ... */
@@ -19,6 +20,8 @@ export interface Page {
   markdown: (l: Locale) => string;
   lastmod?: string;
   changeId?: string;
+  /** Set on 'insight' pages. */
+  insightSlug?: string;
 }
 
 const pick = <T>(m: Partial<Record<Locale, T>> & { en: T }, l: Locale): T => m[l] ?? m.en;
@@ -69,15 +72,38 @@ export function changeMarkdown(c: ReturnType<typeof changes>[number], l: Locale)
 
 export function changesMarkdown(l: Locale): string {
   const u = ui(l);
-  const rows = changes().filter((c) => changeText(c, l));
-  if (!rows.length) return u.changes.empty;
-  return rows.map((c) => `- ${c.observed_at} [${changeText(c, l)!.title}](${pagePath(l, `changes/${c.id}`)})`).join('\n');
+  const all = changes();
+  if (!all.length) return u.changes.empty;
+  // A locale lists every change. Entries without text in this locale show the English text, marked lang="en", and link to the English page.
+  return all.map((c) => {
+    const own = changeText(c, l);
+    if (own) return `- ${c.observed_at} [${own.title}](${pagePath(l, `changes/${c.id}`)})`;
+    return `- ${c.observed_at} <span lang="en">[${c.title}](${pagePath('en', `changes/${c.id}`)})</span>`;
+  }).join('\n');
 }
 
 export function calculatorMarkdown(l: Locale): string {
   const u = ui(l);
   const t = calcText(l);
   return `${t.intro}\n\n${t.priceOnly}\n\n${radarMarkdown(l).split('\n## ')[0]}`;
+}
+
+export function insightMarkdown(c: Insight, l: Locale): string {
+  const u = ui(l).insights;
+  return [
+    c.thesis, '',
+    `## ${u.takeaways}`, '',
+    ...c.takeaways.map((t) => `- ${t}`), '',
+    `${u.source}: [${c.source_title}](${c.source_url}) (${u.published}: ${c.source_published}). ${u.updated}: ${c.updated}.`, '',
+    `**[${u.readFull}](${c.source_url})**`,
+  ].join('\n');
+}
+
+export function insightsMarkdown(l: Locale): string {
+  const u = ui(l).insights;
+  const cards = insightsFor(l);
+  if (!cards.length) return u.empty;
+  return cards.map((c) => `- [${c.title}](${pagePath(l, `${INSIGHTS_SECTION}/${c.slug}`)}): ${c.thesis}`).join('\n');
 }
 
 export function getPages(): Page[] {
@@ -125,6 +151,24 @@ export function getPages(): Page[] {
       description: (l) => changeText(c, l)!.summary,
       markdown: (l) => changeMarkdown(c, l), lastmod: c.verified_at,
     });
+  }
+  // Insights: a locale gets the list only once it has a card; a card page exists in the locales that have it (so hreflang pairs only where both exist).
+  const insightLocales = all.filter((l) => insightsFor(l).length > 0);
+  if (insightLocales.length) {
+    pages.push({
+      slug: INSIGHTS_SECTION, kind: 'insights', locales: insightLocales,
+      title: (l) => ui(l).nav.insights, description: (l) => ui(l).insights.listDescription,
+      markdown: insightsMarkdown, lastmod: maxDate(loadInsights().map((c) => ({ verified_at: c.updated }))),
+    });
+    for (const slug of new Set(loadInsights().map((c) => c.slug))) {
+      const by = (l: Locale) => insightsFor(l).find((c) => c.slug === slug);
+      const locales = all.filter((l) => by(l));
+      pages.push({
+        slug: `${INSIGHTS_SECTION}/${slug}`, kind: 'insight', locales, insightSlug: slug,
+        title: (l) => by(l)!.title, description: (l) => by(l)!.thesis,
+        markdown: (l) => insightMarkdown(by(l)!, l), lastmod: locales.map((l) => by(l)!.updated).sort().at(-1),
+      });
+    }
   }
   return pages;
 }

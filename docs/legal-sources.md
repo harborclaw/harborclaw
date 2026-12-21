@@ -27,9 +27,12 @@ Fetched 2026-12-21 from the official pages below. The drafts in `src/content/leg
 | [Web Analytics: About](https://developers.cloudflare.com/web-analytics/about/) | "Cloudflare Web Analytics does not collect or use your visitors' personal data." |
 | [Data origin and collection](https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/) | Collects minimum timing metrics; does not track individual end users across customers' properties. For sites not proxied through Cloudflare, beacon data goes to `cloudflareinsights.com/cdn-cgi/rum`. |
 | [Web Analytics product page](https://www.cloudflare.com/web-analytics/) | "Does not use any client-side state, such as cookies or localStorage" and does not fingerprint individuals via IP address or User Agent. This is the source for the cookieless claim. |
-| [Web Analytics FAQ](https://developers.cloudflare.com/web-analytics/faq/) | Edge analytics measure every request that reaches Cloudflare, which is why the draft says Cloudflare processes request data as hosting provider. |
+| [Web Analytics FAQ](https://developers.cloudflare.com/web-analytics/faq/) | Edge analytics measure every request that reaches Cloudflare, which is why the page says Cloudflare processes request data as hosting provider. Also the exact snippet (`<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "..."}'></script>`, section "Can I add Web Analytics to my site using a tag manager") and the CSP guidance: `script-src` needs `https://static.cloudflareinsights.com/beacon.min.js`; `connect-src` needs `'self'` for automatic injection or `cloudflareinsights.com` for manual embedding. |
+| [Web Analytics: Get started](https://developers.cloudflare.com/web-analytics/get-started/) | Where the snippet goes (before the closing body tag) and that a token comes from the dashboard's Manage site. |
 
-Note: the site code has no Web Analytics beacon today, so the privacy draft marks that section for Lman to keep or delete.
+The site embeds the beacon only when the build env `PUBLIC_CF_WA_TOKEN` is set (docs/deploy.md). `_headers` sets no Content-Security-Policy, so nothing needs allowing today; if one is added, use the two entries above.
+
+Final text (2026-12-21): the privacy page says what Cloudflare's docs say and labels it as such; it does not add a claim of its own.
 
 ## EU withdrawal right
 

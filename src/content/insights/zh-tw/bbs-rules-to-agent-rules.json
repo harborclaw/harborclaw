@@ -1,0 +1,15 @@
+{
+  "slug": "bbs-rules-to-agent-rules",
+  "locale": "zh-tw",
+  "title": "1994 年我在 BBS 上寫站規，2026 年我在寫 Agent 的規則",
+  "thesis": "管 agent 和管 BBS 是同一份工作：誰可以做什麼，越線了怎麼辦。",
+  "takeaways": [
+    "1994 年我在寫站規。用 C 把站架起來是比較容易的那一半。Prompt 是同一份工作。",
+    "我核過寫作 agent 發出的 18 篇文章。它寫進三個我沒推出的產品。第一人稱的句子對不到書面紀錄，就刪掉。不准改成比較模糊的版本。",
+    "在 Harborclaw，沒有來源連結的價格或限流異動不算數。我也不把它當成猜測發布。"
+  ],
+  "source_url": "https://lmanchu.github.io/writing/bbs-rules-to-agent-rules/",
+  "source_title": "1994 年我在 BBS 上寫站規，2026 年我在寫 Agent 的規則",
+  "source_published": "2026-09-16",
+  "updated": "2026-12-21"
+}

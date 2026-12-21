@@ -2,7 +2,8 @@ import type { Locale } from '../config/site';
 
 export interface UiStrings {
   skip: string;
-  nav: { home: string; radar: string; changes: string; calculator: string; roles: string; coffee: string; about: string };
+  nav: { home: string; radar: string; changes: string; calculator: string; roles: string; insights: string; coffee: string; about: string };
+  insights: { listDescription: string; takeaways: string; readFull: string; source: string; published: string; updated: string; empty: string };
   footer: { terms: string; privacy: string; refund: string; license: string; source: string; markdown: string };
   lang: string;
   radar: { api: string; plans: string; vendor: string; model: string; product: string; price: string; unit: string; tier: string; verified: string; source: string; billing: string; noData: string };
@@ -17,8 +18,9 @@ export interface UiStrings {
 export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
   en: {
     skip: 'Skip to content',
-    nav: { home: 'Home', radar: 'Radar', changes: 'Changes', calculator: 'Calculator', roles: 'Roles', coffee: 'Coffee', about: 'About' },
+    nav: { home: 'Home', radar: 'Radar', changes: 'Changes', calculator: 'Calculator', roles: 'Roles', insights: 'Notes', coffee: 'Coffee', about: 'About' },
     footer: { terms: 'Terms', privacy: 'Privacy', refund: 'Refund', license: 'Data: CC BY 4.0', source: 'Source on GitHub', markdown: 'Markdown version' },
+    insights: { listDescription: "Short takeaways from Lman's longer articles. Each card links to the full article.", takeaways: 'Takeaways', readFull: 'Read the full article on lmanchu.github.io', source: 'Source', published: 'Published', updated: 'Updated', empty: 'No cards yet.' },
     lang: 'Language',
     radar: { api: 'API prices', plans: 'Consumer plans', vendor: 'Vendor', model: 'Model', product: 'Plan', price: 'Price', unit: 'Unit', tier: 'Tier / condition', verified: 'Verified', source: 'Source', billing: 'Billing', noData: 'No data yet.' },
     units: { per_1m_input_tokens: 'per 1M input tokens', per_1m_output_tokens: 'per 1M output tokens', per_1m_cached_input_tokens: 'per 1M cached input tokens', month: 'per month', year: 'per year' },
@@ -30,8 +32,9 @@ export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
   },
   'zh-tw': {
     skip: '跳到主要內容',
-    nav: { home: '首頁', radar: '雷達', changes: '變動紀錄', calculator: '計算機', roles: '角色', coffee: '咖啡', about: '關於' },
+    nav: { home: '首頁', radar: '雷達', changes: '變動紀錄', calculator: '計算機', roles: '角色', insights: '觀點', coffee: '咖啡', about: '關於' },
     footer: { terms: '服務條款', privacy: '隱私權政策', refund: '退款政策', license: '資料授權：CC BY 4.0', source: 'GitHub 原始碼', markdown: 'Markdown 版本' },
+    insights: { listDescription: '朱宜振長文的重點摘要。每張卡片都連到完整文章。', takeaways: '三個重點', readFull: '到 lmanchu.github.io 閱讀完整文章', source: '來源', published: '發表', updated: '更新', empty: '目前還沒有卡片。' },
     lang: '語言',
     radar: { api: 'API 價格', plans: '個人訂閱方案', vendor: '廠商', model: '模型', product: '方案', price: '價格', unit: '單位', tier: '級距／條件', verified: '驗證日期', source: '來源', billing: '計費方式', noData: '目前還沒有資料。' },
     units: { per_1m_input_tokens: '每百萬輸入 token', per_1m_output_tokens: '每百萬輸出 token', per_1m_cached_input_tokens: '每百萬快取輸入 token', month: '每月', year: '每年' },

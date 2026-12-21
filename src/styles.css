@@ -41,5 +41,3 @@ footer.site a{color:var(--c-muted)}
 .calc td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:700}
 .calc input[type=range]{width:100%;max-width:24rem}
 .calc button:focus-visible,.calc input:focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}
-.tblwrap blockquote:first-child{margin:0 0 var(--sp-5);padding:var(--sp-3) var(--sp-4);background:var(--c-warm);border:var(--bw) solid var(--c-accent);border-left-width:4px;color:var(--c-ink)}
-.tblwrap blockquote:first-child p{margin:0}

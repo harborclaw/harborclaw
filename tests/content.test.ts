@@ -14,7 +14,7 @@ const strings = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && ty
 const toTw = Converter({ from: 'cn', to: 'tw' });
 // Known false positives of the character-level converter on valid Traditional text.
 // 台 (台灣) and 布 (散布, 公布) are standard in Taiwan; OpenCC's tw profile prefers 臺 and 佈.
-const OK_CHARS = new Set<string>(['台', '布']);
+const OK_CHARS = new Set<string>(['台', '布', '准']); // 准 is Traditional in 不准 / 准許 (insights card text)
 
 describe('zh-tw text is Traditional (OpenCC)', () => {
   const zh = [

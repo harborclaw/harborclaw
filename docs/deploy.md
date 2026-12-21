@@ -7,6 +7,7 @@ Workflow: `.github/workflows/deploy-preview.yml`. Config: `wrangler.jsonc`.
 - Runs on push to `main` and on `workflow_dispatch`. It deploys only when the ref is `refs/heads/main`. PRs never deploy.
 - Builds with `SITE_INDEXABLE=false` (noindex meta and `X-Robots-Tag: noindex` via `_headers`). The job fails if either is missing from the build.
 - Deploys the Astro `dist/` with Workers Static Assets, using the `wrangler` version pinned in `package.json` / `package-lock.json`.
+- Cloudflare Web Analytics: the build gets `PUBLIC_CF_WA_TOKEN` from the repo Actions variable `CF_WEB_ANALYTICS_TOKEN` (`vars.`, not `secrets.`; the token is in the page source anyway). Empty or unset means no beacon. Lman sets the variable; nothing creates it.
 - Result URL: `https://harborclaw-preview.<account-subdomain>.workers.dev/`.
 - No Worker script (`main`). Cloudflare applies `_redirects` and `_headers` to static asset responses itself ([redirects](https://developers.cloudflare.com/workers/static-assets/redirects/), [headers](https://developers.cloudflare.com/workers/static-assets/headers/)).
 - No `route`, `routes` or custom domain. Binding `harborclaw.ai` and flipping `SITE_INDEXABLE` are L2 decisions (Lman only). A test in `tests/deploy.test.ts` fails if either appears.
@@ -15,7 +16,7 @@ Workflow: `.github/workflows/deploy-preview.yml`. Config: `wrangler.jsonc`.
 ## What Lman has to set up (nothing here was created by the agent)
 
 1. In the Lman Lab account, create an **Account API token** (Manage Account > Account API Tokens) with the permission below, scoped to the **Lman Lab account only**.
-2. In the GitHub repo `lmanchu/harborclaw`, add:
+2. In the GitHub repo `harborclaw/harborclaw`, add:
    - secret `CLOUDFLARE_API_TOKEN` (the token)
    - variable `CLOUDFLARE_ACCOUNT_ID` (or a secret of the same name; the variable wins). It is an identifier, kept out of the repo files.
 3. The account needs a workers.dev subdomain (Workers & Pages > "Your subdomain"). Cloudflare docs say the Worker `name` becomes the subdomain label ([workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)).

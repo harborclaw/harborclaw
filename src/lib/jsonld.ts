@@ -18,6 +18,7 @@ export function person(lang: Locale) {
     jobTitle: lang === 'zh-tw' ? '共同創辦人暨營運長' : 'Co-founder and COO',
     worksFor: { '@type': 'Organization', name: 'IrisGo.AI' },
     url: `${SITE_URL}/${lang}/about/`,
+    sameAs: ['https://lmanchu.github.io/'],
   };
 }
 
@@ -56,3 +57,24 @@ export function faqPage(items: { question: string; answer: string }[]) {
 
 /** Serialize for a <script type="application/ld+json"> tag (escape `<` so content cannot close the tag). */
 export const serialize = (o: unknown): string => JSON.stringify(o).replace(/</g, '\\u003c');
+
+const insightUrl = (lang: Locale, section: string, slug: string) => `${SITE_URL}/${lang}/${section}/${slug}/`;
+const article = (lang: Locale, section: string, c: { slug: string; title: string; thesis: string; source_url: string; updated: string }) => ({
+  '@type': 'Article', headline: c.title, description: c.thesis, url: insightUrl(lang, section, c.slug),
+  mainEntityOfPage: insightUrl(lang, section, c.slug), inLanguage: HREFLANG[lang], dateModified: c.updated,
+  author: { '@id': PERSON_ID }, isBasedOn: c.source_url,
+});
+
+/** One insights card: an Article by the site Person, based on the full article on lmanchu.github.io. */
+export function insightArticle(lang: Locale, section: string, c: Parameters<typeof article>[2]) {
+  return { '@context': CTX, ...article(lang, section, c) };
+}
+
+/** The insights list: an ItemList of Article. */
+export function insightsList(lang: Locale, section: string, name: string, cards: Parameters<typeof article>[2][]) {
+  return {
+    '@context': CTX, '@type': 'ItemList', name, url: `${SITE_URL}/${lang}/${section}/`, inLanguage: HREFLANG[lang],
+    numberOfItems: cards.length,
+    itemListElement: cards.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: article(lang, section, c) })),
+  };
+}

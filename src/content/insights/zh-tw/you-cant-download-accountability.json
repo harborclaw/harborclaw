@@ -1,0 +1,15 @@
+{
+  "slug": "you-cant-download-accountability",
+  "locale": "zh-tw",
+  "title": "功夫可以下載，責任不行",
+  "thesis": "技能裝得上去。代價仍落在椅子上的人。",
+  "takeaways": [
+    "API key 給 agent 的是存取權。授權留在交出鑰匙的人身上。",
+    "Agent 可以一直重試，自己不付帳。每一次失手，成本在別人身上。",
+    "週報開頭寫我這週出手幾次。這個數字沒有，週報不發。"
+  ],
+  "source_url": "https://lmanchu.github.io/writing/you-cant-download-accountability/",
+  "source_title": "功夫可以下載，責任不行",
+  "source_published": "2026-10-27",
+  "updated": "2026-12-21"
+}

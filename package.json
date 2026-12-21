@@ -5,6 +5,7 @@
   "type": "module",
   "description": "harborclaw.ai: static content + data site (Astro, Cloudflare Workers Static Assets)",
   "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "git+https://github.com/harborclaw/harborclaw.git" },
   "engines": { "node": ">=22.12.0" },
   "scripts": {
     "dev": "astro dev",

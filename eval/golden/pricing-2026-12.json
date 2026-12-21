@@ -338,7 +338,7 @@
       ],
       "snapshot_variant": "us",
       "evidence": {
-        "workflow_run": "https://github.com/lmanchu/harborclaw/actions/runs/50708551542",
+        "workflow_run": "https://github.com/harborclaw/harborclaw/actions/runs/50708551542",
         "note": "Fetched by the fetch-probe workflow on a US-hosted GitHub runner on 2026-12-21. This is the US-geo price; a Taiwan IP is served NT$270."
       }
     },
@@ -365,7 +365,7 @@
       ],
       "snapshot_variant": "us",
       "evidence": {
-        "workflow_run": "https://github.com/lmanchu/harborclaw/actions/runs/50708551542",
+        "workflow_run": "https://github.com/harborclaw/harborclaw/actions/runs/50708551542",
         "note": "Fetched by the fetch-probe workflow on a US-hosted GitHub runner on 2026-12-21. This is the US-geo price; a Taiwan IP is served NT$690."
       }
     },

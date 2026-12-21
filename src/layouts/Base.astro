@@ -6,6 +6,7 @@ import { ui } from '../i18n/ui';
 import { absolute, alternates, mdPath, ogPath, pagePath, type Page } from '../lib/pages';
 import Header from '../components/Header.astro';
 import JsonLd from '../components/JsonLd.astro';
+import { BEACON_SRC, beaconAttr } from '../lib/analytics';
 
 interface Props { page: Page; lang: Locale; jsonld?: unknown[]; wide?: boolean; hideTitle?: boolean }
 const { page, lang, jsonld = [], wide = false, hideTitle = false } = Astro.props;
@@ -14,6 +15,7 @@ const title = page.slug === '' ? SITE_NAME : `${page.title(lang)} · ${SITE_NAME
 const description = page.description(lang);
 const canonical = absolute(pagePath(lang, page.slug));
 const og = absolute(ogPath(lang, page.slug));
+const beacon = beaconAttr(import.meta.env.PUBLIC_CF_WA_TOKEN);
 ---
 <!doctype html>
 <html lang={HREFLANG[lang]}>
@@ -59,5 +61,6 @@ const og = absolute(ogPath(lang, page.slug));
         </ul>
       </div>
     </footer>
+    {beacon && <script is:inline type="module" src={BEACON_SRC} data-cf-beacon={beacon}></script>}
   </body>
 </html>

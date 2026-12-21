@@ -1,5 +1,9 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildReport, countHumanInterventions, countReverts, defaultWeekEnding, radarFromChanges, radarRunwayDays, toMarkdown, weekRange, type GitCommit } from '../scripts/weekly-report';
+import { assertInterventionCount, buildReport, countHumanInterventions, countReverts, defaultWeekEnding, radarFromChanges, radarRunwayDays, toMarkdown, weekRange, type GitCommit } from '../scripts/weekly-report';
 import { makeAjv, readJson } from '../src/lib/schemas';
 
 const validate = makeAjv().compile(readJson('reports/schema/weekly.schema.json'));
@@ -82,5 +86,38 @@ describe('radar from changes.json', () => {
     const r = radarFromChanges([rec({}), rec({ price: 3 }), rec({ change_type: 'rate_limit_change' }), rec({ change_type: 'model_added', source_url: undefined }), rec({ observed_at: '2026-11-01' })], undefined, '2026-12-14', '2026-12-20');
     expect([r.price_down, r.price_up, r.rate_limit_changes, r.new_or_retired_models]).toEqual([1, 1, 1, 1]);
     expect(r.items).toHaveLength(3);
+  });
+});
+
+describe('report:weekly needs the human-intervention count', () => {
+  it('assertInterventionCount throws for null, undefined and NaN, and accepts 0', () => {
+    for (const v of [null, undefined, Number.NaN]) expect(() => assertInterventionCount({ human_interventions: v as number | null | undefined })).toThrow(/human_interventions is missing/);
+    expect(() => assertInterventionCount({})).toThrow();
+    expect(() => assertInterventionCount({ human_interventions: 0 })).not.toThrow();
+  });
+  const tsx = join(process.cwd(), 'node_modules/tsx/dist/cli.mjs');
+  const script = join(process.cwd(), 'scripts/weekly-report.ts');
+  const repo = (withMain: boolean) => {
+    const d = mkdtempSync(join(tmpdir(), 'weekly-'));
+    mkdirSync(join(d, 'data'));
+    cpSync('data/changes.json', join(d, 'data/changes.json'));
+    const g = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { cwd: d, stdio: 'pipe' });
+    g('init', '-q', '-b', withMain ? 'main' : 'other');
+    g('add', '.');
+    g('commit', '-q', '-m', 'init');
+    return d;
+  };
+  it('exits non-zero and writes no file when git history for main is unavailable', () => {
+    const d = repo(false);
+    const r = spawnSync(process.execPath, [tsx, script, '--week-ending', '2026-12-20'], { cwd: d, encoding: 'utf8' });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/human_interventions is missing/);
+    expect(existsSync(join(d, 'reports'))).toBe(false);
+  });
+  it('writes the report when main history is available', () => {
+    const d = repo(true);
+    const r = spawnSync(process.execPath, [tsx, script, '--week-ending', '2026-12-20'], { cwd: d, encoding: 'utf8' });
+    expect(r.status, r.stderr).toBe(0);
+    expect(existsSync(join(d, 'reports/weekly/2026-12-20.json'))).toBe(true);
   });
 });

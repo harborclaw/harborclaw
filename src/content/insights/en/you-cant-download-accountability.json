@@ -1,0 +1,15 @@
+{
+  "slug": "you-cant-download-accountability",
+  "locale": "en",
+  "title": "You Can Download Kung Fu. You Can't Download Accountability.",
+  "thesis": "You can install the skill. The cost still lands on the person in the chair.",
+  "takeaways": [
+    "An API key gives an agent access. Authorization stays with the person who handed it over.",
+    "An agent can retry and pay nothing. Someone else pays for each miss.",
+    "The weekly log opens with how many times I had to step in. If that number is missing, the log does not go out."
+  ],
+  "source_url": "https://lmanchu.github.io/writing/you-cant-download-accountability/",
+  "source_title": "You Can Download Kung Fu. You Can't Download Accountability.",
+  "source_published": "2026-10-27",
+  "updated": "2026-12-21"
+}
