@@ -32,38 +32,57 @@ Sources: [Workers custom domain API, "Accepted Permissions: Workers Scripts Read
 
 **Blast radius, read this.** The preview token (Account / Workers Scripts / Edit) is account-wide, not per Worker. It can deploy over *any* Worker in the account, including `harborclaw`, and over whatever is attached to it. The same holds for the new prod token, and for anyone who can edit `.github/workflows` or `wrangler*.jsonc` on `main`. That is why workflows, wrangler configs, `src/lib/launch-gate.ts`, the SITE_INDEXABLE and robots files and `data/coffee.json` are on the auto-merge denylist (`L2_DENYLIST` in `scripts/open-pr.ts`): an agent PR that touches them is never merged by the agent, you read it first. The production Environment reviewer adds a human gate on the prod secret, but it cannot stop the preview token from deploying over the prod Worker name by hand. Cloudflare does not document narrowing Workers Scripts permissions to a single script `[unverified]`.
 
-**Custom domain.** Question: does `wrangler deploy` with no `routes` in the config keep a Custom Domain you added in the dashboard, or remove it?
+**Custom domain (option b, decided).** PR D adds `routes: [{ "pattern": "harborclaw.ai", "custom_domain": true }]` to `wrangler.prod.jsonc`. It is open and not merged: you merge it when you decide to bind the domain. Why (b): Cloudflare's docs do not say what `wrangler deploy` does to a Custom Domain added in the dashboard when the config has no `routes` ([Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/) calls the config file "best practice ... the source of truth"; [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) is silent on it) `[unverified]`. With the domain in the config, every deploy states the end state, so the question does not matter. Extra token permissions beyond Workers Scripts Edit: none documented (the [Workers custom domain API](https://developers.cloudflare.com/api/resources/workers/subresources/domains/methods/update/) lists only Workers Scripts Read and Write) `[unverified until the first real deploy]`.
 
-- Cloudflare's docs do not answer this. The wrangler configuration page says only that the config file is "best practice ... the source of truth for configuring a Worker" ([Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/)), and the Custom Domains page documents both ways to attach one, dashboard or `routes` with `custom_domain: true`, without saying what a later deploy does to a dashboard-made one ([Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). Result: `[unverified]`. We did not test it, because that would mean binding a domain.
-- **Recommendation: option (b), declarative.** Put the domain in the config in a small follow-up L2 PR that you review and merge yourself:
+`harborclaw.ai` answers Cloudflare error 1000 today. [Cloudflare's error 1000 page](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1000/) says that error means a DNS record in the zone points to a prohibited IP, for example an A record pointing at a Cloudflare IP address. So the apex very likely has a leftover record. Cloudflare's own route-to-Custom-Domain migration steps start with "Delete the CNAME record for example.com" before adding the Custom Domain ([Custom Domains, migrate a route](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). The docs show a CNAME in that example and do not say outright that an A or AAAA record blocks a Custom Domain `[unverified for A/AAAA]`. Since nothing is served from the apex today, delete whatever A, AAAA or CNAME record exists on the apex first.
 
-```jsonc
-// wrangler.prod.jsonc, add:
-"routes": [{ "pattern": "harborclaw.ai", "custom_domain": true }]
-```
+Binding steps, in order:
 
-  Why: the deploy then states the intended end state every time, so there is nothing for it to remove, and the unverified question stops mattering. Extra token permissions beyond Workers Scripts Edit: **none documented** (see the token table; the API reference lists only Workers Scripts Read/Write). Option (a), dashboard-only (Workers & Pages > `harborclaw` > Settings > Domains & Routes > Add > Custom Domain, same Custom Domains page) with no routes in the config, is simpler but depends on the unverified behaviour above.
-- Prerequisites from the same page: `harborclaw.ai` must be an active zone in this account; Cloudflare creates the DNS record and the certificate for you. If the apex already has a DNS record, expect a conflict and look at the dashboard message before changing anything `[unverified]`.
-- `www.harborclaw.ai` is a different hostname and does not reach the Worker unless you add it too or add a redirect (same Custom Domains page).
-- First real run: workflow `deploy-prod` > Run workflow on `main`, approve in the Environment prompt, then check `https://harborclaw.ai/en/` returns 200 with `x-robots-tag: noindex`.
+1. Cloudflare dashboard > the `harborclaw.ai` zone > DNS > Records. Find every A, AAAA or CNAME record whose name is `harborclaw.ai` (the apex). Write down what each one is, then **delete them**. Leave `www`, MX, TXT and any other names alone.
+2. Make sure steps 3 and 4 above are done (Environment `production`, secret `CLOUDFLARE_API_TOKEN_PROD`, variable `PROD_DEPLOY_ENABLED=true`, prod token).
+3. Review and merge PR D (it only adds the `routes` line to `wrangler.prod.jsonc`).
+4. GitHub > Actions > deploy-prod > Run workflow on `main`, then approve in the Environment prompt. `wrangler deploy` creates the Worker `harborclaw` and, because of the `routes` entry, the Custom Domain. Cloudflare creates the DNS record and the certificate for you ([Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)).
+5. Check: Workers & Pages > `harborclaw` > Settings > Domains & Routes shows `harborclaw.ai`. Then `curl -sI https://harborclaw.ai/en/` returns 200 with `x-robots-tag: noindex`. A fresh certificate can take a short while `[unverified]`.
+6. If the deploy fails because the apex still has a record, the error names it: delete that record and re-run the workflow.
 
-**ea4.me to harborclaw.ai (301, path and query kept).** Create in the ea4.me zone: Rules > Redirect Rules > Create rule, type Single Redirects, wildcard pattern ([Create a Single Redirect in the dashboard](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/create-dashboard/); wildcard numbering: every `*` is numbered, including the one in `http*`).
+`www.harborclaw.ai` is a different hostname and reaches the Worker only if you add it as a second Custom Domain or add a redirect rule ([Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). Not part of this plan.
 
-```
-Request URL : http*://ea4.me/*
-Target URL  : https://harborclaw.ai/${2}
-Status code : 301
-Preserve query string : on
-```
+**ea4.me to harborclaw.ai (301, path and query kept).** In the ea4.me zone (it must be a zone in your Cloudflare account) go to Rules > Redirect Rules > Create rule > Single Redirect. Source for the field names: [Create a Single Redirect in the dashboard](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/create-dashboard/) and [Single Redirects](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/).
 
-If you prefer a custom filter expression instead, the equivalent is: `(http.host eq "ea4.me")` with a dynamic target `concat("https://harborclaw.ai", http.request.uri.path)`, status 301, "Preserve query string" on (same docs page, "Custom filter expression"). The docs say a proxied DNS record for the hostname may be needed for the rule to run (same page, you may be prompted to create one). Test after you save: `curl -sI 'https://ea4.me/en/coffee/?x=1'` must show `301` and `location: https://harborclaw.ai/en/coffee/?x=1`. How the bare `https://ea4.me/` (empty path) maps is `[unverified]`; check it too.
+Wildcard form (documented; use this one):
+
+| Field | Value |
+| --- | --- |
+| Rule name | `ea4.me to harborclaw.ai` |
+| Request URL (wildcard pattern) | `http*://ea4.me/*` |
+| Target URL | `https://harborclaw.ai/${2}` |
+| Status code | `301` |
+| Preserve query string | on |
+
+Every `*` is numbered, including the one in `http*`, so `${1}` is the scheme and `${2}` is everything after the first slash (same create-dashboard page).
+
+Same rule as a custom filter expression, if you prefer that mode:
+
+| Field | Value |
+| --- | --- |
+| Filter expression | `(http.host eq "ea4.me")` |
+| Target URL (dynamic expression) | `concat("https://harborclaw.ai", http.request.uri.path)` |
+| Status code | `301` |
+| Preserve query string | on |
+
+The expression-mode field names (`http.host`, `http.request.uri.path`, `concat`) are standard Rules language but the pages above only show the wildcard example, so treat this second table as `[unverified]` and prefer the first.
+
+DNS: the redirect only fires when the request reaches Cloudflare, so the hostname needs a proxied DNS record. Cloudflare says: "You also need a proxied DNS record for the hostname you are redirecting from, so that Cloudflare can apply the redirect rule", for example a proxied A record `ea4.me` pointing to `192.0.2.0`, or a proxied AAAA record pointing to `100::` ([Custom Domains, redirect section](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). The create-dashboard page adds that you may be prompted to create one when the rule matches a hostname. If ea4.me already has a proxied record (orange cloud), nothing to add.
+
+Test after you save: `curl -sI 'https://ea4.me/en/coffee/?x=1'` must show `301` and `location: https://harborclaw.ai/en/coffee/?x=1`. How the bare `https://ea4.me/` maps (empty path) and whether the wildcard `*` matches an empty remainder are `[unverified]`; check both. The redirect lands on harborclaw.ai, so it only works end to end once the domain is bound.
 
 ## Step 5: Polar
 
 1. In Polar, create the six products (Drip, Americano, Pour Over, each monthly and annual) as they appear in `data/coffee.json`. Do not change the six prices.
 2. Delivery uses Polar native benefits, nothing custom: all three plans get the **GitHub repository access** benefit for `harborclaw/harborclaw-pro`; Americano gets the monthly cost report and Pour Over gets the Workflow JSON as **File Downloads**, which the customer reads in the customer portal after purchase. The site, Terms, Privacy and Refund already say exactly this.
 3. Create the six checkout links. Put them in `data/coffee.json` (`tiers[].checkout.monthly` / `.annual`) together with the six `polar_product_id` values (`monthly` and `annual` per tier). The launch gate fails the build when SITE_INDEXABLE is true and any link is not an `https` Polar checkout URL (`buy.polar.sh/...` or `polar.sh/checkout/...`) or any product id is null (`src/lib/launch-gate.ts`). The sandbox host is refused on purpose. Polar's docs do not print the live link host; if your first real link has another form, adjust `isPolarCheckoutUrl` and its test in the same PR.
-4. Set the checkout success URL and the Customer Portal link in Polar to your own pages (success: the site's thank-you or coffee page; portal: the Polar customer portal link Polar gives you) and put the portal link where the Terms say customers fetch files, if you want it linked.
+4. **Success URL: leave it empty for now.** There is no `/coffee/thanks/` page and harborclaw.ai does not serve yet, so a success URL would send buyers to nothing. Polar's docs: "Without it, the customer stays on Polar's confirmation page" ([Checkout Links](https://polar.sh/docs/features/checkout/links), [Checkout Sessions](https://polar.sh/docs/features/checkout/session)). What that page shows, from Polar's benefit docs: the **GitHub Repository Access** benefit appears there ("After paying, on the checkout confirmation page or in the Customer Portal, the customer: clicks Connect GitHub account..., clicks Request my invite, accepts the invitation from GitHub", [GitHub Repository Access](https://polar.sh/docs/features/benefits/github-access)), and the files of a **File Downloads** benefit are there too ("the customer finds the files on the checkout confirmation page and in the Customer Portal", [File Downloads](https://polar.sh/docs/features/benefits/file-downloads)). That matches what the Terms tell buyers. Whether the page also shows the order summary or a receipt is `[unverified]`: the docs above do not describe it. Can the Success URL be changed later? A checkout link is "a permanent URL" and Polar's CLI and MCP list an update operation for links (`polar checkout_links update <id>`, [Checkout Links](https://polar.sh/docs/features/checkout/links)), so the URL you share stays the same when you edit the link. Editing it in the dashboard (Catalog > Checkout Links) is `[unverified]`: the page lists the field under "Link settings" but does not say outright that it is editable after creation. If you set one later, the page must exist first and Polar's `{CHECKOUT_ID}` placeholder is available (`checkout_id={CHECKOUT_ID}`).
+   For the Customer Portal link: Polar's docs describe the portal as the place customers manage subscriptions and access benefits ([Customer Portal](https://polar.sh/docs/features/customer-portal/introduction)); the link to give buyers is whatever Polar shows in your organization settings `[unverified: exact location]`.
 5. Submit the organization for Polar's review. Do not flip anything in step 6 before they approve.
 
 That `data/coffee.json` PR is L2 (denylist): the agent can prepare it on request, you merge it.
