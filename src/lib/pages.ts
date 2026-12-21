@@ -1,6 +1,7 @@
 import { enabledLocales, HREFLANG, SITE_URL, type Locale } from '../config/site';
 import { STATIC_PAGES } from '../content/static';
 import { coffeeDescription, coffeeMarkdown, coffeeTitle } from '../content/coffee';
+import { calcText } from '../i18n/calc';
 import { ui } from '../i18n/ui';
 import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
 
@@ -75,7 +76,8 @@ export function changesMarkdown(l: Locale): string {
 
 export function calculatorMarkdown(l: Locale): string {
   const u = ui(l);
-  return `${u.calc.note}\n\n${radarMarkdown(l).split('\n## ')[0]}`;
+  const t = calcText(l);
+  return `${t.intro}\n\n${t.priceOnly}\n\n${radarMarkdown(l).split('\n## ')[0]}`;
 }
 
 export function getPages(): Page[] {

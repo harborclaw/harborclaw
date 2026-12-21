@@ -3,6 +3,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const BUDGET_BYTES = 15 * 1024;
+/** The calculator page may carry its island, but not more than this. */
+export const CALC_BUDGET_BYTES = 10 * 1024;
 
 export function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -28,7 +30,8 @@ export function checkHtml(file: string, html: string, dist: string): PerfFinding
     } else own += Buffer.byteLength(m[2]);
   }
   const isCalc = /\/calculator\/index\.html$/.test(file);
-  if (!isCalc && own > BUDGET_BYTES) out.push({ file, problem: `own JS ${own} B > ${BUDGET_BYTES} B` });
+  const limit = isCalc ? CALC_BUDGET_BYTES : BUDGET_BYTES;
+  if (own > limit) out.push({ file, problem: `own JS ${own} B > ${limit} B` });
   return out;
 }
 

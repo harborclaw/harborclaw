@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../config/site';
+import { calcText } from '../i18n/calc';
+import { PRESETS, presetUsage, monthlyCost, formatUsd, formatTokens, MAX_MODELS } from '../lib/calc';
+import { cupPrice, modelOptions, planOptions, STATIC_MODEL_IDS } from '../lib/calc-data';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = calcText(lang);
+const models = modelOptions();
+const planList = planOptions();
+const cup = cupPrice();
+const staticModels = STATIC_MODEL_IDS.map((id) => models.find((m) => m.id === id)).filter((m) => !!m);
+const pct = (r: number) => `${Math.round(r * 100)}%`;
+const data = {
+  models: models.map(({ id, label, input, output, cacheRead, verifiedAt, source }) => ({ id, label, input, output, cacheRead, verifiedAt, source })),
+  plans: planList.map((p) => ({ id: p.id, label: p.label, price: p.usdPerMonth, verifiedAt: p.verifiedAt, source: p.source })),
+  cup, max: MAX_MODELS, presets: PRESETS.map((p) => ({ id: p.id, name: t.presetNames[p.id], ...presetUsage(p) })), t,
+  coffee: `/${lang}/coffee/`, defaults: staticModels.map((m) => m!.id),
+};
+---
+<p>{t.intro}</p>
+
+<div class="calc" id="calc" hidden data-calc={JSON.stringify(data)}>
+  <fieldset class="calc-models">
+    <legend>{t.models}</legend>
+    <p class="calc-hint">{t.modelsHint}</p>
+    <ul id="calc-model-list"></ul>
+    <p id="calc-max" class="calc-hint" role="status"></p>
+  </fieldset>
+  <div class="calc-presets" role="group" aria-label={t.presets}>
+    <span>{t.presets}:</span>
+    {PRESETS.map((p) => <button type="button" data-preset={p.id}>{t.presetNames[p.id]}</button>)}
+  </div>
+  <div class="calc-fields">
+    <label for="calc-in">{t.inTokens}</label>
+    <input id="calc-in" type="number" min="0" step="1000" value="0" inputmode="numeric" />
+    <label for="calc-out">{t.outTokens}</label>
+    <input id="calc-out" type="number" min="0" step="1000" value="0" inputmode="numeric" />
+    <label for="calc-cache">{t.cacheRatio}: <span id="calc-cache-val">0%</span></label>
+    <input id="calc-cache" type="range" min="0" max="100" step="5" value="0" />
+  </div>
+  <h2>{t.results}</h2>
+  <div class="tblwrap" tabindex="0" role="region" aria-label={t.results}><table id="calc-results"><thead><tr><th scope="col">{t.resultsCols.model}</th><th scope="col">{t.resultsCols.cost}</th><th scope="col">{t.resultsCols.verified}</th><th scope="col">{t.resultsCols.source}</th></tr></thead><tbody></tbody></table></div>
+  <p id="calc-cache-note" class="calc-hint"></p>
+  <div id="calc-versus" aria-live="polite"></div>
+  <p id="calc-pricenote" class="calc-price-only">{t.priceOnly}</p>
+  <p id="calc-cups" class="calc-hint"></p>
+</div>
+
+<section id="calc-static">
+  <h2>{t.staticTitle}</h2>
+  <noscript><p>{t.needsJs}</p></noscript>
+  <div class="tblwrap" tabindex="0" role="region" aria-label={t.staticTitle}>
+    <table>
+      <caption>{t.assumptions.note}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t.assumptions.name}</th><th scope="col">{t.assumptions.calls}</th><th scope="col">{t.assumptions.inCall}</th><th scope="col">{t.assumptions.outCall}</th>
+          <th scope="col">{t.assumptions.monthlyIn}</th><th scope="col">{t.assumptions.monthlyOut}</th><th scope="col">{t.assumptions.cache}</th>
+          {staticModels.map((m) => <th scope="col">{m!.label} ({t.perMonth})</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {PRESETS.map((p) => {
+          const u = presetUsage(p);
+          return (
+            <tr>
+              <th scope="row">{t.presetNames[p.id]}<br /><small>{t.presetDescs[p.id]}</small></th>
+              <td>{p.callsPerDay}</td><td>{formatTokens(p.inputPerCall)}</td><td>{formatTokens(p.outputPerCall)}</td>
+              <td>{formatTokens(u.inputTokens)}</td><td>{formatTokens(u.outputTokens)}</td><td>{pct(p.cacheHitRatio)}</td>
+              {staticModels.map((m) => <td>{formatUsd(monthlyCost(m!, u).usd)}</td>)}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+  <p class="calc-hint">{t.priceOnly}</p>
+  <ul class="calc-hint">
+    {staticModels.map((m) => <li>{m!.label}: {t.verified} {m!.verifiedAt}, <a href={m!.source}>{t.source}</a></li>)}
+  </ul>
+</section>
+
+<script>
+  import '../scripts/calculator';
+</script>

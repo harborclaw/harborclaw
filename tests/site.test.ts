@@ -77,14 +77,15 @@ describe('build output (run `npm run build` first)', () => {
     for (const f of ['plans', 'api-pricing', 'changes']) expect(JSON.parse(read(join(DIST, 'data/v1', f + '.json'))).license).toBe('CC-BY-4.0');
   });
 
-  it('perf budget: no third-party JS, own JS <= 15 KB off the calculator page', () => expect(checkDist(DIST)).toEqual([]));
+  it('perf budget: no third-party JS, own JS <= 15 KB (calculator page <= 10 KB)', () => expect(checkDist(DIST)).toEqual([]));
 });
 
 describe('perf checker', () => {
   it('flags third-party scripts and oversized inline JS', () => {
     expect(checkHtml('/en/x/index.html', '<script src="https://cdn.example.com/a.js"></script>', DIST)[0].problem).toMatch(/third-party/);
     expect(checkHtml('/en/x/index.html', `<script>${'a'.repeat(16 * 1024)}</script>`, DIST)[0].problem).toMatch(/own JS/);
-    expect(checkHtml('/en/calculator/index.html', `<script>${'a'.repeat(16 * 1024)}</script>`, DIST)).toEqual([]);
+    expect(checkHtml('/en/calculator/index.html', `<script>${'a'.repeat(9 * 1024)}</script>`, DIST)).toEqual([]);
+    expect(checkHtml('/en/calculator/index.html', `<script>${'a'.repeat(11 * 1024)}</script>`, DIST)[0].problem).toMatch(/> 10240 B/);
     expect(checkHtml('/en/x/index.html', '<script type="application/ld+json">{}</script>', DIST)).toEqual([]);
   });
 });
