@@ -1,4 +1,4 @@
-import { SITE_URL, enabledLocales, HREFLANG, type Locale } from '../config/site';
+import { SITE_INDEXABLE, SITE_URL, enabledLocales, HREFLANG, type Locale } from '../config/site';
 import { absolute, alternates, getPages, pagePath, type Page } from './pages';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -20,8 +20,23 @@ export function sitemapIndex(): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join('\n')}\n</sitemapindex>\n`;
 }
 
-export function robotsTxt(): string {
-  return `# Harborclaw allows all crawlers: Search, Agent and Training.\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap-index.xml\n`;
+/**
+ * AI training crawlers (robots.txt product tokens). Sources: docs/legal-sources.md, "robots.txt training crawlers".
+ * Search and user-triggered agents (Googlebot, bingbot, OAI-SearchBot, Claude-SearchBot, ChatGPT-User ...) are not listed.
+ */
+export const TRAINING_CRAWLERS = [
+  'GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bytespider', 'Meta-ExternalAgent', 'FacebookBot', 'Amazonbot',
+] as const;
+
+/**
+ * indexable (L2, Lman's choice): everything is open, as before.
+ * not indexable (preview): ordinary crawlers stay allowed so they can read the noindex header and meta; training crawlers are disallowed.
+ */
+export function robotsTxt(indexable: boolean = SITE_INDEXABLE): string {
+  const sitemap = `Sitemap: ${SITE_URL}/sitemap-index.xml\n`;
+  if (indexable) return `# Harborclaw allows all crawlers: Search, Agent and Training.\nUser-agent: *\nAllow: /\n\n${sitemap}`;
+  const training = TRAINING_CRAWLERS.map((ua) => `User-agent: ${ua}`).join('\n');
+  return `# Preview: noindex is sent as a header and a meta tag, so ordinary crawlers must be able to fetch pages and see it.\n# AI training crawlers are disallowed.\nUser-agent: *\nAllow: /\n\n${training}\nDisallow: /\n\n${sitemap}`;
 }
 
 export function atomFeed(lang: Locale, entries: { id: string; title: string; summary: string; updated: string; url: string }[]): string {

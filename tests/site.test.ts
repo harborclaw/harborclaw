@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkDist, checkHtml, walk } from '../scripts/check-perf';
 import { headersFile, redirectsFile } from '../integrations/cloudflare-files';
+import { TRAINING_CRAWLERS, robotsTxt } from '../src/lib/seo';
 
 const DIST = 'dist';
 const built = existsSync(DIST);
@@ -66,11 +67,13 @@ describe('build output (run `npm run build` first)', () => {
     expect(en).toMatch(/<loc>https:\/\/harborclaw\.ai\/en\/radar\/<\/loc>\s*<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   });
 
-  it('robots.txt allows all and lists the sitemap index', () => {
+  it('robots.txt (preview, SITE_INDEXABLE false): search crawlers allowed, training crawlers disallowed', () => {
     const r = read(join(DIST, 'robots.txt'));
     expect(r).toMatch(/User-agent: \*\nAllow: \//);
-    expect(r).not.toMatch(/Disallow:\s*\//);
     expect(r).toContain('Sitemap: https://harborclaw.ai/sitemap-index.xml');
+    for (const ua of TRAINING_CRAWLERS) expect(r).toContain(`User-agent: ${ua}\n`);
+    expect(r).toMatch(/User-agent: Amazonbot\nDisallow: \/\n/);
+    for (const ua of ['Googlebot', 'bingbot', 'OAI-SearchBot', 'Claude-SearchBot', 'ChatGPT-User', 'Claude-User']) expect(r).not.toContain(ua);
   });
 
   it('data distribution is published', () => {
@@ -92,8 +95,58 @@ describe('perf checker', () => {
 
 describe('cloudflare files', () => {
   it('redirects root with 301 and never by IP or Accept-Language', () => expect(redirectsFile()).toContain('/ /en/ 301'));
+  it('robots.txt when indexable is the fully open file Lman chose', () => {
+    const r = robotsTxt(true);
+    expect(r).toMatch(/User-agent: \*\nAllow: \/\n/);
+    expect(r).not.toMatch(/Disallow:/);
+    for (const ua of TRAINING_CRAWLERS) expect(r).not.toContain(ua);
+    expect(r).toContain('Sitemap: https://harborclaw.ai/sitemap-index.xml');
+  });
+
+  it('About page carries the contact address (the crawler User-Agent points there), in both locales, and the twin has it', () => {
+    for (const l of ['en', 'zh-tw']) {
+      expect(read(join(DIST, l, 'about', 'index.html'))).toContain('href="mailto:hello@harborclaw.ai"');
+      expect(read(join(DIST, l, 'about.md'))).toContain('hello@harborclaw.ai');
+    }
+  });
+
+  it('every page has og:image with a size and a non-empty og:image:alt', () => {
+    for (const f of htmlFiles) {
+      const h = read(f);
+      expect(h, f).toContain('<meta property="og:image" content=');
+      expect(h, f).toMatch(/<meta property="og:image:alt" content="[^"]+">/);
+    }
+  });
+
+  it('X-Frame-Options DENY on every page, in both states', () => {
+    expect(headersFile(false)).toContain('X-Frame-Options: DENY');
+    expect(headersFile(true)).toContain('X-Frame-Options: DENY');
+    expect(read(join(DIST, '_headers'))).toContain('X-Frame-Options: DENY');
+  });
+
   it('X-Robots-Tag only when not indexable', () => {
     expect(headersFile(false)).toContain('X-Robots-Tag: noindex');
     expect(headersFile(true)).not.toContain('X-Robots-Tag');
+  });
+
+  it('no TODO, TBD, lorem or placeholder text in any built page, Markdown twin, llms file or sitemap', () => {
+    const files = walk(DIST).filter((f) => /\.(html|md|txt|xml)$/.test(f));
+    expect(files.length).toBeGreaterThan(0);
+    const bad = /\b(TODO|TBD|lorem ipsum|placeholder)\b|佔位|占位|待補|空殼/i;
+    const hits = files.flatMap((f) => {
+      // Visible text only: drop script/style bodies and attribute values such as form placeholder="" are none on this site, so a plain scan is enough.
+      const text = read(f).replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+      const m = text.match(bad);
+      return m ? [`${f}: ${m[0]}`] : [];
+    });
+    expect(hits).toEqual([]);
+  });
+
+  it('role cards without real content have no page, nav link, sitemap entry or llms.txt line', () => {
+    expect(existsSync(join(DIST, 'en', 'roles'))).toBe(false);
+    expect(existsSync(join(DIST, 'zh-tw', 'roles'))).toBe(false);
+    expect(existsSync(join(DIST, 'en', 'roles.md'))).toBe(false);
+    for (const f of walk(DIST).filter((x) => /\.(html|md|txt|xml)$/.test(x))) expect(read(f), f).not.toMatch(/\/(en|zh-tw)\/roles(\/|\.md|<|\s|\))/);
+    for (const f of htmlFiles) expect(read(f), f).not.toMatch(/href="\/(en|zh-tw)\/roles\/"/);
   });
 });

@@ -1,6 +1,7 @@
 import { SITE_URL, enabledLocales } from '../config/site';
 import { getPages, mdPath } from '../lib/pages';
 import { ui } from '../i18n/ui';
+import { mdText } from '../lib/escape';
 
 export const GET = () => {
   const lines = [
@@ -10,7 +11,7 @@ export const GET = () => {
   for (const l of enabledLocales) {
     lines.push(`## ${l}`, '');
     for (const p of getPages().filter((p) => p.locales.includes(l)))
-      lines.push(`- [${p.title(l)}](${SITE_URL}${mdPath(l, p.slug)}): ${p.description(l)}`);
+      lines.push(`- [${mdText(p.title(l))}](${SITE_URL}${mdPath(l, p.slug)}): ${mdText(p.description(l))}`);
     lines.push('');
   }
   lines.push(`Full text: ${SITE_URL}/llms-full.txt`, '');

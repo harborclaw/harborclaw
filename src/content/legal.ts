@@ -75,7 +75,7 @@ ${plans(l)}
 
 ## 責任限制
 
-在法律允許的範圍內，我對因使用本服務造成的間接損失不負責；直接損失的責任上限是你過去 12 個月實際付給我的金額。法律不允許排除的消費者權利不受影響。
+在法律允許的範圍內，我對因使用本服務造成的間接損失不負責；直接損失的責任上限是你過去 12 個月內為該方案所付的金額，包含 Polar 以 merchant of record 身分代收的金額。法律不允許排除的消費者權利不受影響。
 
 ## 準據法與管轄
 
@@ -141,7 +141,7 @@ Do not share or resell your access or key, and do not post paid content in publi
 
 ## Liability
 
-As far as the law allows, I am not liable for indirect loss from using this service, and my liability for direct loss is capped at what you paid me in the previous 12 months. Consumer rights that the law does not let anyone exclude are not affected.
+As far as the law allows, I am not liable for indirect loss from using this service, and my liability for direct loss is capped at the amount paid for the plan in the previous 12 months, including amounts collected by Polar as merchant of record. Consumer rights that the law does not let anyone exclude are not affected.
 
 ## Governing law and courts
 
@@ -183,7 +183,7 @@ function privacy(l: Locale): string {
 ## 誰會處理你的資料
 
 - **Polar**（Merchant of Record）：結帳、付款、稅金、收據與客戶入口。
-- **GitHub**：Drip 方案的 repo 存取。你要把 GitHub 帳號連到 Polar 並接受邀請。我會在 repo 的協作者名單看到你的 GitHub 使用者名稱。方案結束或退款時移除。
+- **GitHub**：三個方案（Drip、Americano、Pour Over）都含 repo 存取。你要把 GitHub 帳號連到 Polar 並接受邀請。我會處理你的 GitHub 使用者名稱，並在 repo 的協作者名單看到它。方案結束或退款時移除。
 - **Cloudflare**：託管本站、Web Analytics，以及 ${MAIL} 的 Email Routing。每次請求時，Cloudflare 必須處理技術資料（IP 位址、請求的網址、瀏覽器類型）才能送出頁面。我只看它提供的彙總數字。
 - **Google**：${MAIL} 的信件經 Cloudflare Email Routing 轉到我的 Google Gmail 信箱。
 
@@ -243,7 +243,7 @@ Sources, from Cloudflare's docs: [About](https://developers.cloudflare.com/web-a
 ## Who handles your data
 
 - **Polar** (Merchant of Record): checkout, payment, tax, receipts and the customer portal.
-- **GitHub:** repo access for Drip. You connect your GitHub account to Polar and accept an invitation. I see your GitHub username in the repo's collaborator list. It is removed when your plan ends or is refunded.
+- **GitHub:** all three plans (Drip, Americano and Pour Over) include repo access. You connect your GitHub account to Polar and accept an invitation. I process your GitHub username, and I see it in the repo's collaborator list. It is removed when your plan ends or is refunded.
 - **Cloudflare:** hosts this site, runs Web Analytics, and provides Email Routing for ${MAIL}. For each request, Cloudflare has to process technical data (IP address, the requested URL, browser type) to deliver the page. I only look at the aggregate numbers it shows me.
 - **Google:** mail to ${MAIL} is routed by Cloudflare Email Routing to a Google Gmail inbox that I use.
 

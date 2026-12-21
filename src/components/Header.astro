@@ -3,35 +3,38 @@ import { HREFLANG, LOCALE_LABEL, type Locale } from '../config/site';
 import { DISCLAIMER } from '../i18n/disclaimer';
 import { ui } from '../i18n/ui';
 import { INSIGHTS_SECTION, hasInsights } from '../lib/insights';
+import { publishedRoles } from '../content/static';
 import { pagePath, type Page } from '../lib/pages';
 interface Props { lang: Locale; page: Page }
 const { lang, page } = Astro.props;
 const u = ui(lang);
 const links: [string, string][] = [
   ['', u.nav.home], ['radar', u.nav.radar], ['changes', u.nav.changes], ['calculator', u.nav.calculator],
-  ['roles', u.nav.roles], ...(hasInsights(lang) ? [[INSIGHTS_SECTION, u.nav.insights] as [string, string]] : []), ['coffee', u.nav.coffee], ['about', u.nav.about],
+  ...(publishedRoles().length ? [['roles', u.nav.roles] as [string, string]] : []), ...(hasInsights(lang) ? [[INSIGHTS_SECTION, u.nav.insights] as [string, string]] : []), ['coffee', u.nav.coffee], ['about', u.nav.about],
 ];
 const current = page.slug.split('/')[0];
 ---
 <header class="site">
   <div class="wrap">
-    <a class="brand" href={pagePath(lang, '')}>Harborclaw</a>
-    <nav class="main" aria-label="Main">
-      <ul>
-        {links.map(([slug, label]) => (
-          <li><a href={pagePath(lang, slug)} aria-current={slug === current ? 'page' : undefined}>{label}</a></li>
-        ))}
-      </ul>
-    </nav>
-    {page.locales.length > 1 && (
-      <nav class="lang" aria-label={u.lang}>
+    <div class="header-bar">
+      <a class="brand" href={pagePath(lang, '')}>Harborclaw</a>
+      <nav class="main" aria-label="Main">
         <ul>
-          {page.locales.map((l) => (
-            <li><a href={pagePath(l, page.slug)} hreflang={HREFLANG[l]} lang={HREFLANG[l]} aria-current={l === lang ? 'true' : undefined}>{LOCALE_LABEL[l]}</a></li>
+          {links.map(([slug, label]) => (
+            <li><a href={pagePath(lang, slug)} aria-current={slug === current ? 'page' : undefined}>{label}</a></li>
           ))}
         </ul>
       </nav>
-    )}
+      {page.locales.length > 1 && (
+        <nav class="lang" aria-label={u.lang}>
+          <ul>
+            {page.locales.map((l) => (
+              <li><a href={pagePath(l, page.slug)} hreflang={HREFLANG[l]} lang={HREFLANG[l]} aria-current={l === lang ? 'true' : undefined}>{LOCALE_LABEL[l]}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
     <p class="disclaimer" lang={DISCLAIMER[lang] ? undefined : 'en'}>{DISCLAIMER[lang] ?? DISCLAIMER.en}</p>
   </div>
 </header>
