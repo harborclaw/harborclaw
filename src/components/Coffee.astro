@@ -38,7 +38,7 @@ const shapeOf = (id: string) => SHAPES[id];
   <section class="chart">
     <Fragment set:html={`<svg viewBox="0 0 900 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="curveg"><stop offset="0" stop-color="#d9a54f"/><stop offset=".5" stop-color="#9c592a"/><stop offset="1" stop-color="#4a2a1a"/></linearGradient></defs>
 <path class="grid" d="M0 37H900M0 75H900M0 112H900"/><path class="mk" d="M150 0V150M450 0V150M750 0V150"/><path class="curve" d="M0 140C120 130 160 60 250 48S480 30 560 40 760 70 900 20"/></svg>`} />
-    <div class="roastbar"><ul>{v.tiers.map((x, i) => <li><i class={`dot r${i + 1}`}></i>{x.roast} · {x.nameEn}</li>)}</ul></div>
+    <div class="roastbar"><ul>{v.tiers.map((x, i) => <li><i class={`dot r${i + 1}`}></i><span class="rb-label"><span>{x.roast}</span><span class="rb-sep" aria-hidden="true"> · </span><span class="rb-name">{x.nameEn}</span></span></li>)}</ul></div>
   </section>
   <div class="tiers" role="radiogroup" aria-label={t('title')}>
     {v.tiers.map((x, i) => {
