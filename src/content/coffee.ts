@@ -44,6 +44,8 @@ const COPY = {
   roast3: { en: 'Dark roast', 'zh-tw': '深焙' },
   note: { en: 'Prices on the cups are monthly. Annual billing is separate.', 'zh-tw': '杯子上的價格是月繳。年繳另計。' },
   roasterTitle: { en: 'Roaster', 'zh-tw': '烘焙 Roaster' },
+  legalLead: { en: 'By continuing to checkout you agree to the', 'zh-tw': '前往結帳即表示你同意' },
+  legalAnd: { en: 'and', 'zh-tw': '與' },
   roasterText: { en: 'This is not a checkout. Email hello@harborclaw.ai for one line and one link on the radar page. No logo wall.', 'zh-tw': '這一檔不結帳。要雷達頁上一行字和一個連結，寫信到 hello@harborclaw.ai。不砌 logo 牆。' },
   roasterCta: { en: 'hello@harborclaw.ai', 'zh-tw': 'hello@harborclaw.ai' },
   pageTitle: { en: 'Coffee', 'zh-tw': '咖啡' },

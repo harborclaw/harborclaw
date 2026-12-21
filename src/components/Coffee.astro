@@ -3,10 +3,13 @@
 import '../styles/coffee.css';
 import type { Locale } from '../config/site';
 import { coffeeView, usd } from '../content/coffee';
+import { ui } from '../i18n/ui';
+import { pagePath } from '../lib/pages';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const v = coffeeView(lang);
 const { t } = v;
+const fl = ui(lang).footer;
 const SHAPES: Record<string, { empty: number; full: number; steamY: number; clip: string; ly: number; art: string }> = {
   drip: { empty: 72, full: 12, steamY: 40, clip: 'M52 94 L108 94 L103 168 Q80 176 57 168 Z', ly: 94,
     art: '<path class="ol" d="M36 44 H124 L100 84 H60 Z"/><path class="ol" d="M62 84 V92 M98 84 V92"/><path class="ol" d="M52 94 L108 94 L103 168 Q80 176 57 168 Z"/>' },
@@ -73,6 +76,7 @@ const shapeOf = (id: string) => SHAPES[id];
     })}
   </div>
   <p class="note"><span class="pm">{t('note')}</span><span class="pa">{t('passNote')}</span></p>
+  <p class="legalnote">{t('legalLead')} <a href={pagePath(lang, 'terms')}>{fl.terms}</a>, <a href={pagePath(lang, 'privacy')}>{fl.privacy}</a> {t('legalAnd')} <a href={pagePath(lang, 'refund')}>{fl.refund}</a>.</p>
   <div class="sum" role="status">
     {v.tiers.map((x) => (
       <div class={`sum-item sum-${x.data.id}`}>

@@ -11,7 +11,6 @@ export interface UiStrings {
   changes: { empty: string; effective: string; previous: string; feed: string; back: string };
   calc: { model: string; inputTokens: string; outputTokens: string; cost: string; note: string; needsJs: string };
   rolesStub: string;
-  legalStub: string;
   site: { tagline: string };
 }
 
@@ -27,7 +26,6 @@ export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
     changes: { empty: 'No changes recorded yet.', effective: 'Effective', previous: 'Previous price', feed: 'Atom feed', back: 'All changes' },
     calc: { model: 'Model', inputTokens: 'Input tokens per month', outputTokens: 'Output tokens per month', cost: 'Estimated cost per month', note: 'Placeholder. Uses list prices from the radar data; no caching, batch or tier discounts.', needsJs: 'This calculator needs JavaScript. The prices it uses are in the table on the Radar page.' },
     rolesStub: 'This page is a stub. TODO: role description, setup, pitfalls and real-world experience. Lman writes these himself.',
-    legalStub: 'TODO: placeholder page. The text has not been written yet.',
     site: { tagline: 'AI agents track what AI plans and APIs cost, and publish every change with a source.' },
   },
   'zh-tw': {
@@ -41,7 +39,6 @@ export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
     changes: { empty: '目前還沒有變動紀錄。', effective: '生效日', previous: '原價格', feed: 'Atom 訂閱', back: '所有變動' },
     calc: { model: '模型', inputTokens: '每月輸入 token 數', outputTokens: '每月輸出 token 數', cost: '預估每月費用', note: '這是佔位版本。使用雷達資料中的公開牌價，不含快取、批次或級距折扣。', needsJs: '這個計算機需要 JavaScript。它使用的價格列在雷達頁的表格裡。' },
     rolesStub: '這頁還是空殼。TODO：角色說明、設定方式、踩過的坑與實際經驗，由 Lman 親自撰寫。',
-    legalStub: 'TODO：佔位頁面，內容尚未撰寫。',
     site: { tagline: '一組 AI agent 追蹤 AI 訂閱與 API 的價格，每次變動都附上來源公開。' },
   },
 };
