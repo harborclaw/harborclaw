@@ -1,6 +1,7 @@
 import type { Locale } from '../config/site';
 import { DISCLAIMER } from '../i18n/disclaimer';
 import { ui } from '../i18n/ui';
+import { LEGAL_SLUGS, legalBody, legalTitle } from './legal';
 
 export interface StaticPage {
   slug: string;
@@ -52,13 +53,13 @@ export const STATIC_PAGES: StaticPage[] = [
     description: { en: `Stub page for the ${r.en.toLowerCase()} role.`, 'zh-tw': `「${r['zh-tw']}」角色的空殼頁面。` },
     body: (lang: Locale) => ui(lang).rolesStub,
   })),
-  ...(['terms', 'privacy', 'refund'] as const).map<StaticPage>((s) => ({
+  ...LEGAL_SLUGS.map<StaticPage>((s) => ({
     slug: s,
-    title: {
-      en: { terms: 'Terms', privacy: 'Privacy', refund: 'Refund' }[s],
-      'zh-tw': { terms: '服務條款', privacy: '隱私權政策', refund: '退款政策' }[s],
+    title: { en: legalTitle(s, 'en'), 'zh-tw': legalTitle(s, 'zh-tw') },
+    description: {
+      en: { terms: 'Draft terms of sale and use for Harborclaw.', privacy: 'Draft privacy policy for Harborclaw.', refund: 'Draft refund policy for Harborclaw.' }[s],
+      'zh-tw': { terms: 'Harborclaw 服務條款（草稿）。', privacy: 'Harborclaw 隱私權政策（草稿）。', refund: 'Harborclaw 退款政策（草稿）。' }[s],
     },
-    description: { en: `Placeholder for ${s}.`, 'zh-tw': `${{ terms: '服務條款', privacy: '隱私權政策', refund: '退款政策' }[s]}的佔位頁面。` },
-    body: (lang: Locale) => ui(lang).legalStub,
+    body: (lang: Locale) => legalBody(s, lang),
   })),
 ];

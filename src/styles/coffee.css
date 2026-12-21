@@ -93,3 +93,5 @@
  .cup:has(:checked) .steam path{opacity:.7}
  .cup:hover:not(:has(:checked)) .steam path{opacity:0}
 }
+.legalnote{margin:var(--sp-4) 0;font-size:var(--fs-sm);color:var(--c-muted)}
+.legalnote a{color:var(--c-ink)}
