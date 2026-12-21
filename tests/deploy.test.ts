@@ -66,17 +66,29 @@ describe('production deploy prep (not live: no domain bound, manual, gated, noin
     expect(job.if).toContain("vars.PROD_DEPLOY_ENABLED == 'true'");
     expect(job.environment).toBe('production');
   });
-  it('uses the prod token only, never the preview one, and keeps noindex', () => {
+  it('uses the prod token only, never the preview one', () => {
     expect(pwf).toContain('secrets.CLOUDFLARE_API_TOKEN_PROD');
     expect(pwf).not.toMatch(/secrets\.CLOUDFLARE_API_TOKEN\b(?!_PROD)/);
-    expect(pwf).toContain("SITE_INDEXABLE: 'false'");
-    expect(pwf).toContain("grep -q 'X-Robots-Tag: noindex' dist/_headers");
     expect(pwf).toContain('wrangler deploy --config wrangler.prod.jsonc');
+  });
+  it('L2 launch: prod builds indexable and guards the opposite of the preview (no noindex, open robots, sitemap, no workers.dev)', () => {
+    expect(pwf).toContain("SITE_INDEXABLE: 'true'");
+    expect(pwf).not.toContain("SITE_INDEXABLE: 'false'");
+    expect(pwf).not.toMatch(/grep -q 'X-Robots-Tag: noindex'/);
+    const guard = (doc.jobs.deploy.steps as { name?: string; run?: string }[]).find((x) => x.name?.startsWith('Guard'))!.run!;
+    for (const x of ['name="robots" content="noindex', "x-robots-tag' dist/_headers", 'dist/robots.txt', 'sitemap-index.xml', 'workers.dev']) expect(guard).toContain(x);
+    // every "must not match" is an explicit if: `! cmd` does not stop a bash -e script
+    expect(guard).not.toMatch(/^\s*! /m);
+  });
+  it('the preview deploy is unchanged: SITE_INDEXABLE false and the noindex guard', () => {
+    expect(wf).toContain("SITE_INDEXABLE: 'false'");
+    expect(wf).toContain("grep -q 'X-Robots-Tag: noindex' dist/_headers");
+    expect(wf).toContain('name="robots" content="noindex');
   });
   it('actions are pinned by SHA, permissions are read-only, no domain or route flags', () => {
     expect(pwf).toMatch(/permissions:\s*\n\s+contents: read/);
     expect(pwf).not.toMatch(/\buses: [^\n]*@(v?\d+|main|master)\s*$/m);
-    expect(pwf).not.toMatch(/--route|--domain|custom_domain|harborclaw\.ai/);
+    expect(pwf).not.toMatch(/--route|--domain|custom_domain/);
   });
   it('the preview deploy never reads the prod config or token', () => {
     expect(wf).not.toMatch(/wrangler\.prod|CLOUDFLARE_API_TOKEN_PROD/);
