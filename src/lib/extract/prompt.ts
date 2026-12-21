@@ -25,9 +25,20 @@ const TASKS = {
 } as const;
 
 /** Instructions + page, for adapters that take a single stdin payload. */
+export function knownPlansLines(known: string[] | undefined): string[] {
+  if (!known?.length) return [];
+  return [
+    `Known plan ids from the previous verified snapshot: ${JSON.stringify(known)}.`,
+    'Return at least one record for EACH known plan id, with "product" set to that id exactly as listed, even if the page prints the name slightly differently.',
+    'If you cannot find a known plan id on the page, still return one record for it: {"product":<id>,"missing":true,"billing":null,"price":null,"currency":null,"period":null}. Never drop a known id silently and never guess its price.',
+    'Plans on the page that are not in the list may still be returned as usual.',
+  ];
+}
+
 export function buildUserPayload(r: ExtractRequest): string {
   return [
     ...TASKS[r.task],
+    ...(r.task === 'plans' ? knownPlansLines(r.knownPlans) : []),
     `Vendor: ${r.vendor}`,
     `As-of date: ${r.asOf}`,
     `Source URL: ${r.sourceUrl}`,

@@ -36,7 +36,9 @@ for (const spec of candidates) {
     if (!existsSync(file)) { perSource[key] = { error: 'snapshot missing' }; totals.failed++; continue; }
     const text = normalizeBody(readFileSync(file, 'utf8'), src.format);
     console.log(`[${spec}] ${key} (${text.length} chars) ...`);
-    const r = await ex.extract({ task: src.kind, vendor: src.vendor, sourceUrl: src.url, text, asOf });
+    // Known plan ids = the verified plans for this source (the golden set is the previous verified snapshot).
+    const knownPlans = src.kind === 'plans' ? [...new Set(verified.filter((e) => sourceKey(e) === key && e.kind === 'plan').map((e) => e.product!))] : undefined;
+    const r = await ex.extract({ task: src.kind, vendor: src.vendor, sourceUrl: src.url, text, asOf, knownPlans });
     totals.calls++; totals.wall_ms += r.wall_ms;
     if (r.usage.input_tokens !== undefined || r.usage.output_tokens !== undefined) totals.tokens_reported = true;
     totals.input_tokens += r.usage.input_tokens ?? 0; totals.output_tokens += r.usage.output_tokens ?? 0;
@@ -50,11 +52,12 @@ for (const spec of candidates) {
     candidate: spec, date: asOf, golden: golden.created, snapshots: snapDir,
     note: 'wall_ms and tokens are as reported by the CLI; reported_cost_usd is an API-equivalent figure when the CLI gives one (usage here runs on a subscription login).',
     totals: { ...totals, wall_s: Math.round(totals.wall_ms / 100) / 10 },
-    accuracy: { overall: s.overall, by_field: s.by_field }, skipped_pending: s.skipped_pending,
+    accuracy: { overall: s.overall, by_field: s.by_field }, skipped_pending: s.skipped_pending, missing_known_plans: s.missing_known_plans,
     per_source: perSource, entries: s.entries,
   };
   const slug = spec.replace(/[^a-z0-9.]+/gi, '-').replace(/^-|-$/g, '');
   const outFile = join('eval/results', `${asOf}-${slug}.json`);
   writeFileSync(outFile, JSON.stringify(result, null, 2) + '\n');
   console.log(`${spec}: overall ${s.overall.correct}/${s.overall.n} correct (${(s.overall.accuracy * 100).toFixed(0)}%) -> ${outFile}`);
+  if (s.missing_known_plans.length) console.log(`  MISSING known plans: ${s.missing_known_plans.map((m) => `${m.id} (${m.how})`).join(', ')}`);
 }
