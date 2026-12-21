@@ -4,7 +4,7 @@
 // Never called by an LLM directly with a shell string.
 // Usage: tsx scripts/open-pr.ts --run-id <id> --branch <name> --title <t> [--body-file f] [--paths a,b] [--dry-run]
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -47,20 +47,30 @@ export function pushArgs(args: string[]): string[] {
 }
 
 export type Exec = (cmd: string, args: string[], opts: { env: NodeJS.ProcessEnv; stdio: 'inherit' | 'pipe' }) => string | Buffer | null | void;
-export interface RunDeps { env: NodeJS.ProcessEnv; exec: Exec; mkTmp: () => string; log: (s: string) => void; readFile: (p: string) => string; now?: () => Date }
+export interface RunDeps { env: NodeJS.ProcessEnv; exec: Exec; mkTmp: () => string; rmTmp?: (p: string) => void; log: (s: string) => void; readFile: (p: string) => string; now?: () => Date }
 
 export function realDeps(): RunDeps {
   return {
     env: process.env,
     exec: (cmd, args, opts) => execFileSync(cmd, args, { ...opts, encoding: 'utf8' }),
     mkTmp: () => mkdtempSync(join(tmpdir(), 'harborclaw-gh-')),
+    rmTmp: (p) => rmSync(p, { recursive: true, force: true }),
     log: (s) => console.log(s),
     readFile: (p) => readFileSync(p, 'utf8'),
     now: () => new Date(),
   };
 }
 
+/** Every temp dir created through `mkTmp` is removed on every exit path (success, failure, thrown error). */
 export function run(a: string[], d: RunDeps): void {
+  const made: string[] = [];
+  const tracked: RunDeps = { ...d, mkTmp: () => { const p = d.mkTmp(); made.push(p); return p; } };
+  try { runInner(a, tracked); } finally {
+    for (const p of made) { try { d.rmTmp?.(p); } catch { /* cleanup must not mask the real exit */ } }
+  }
+}
+
+function runInner(a: string[], d: RunDeps): void {
   if (a.includes('--token-check')) return tokenCheck(d);
   const get = (n: string) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : undefined; };
   const need = (n: string) => get(n) ?? (() => { throw new Error(`--${n} is required`); })();

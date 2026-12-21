@@ -96,4 +96,25 @@ describe('cloudflare files', () => {
     expect(headersFile(false)).toContain('X-Robots-Tag: noindex');
     expect(headersFile(true)).not.toContain('X-Robots-Tag');
   });
+
+  it('no TODO, TBD, lorem or placeholder text in any built page, Markdown twin, llms file or sitemap', () => {
+    const files = walk(DIST).filter((f) => /\.(html|md|txt|xml)$/.test(f));
+    expect(files.length).toBeGreaterThan(0);
+    const bad = /\b(TODO|TBD|lorem ipsum|placeholder)\b|佔位|占位|待補|空殼/i;
+    const hits = files.flatMap((f) => {
+      // Visible text only: drop script/style bodies and attribute values such as form placeholder="" are none on this site, so a plain scan is enough.
+      const text = read(f).replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+      const m = text.match(bad);
+      return m ? [`${f}: ${m[0]}`] : [];
+    });
+    expect(hits).toEqual([]);
+  });
+
+  it('role cards without real content have no page, nav link, sitemap entry or llms.txt line', () => {
+    expect(existsSync(join(DIST, 'en', 'roles'))).toBe(false);
+    expect(existsSync(join(DIST, 'zh-tw', 'roles'))).toBe(false);
+    expect(existsSync(join(DIST, 'en', 'roles.md'))).toBe(false);
+    for (const f of walk(DIST).filter((x) => /\.(html|md|txt|xml)$/.test(x))) expect(read(f), f).not.toMatch(/\/(en|zh-tw)\/roles(\/|\.md|<|\s|\))/);
+    for (const f of htmlFiles) expect(read(f), f).not.toMatch(/href="\/(en|zh-tw)\/roles\/"/);
+  });
 });
