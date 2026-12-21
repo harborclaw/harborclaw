@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -257,5 +257,56 @@ describe('open-pr --token-check (mocked, no network)', () => {
     const { d, calls } = setup();
     run(['--token-check'], d);
     expect(calls.some((c) => c.cmd === 'gh')).toBe(true);
+  });
+});
+
+describe('open-pr temp dirs', () => {
+  const ORIGIN = 'https://github.com/harborclaw/harborclaw.git';
+  const mk = (exec: RunDeps['exec']) => {
+    const root = mkdtempSync(join(tmpdir(), 'oprtest-'));
+    const d: RunDeps = {
+      env: { GH_TOKEN: 'x' }, log: () => {}, readFile: () => '', exec,
+      mkTmp: () => mkdtempSync(join(root, 'harborclaw-gh-')),
+      rmTmp: (p) => rmSync(p, { recursive: true, force: true }),
+      now: () => new Date('2026-12-21T10:00:00Z'),
+    };
+    return { d, left: () => readdirSync(root), done: () => rmSync(root, { recursive: true, force: true }) };
+  };
+  const base = ['--run-id', 'r1', '--branch', 'agent/x', '--title', 't'];
+  const okExec: RunDeps['exec'] = (cmd, args) => (cmd === 'git' && args[0] === 'remote' ? `${ORIGIN}\n` : '');
+
+  it('removes the gh config dir after a successful run', () => {
+    const t = mk(okExec);
+    run(base, t.d);
+    expect(t.left()).toEqual([]);
+    t.done();
+  });
+  it('removes the gh config dir when a step fails', () => {
+    const t = mk((cmd, args) => { if (cmd === 'git' && args.includes('push')) throw new Error('push rejected'); return okExec(cmd, args, { env: {}, stdio: 'pipe' }); });
+    expect(() => run(base, t.d)).toThrow('push rejected');
+    expect(t.left()).toEqual([]);
+    t.done();
+  });
+  it('removes the gh config dir when the origin check refuses', () => {
+    const t = mk((cmd, args) => (cmd === 'git' && args[0] === 'remote' ? 'https://github.com/someone/else.git\n' : ''));
+    expect(() => run(base, t.d)).toThrow('allowlist');
+    expect(t.left()).toEqual([]);
+    t.done();
+  });
+  it('removes the gh config dir on the --token-check path, success and failure', () => {
+    const ok = mk((cmd, args) => (cmd === 'security' ? (args.includes('-w') ? 'tok\n' : '') : cmd === 'git' && args.includes('remote') ? `${ORIGIN}\n` : cmd === 'git' && args.includes('rev-parse') ? 'a'.repeat(40) + '\n' : cmd === 'git' && args.includes('commit-tree') ? 'b'.repeat(40) + '\n' : ''));
+    try { run(['--token-check'], ok.d); } catch { /* the fake gh may not satisfy every check; only cleanup matters here */ }
+    expect(ok.left()).toEqual([]);
+    ok.done();
+    const bad = mk((cmd) => { if (cmd === 'security') return ''; throw new Error('boom'); });
+    expect(() => run(['--token-check'], bad.d)).toThrow();
+    expect(bad.left()).toEqual([]);
+    bad.done();
+  });
+  it('a failing rmTmp does not mask the original error', () => {
+    const t = mk((cmd, args) => { if (cmd === 'git' && args.includes('push')) throw new Error('push rejected'); return okExec(cmd, args, { env: {}, stdio: 'pipe' }); });
+    t.d.rmTmp = () => { throw new Error('rm failed'); };
+    expect(() => run(base, t.d)).toThrow('push rejected');
+    t.done();
   });
 });

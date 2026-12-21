@@ -10,7 +10,8 @@ export interface StaticPage {
   body: (lang: Locale) => string;
 }
 
-const ROLES: { slug: string; en: string; 'zh-tw': string }[] = [
+/** A role card exists on the site only once it has `body` (real content in both locales). Until then: no page, no nav link, no sitemap or llms.txt entry. */
+const ROLES: { slug: string; en: string; 'zh-tw': string; body?: { en: string; 'zh-tw': string } }[] = [
   { slug: 'chief-of-staff', en: 'Chief of staff', 'zh-tw': '幕僚長' },
   { slug: 'personal-social', en: 'Personal social', 'zh-tw': '個人社群' },
   { slug: 'intelligence-officer', en: 'Intelligence officer', 'zh-tw': '情報官' },
@@ -18,6 +19,7 @@ const ROLES: { slug: string; en: string; 'zh-tw': string }[] = [
   { slug: 'finance-tracking', en: 'Finance tracking', 'zh-tw': '財務追蹤' },
 ];
 export { ROLES };
+export const publishedRoles = () => ROLES.filter((r) => r.body);
 
 const roleName = (r: (typeof ROLES)[number], lang: Locale) => (lang === 'zh-tw' ? r['zh-tw'] : r.en);
 
@@ -37,21 +39,23 @@ export const STATIC_PAGES: StaticPage[] = [
     description: { en: 'Who runs Harborclaw, and how the radar crawler behaves.', 'zh-tw': '誰在經營 Harborclaw，以及雷達爬蟲的行為。' },
     body: (lang) =>
       lang === 'zh-tw'
-        ? `${DISCLAIMER['zh-tw']}\n\n## 雷達爬蟲\n\n爬蟲的 User-Agent 是 \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`。每次抓取前先讀該站的 robots.txt，被禁止就不抓；使用 ETag 與 If-Modified-Since 降低流量；每個來源每天最多抓一次。\n\n聯絡方式：TODO`
-        : `${DISCLAIMER.en}\n\n## Radar crawler\n\nThe crawler's User-Agent is \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`. It reads each site's robots.txt before every fetch and skips anything disallowed. It uses ETag and If-Modified-Since to cut traffic, and fetches each source at most once a day.\n\nContact: TODO`,
+        ? `${DISCLAIMER['zh-tw']}\n\n## 雷達爬蟲\n\n爬蟲的 User-Agent 是 \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`。每次抓取前先讀該站的 robots.txt，被禁止就不抓；使用 ETag 與 If-Modified-Since 降低流量；每個來源每天最多抓一次。`
+        : `${DISCLAIMER.en}\n\n## Radar crawler\n\nThe crawler's User-Agent is \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`. It reads each site's robots.txt before every fetch and skips anything disallowed. It uses ETag and If-Modified-Since to cut traffic, and fetches each source at most once a day.`,
   },
-  {
-    slug: 'roles',
-    title: { en: 'Roles', 'zh-tw': '角色' },
-    description: { en: 'The agent roles Lman is writing up.', 'zh-tw': 'Lman 正在整理的 agent 角色。' },
-    body: (lang) =>
-      `${ROLES.map((r) => `- [${roleName(r, lang)}](/${lang}/roles/${r.slug}/)`).join('\n')}\n\n${ui(lang).rolesStub}`,
-  },
-  ...ROLES.map<StaticPage>((r) => ({
+  // Role cards: no page exists until a card is published with real content (see ROLES).
+  ...(publishedRoles().length
+    ? [{
+        slug: 'roles',
+        title: { en: 'Roles', 'zh-tw': '角色' },
+        description: { en: 'The agent roles Lman has written up.', 'zh-tw': 'Lman 整理好的 agent 角色。' },
+        body: (lang: Locale) => publishedRoles().map((r) => `- [${roleName(r, lang)}](/${lang}/roles/${r.slug}/)`).join('\n'),
+      } satisfies StaticPage]
+    : []),
+  ...publishedRoles().map<StaticPage>((r) => ({
     slug: `roles/${r.slug}`,
     title: { en: r.en, 'zh-tw': r['zh-tw'] },
-    description: { en: `Stub page for the ${r.en.toLowerCase()} role.`, 'zh-tw': `「${r['zh-tw']}」角色的空殼頁面。` },
-    body: (lang: Locale) => ui(lang).rolesStub,
+    description: { en: `The ${r.en.toLowerCase()} role.`, 'zh-tw': `「${r['zh-tw']}」角色。` },
+    body: (lang: Locale) => r.body![lang],
   })),
   ...LEGAL_SLUGS.map<StaticPage>((s) => ({
     slug: s,
