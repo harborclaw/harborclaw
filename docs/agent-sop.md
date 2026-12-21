@@ -2,14 +2,36 @@
 
 Manual for any agent that runs the daily radar flow, whatever model it runs on. Follow it literally. When a step does not fit, stop and label the issue `needs-human`.
 
-Phase 1 rule: the agent opens PRs and never merges. Lman merges.
+Merge rule (Lman's approval on item 329, 2026-12-21): an **L1** `agent` PR on `harborclaw/harborclaw` may be merged by the agent once every check is `SUCCESS` and `mergeable=MERGEABLE`. Anything in the L2 list below is still opened as a PR only, and Lman merges it. Scheduled runs stay OFF.
 
 ## What the agent must never do
 
 - Read raw snapshot text. `radar:apply` reads it; the agent only reads the summary.
 - Touch `.github/workflows/`, any repo other than `harborclaw/harborclaw`, `main` directly, `SITE_INDEXABLE`, domains, Polar, or Cloudflare.
-- Merge a PR, force push, skip hooks, or edit `data/*.json` by hand.
+- Merge an L2 PR (list below), merge by any route other than `--merge`, force push, skip hooks, or edit `data/*.json` by hand.
 - Print, write down, or put the token in a URL. Never run `gh auth login`.
+
+## Merging (L1 only)
+
+L2, owner-only (the agent opens the PR, Lman merges): `.github/workflows`, direct pushes to `main`, `SITE_INDEXABLE`, robots and noindex, domains, routes and wrangler config, Polar, Cloudflare, `src/lib/launch-gate.ts`, `data/coffee.json` (plans, prices, checkout links), Terms, Privacy and Refund content, any locale beyond `en` and `zh-tw`, pricing, external posts and emails. The path part of this list is `L2_DENYLIST` in `scripts/open-pr.ts` (it also covers the merge gate itself, `package.json` and the lockfile, so an agent PR cannot loosen its own rules). Anything not in code that is L2 (posts, emails, Polar and Cloudflare dashboards) is not a path, so the agent simply never does it.
+
+One command, same fail-closed token form as a push. Never `gh pr merge` by hand:
+
+```
+T="$(security find-generic-password -s harborclaw -w)" && [ -n "$T" ] && GH_TOKEN="$T" npx tsx scripts/open-pr.ts --merge <pr-number>
+```
+
+It refuses (non-zero exit, nothing merged, every reason printed) unless all of this holds:
+
+- `origin` is on the allowlist and the repo is `harborclaw/harborclaw`;
+- the PR is open, its base is `main`, it has the `agent` label, and its author is the user of the PAT;
+- every check run and status on the head SHA is completed with `success` (at least one check run exists, a pending or skipped check blocks), and `mergeable` is `MERGEABLE`;
+- every commit in the PR has an `Agent-Run:` trailer;
+- no changed file (including a rename source) matches the L2 denylist, and no changed line mentions `SITE_INDEXABLE`.
+
+Then it runs `gh pr merge <n> --rebase --match-head-commit <sha checked>`. No `--admin`, no `--auto`, no fallback to a merge commit or squash: if the rebase is refused, stop and report. After the merge it deletes the remote branch only when it is under `agent/`.
+
+Why rebase: the weekly report counts commits on the first-parent history of `main` that lack the `Agent-Run:` trailer. A rebase puts each PR commit there with its own trailer, so none counts as a human intervention. A merge commit has no trailer and is only excluded by the "merged-in side has the trailer" rule; a squash commit carries a GitHub-built message whose trailer is not guaranteed. Checked against the real history (week of 2026-12-14): the three commits made before the pipeline existed are the only interventions, and each merge commit made through the GitHub merge button counts as one if the exclusion is switched off (15 instead of 3).
 
 ## Token
 
@@ -81,11 +103,11 @@ radar-change issue open?
    `T="$(security find-generic-password -s harborclaw -w)" && [ -n "$T" ] && GH_TOKEN="$T" npx tsx scripts/open-pr.ts --run-id <run-id> --branch agent/radar-<date> --title "Radar: price update <date>" --body-file <file> --paths data/api-pricing.json,data/plans.json,data/changes.json`
    The `/changes` page and both feeds pick the entries up on the next build, so no other file needs editing. Entry ids are `<date>-<data row id>-price`; running `radar:apply` again for the same snapshot adds nothing (exit 3, or an id that already exists is skipped). The entry text is generated, flagged as auto-extracted and not yet reviewed; Lman can rewrite it in the PR. The body lists each change from the summary as `old -> new` with its `source_url`. `open-pr` adds the `Agent-Run: <id>` trailer and the `agent` label.
 6. Link the PR on the issue with a comment (`gh issue comment <n> --body "PR: <url>"`, gh form from the Token section).
-7. Stop. Lman merges. The issue closes when the PR is merged or when the next run sees no change.
+7. If the PR is L1 (the radar flow only touches `data/api-pricing.json`, `data/plans.json`, `data/changes.json`), wait for the checks, then run the `--merge` command from "Merging (L1 only)". If it refuses, leave the PR for Lman and say why. The issue closes when the PR is merged or when the next run sees no change.
 
 ## Counting human interventions
 
-The weekly report counts merged PRs or commits on `main` that carry neither the `Agent-Run:` trailer nor the `agent` label. Lman's merge click on an agent PR does not count. Anything the agent cannot do alone and Lman fixes by hand (a `needs-human` item resolved with a manual commit) counts, so do not hide a failure by editing data by hand; label it. See "Agent PRs and `human_interventions`" in the README.
+The weekly report counts merged PRs or commits on `main` that carry neither the `Agent-Run:` trailer nor the `agent` label. A merge by Lman or by `--merge` of an agent PR does not count. Anything the agent cannot do alone and Lman fixes by hand (a `needs-human` item resolved with a manual commit) counts, so do not hide a failure by editing data by hand; label it. See "Agent PRs and `human_interventions`" in the README.
 
 ## Changing the model
 
