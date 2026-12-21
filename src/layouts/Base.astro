@@ -45,7 +45,7 @@ const beacon = beaconAttr(import.meta.env.PUBLIC_CF_WA_TOKEN);
   <body>
     <a class="skip" href="#main">{u.skip}</a>
     <Header lang={lang} page={page} />
-    <main id="main" class={`wrap ${wide ? 'wide' : 'prose'}`}>
+    <main id="main" class={`wrap ${wide ? 'wide' : 'prose'}${page.slug === '' ? ' is-home' : ''}`}>
       {!hideTitle && <h1>{page.title(lang)}</h1>}
       <slot />
     </main>

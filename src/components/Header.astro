@@ -15,23 +15,25 @@ const current = page.slug.split('/')[0];
 ---
 <header class="site">
   <div class="wrap">
-    <a class="brand" href={pagePath(lang, '')}>Harborclaw</a>
-    <nav class="main" aria-label="Main">
-      <ul>
-        {links.map(([slug, label]) => (
-          <li><a href={pagePath(lang, slug)} aria-current={slug === current ? 'page' : undefined}>{label}</a></li>
-        ))}
-      </ul>
-    </nav>
-    {page.locales.length > 1 && (
-      <nav class="lang" aria-label={u.lang}>
+    <div class="header-bar">
+      <a class="brand" href={pagePath(lang, '')}>Harborclaw</a>
+      <nav class="main" aria-label="Main">
         <ul>
-          {page.locales.map((l) => (
-            <li><a href={pagePath(l, page.slug)} hreflang={HREFLANG[l]} lang={HREFLANG[l]} aria-current={l === lang ? 'true' : undefined}>{LOCALE_LABEL[l]}</a></li>
+          {links.map(([slug, label]) => (
+            <li><a href={pagePath(lang, slug)} aria-current={slug === current ? 'page' : undefined}>{label}</a></li>
           ))}
         </ul>
       </nav>
-    )}
+      {page.locales.length > 1 && (
+        <nav class="lang" aria-label={u.lang}>
+          <ul>
+            {page.locales.map((l) => (
+              <li><a href={pagePath(l, page.slug)} hreflang={HREFLANG[l]} lang={HREFLANG[l]} aria-current={l === lang ? 'true' : undefined}>{LOCALE_LABEL[l]}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
     <p class="disclaimer" lang={DISCLAIMER[lang] ? undefined : 'en'}>{DISCLAIMER[lang] ?? DISCLAIMER.en}</p>
   </div>
 </header>
