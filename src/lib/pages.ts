@@ -4,6 +4,7 @@ import { coffeeDescription, coffeeMarkdown, coffeeTitle } from '../content/coffe
 import { calcText } from '../i18n/calc';
 import { ui } from '../i18n/ui';
 import { INSIGHTS_SECTION, insightsFor, loadInsights, type Insight } from './insights';
+import { mdLink, mdText, mdUrl } from './escape';
 import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
 
 export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change' | 'coffee' | 'insights' | 'insight';
@@ -39,8 +40,8 @@ export function radarMarkdown(l: Locale): string {
   const api = apiPrices();
   const pl = plans();
   const unit = (k: string) => u.units[k] ?? k;
-  const apiRows = api.map((r) => `| ${r.vendor} | ${r.model} | ${formatPrice(r.price, r.currency)} | ${unit(r.unit)} | ${r.tier ?? ''} | ${r.verified_at} | [${u.radar.source}](${r.source_url}) |`);
-  const planRows = pl.map((r) => `| ${r.vendor} | ${r.product} | ${formatPrice(r.price, r.currency)} | ${unit(r.period)} | ${u.billing[r.billing] ?? r.billing} | ${r.verified_at} | [${u.radar.source}](${r.source_url}) |`);
+  const apiRows = api.map((r) => `| ${mdText(r.vendor)} | ${mdText(r.model)} | ${mdText(formatPrice(r.price, r.currency))} | ${mdText(unit(r.unit))} | ${mdText(r.tier ?? '')} | ${mdText(r.verified_at)} | ${mdLink(u.radar.source, r.source_url)} |`);
+  const planRows = pl.map((r) => `| ${mdText(r.vendor)} | ${mdText(r.product)} | ${mdText(formatPrice(r.price, r.currency))} | ${mdText(unit(r.period))} | ${mdText(u.billing[r.billing] ?? r.billing)} | ${mdText(r.verified_at)} | ${mdLink(u.radar.source, r.source_url)} |`);
   const R = u.radar;
   return [
     `## ${R.api}`, '',
@@ -62,11 +63,12 @@ export function changeMarkdown(c: ReturnType<typeof changes>[number], l: Locale)
   const u = ui(l);
   const t = changeText(c, l)!;
   const unit = c.unit ? u.units[c.unit] : c.period ? u.units[c.period] : '';
-  const lines = [t.summary, ''];
-  lines.push(`- ${c.vendor} ${c.model ?? c.product}: ${formatPrice(c.price, c.currency)} ${unit}`);
-  if (c.previous_price != null) lines.push(`- ${u.changes.previous}: ${formatPrice(c.previous_price, c.currency)}`);
-  if (c.effective_date) lines.push(`- ${u.changes.effective}: ${c.effective_date}`);
-  lines.push(`- ${u.radar.verified}: ${c.verified_at}`, `- ${u.radar.source}: ${c.source_url}`);
+  const lines = [mdText(t.summary), ''];
+  lines.push(`- ${mdText(`${c.vendor} ${c.model ?? c.product}`)}: ${mdText(`${formatPrice(c.price, c.currency)} ${unit ?? ''}`)}`);
+  if (c.previous_price != null) lines.push(`- ${u.changes.previous}: ${mdText(formatPrice(c.previous_price, c.currency))}`);
+  if (c.effective_date) lines.push(`- ${u.changes.effective}: ${mdText(c.effective_date)}`);
+  const src = mdUrl(c.source_url);
+  lines.push(`- ${u.radar.verified}: ${mdText(c.verified_at)}`, `- ${u.radar.source}: ${src ? `<${src}>` : mdText(c.source_url)}`);
   return lines.join('\n');
 }
 
@@ -77,8 +79,9 @@ export function changesMarkdown(l: Locale): string {
   // A locale lists every change. Entries without text in this locale show the English text, marked lang="en", and link to the English page.
   return all.map((c) => {
     const own = changeText(c, l);
-    if (own) return `- ${c.observed_at} [${own.title}](${pagePath(l, `changes/${c.id}`)})`;
-    return `- ${c.observed_at} <span lang="en">[${c.title}](${pagePath('en', `changes/${c.id}`)})</span>`;
+    const href = (lang: Locale) => pagePath(lang, `changes/${encodeURIComponent(c.id)}`);
+    if (own) return `- ${mdText(c.observed_at)} [${mdText(own.title)}](${href(l)})`;
+    return `- ${mdText(c.observed_at)} <span lang="en">[${mdText(c.title)}](${href('en')})</span>`;
   }).join('\n');
 }
 
@@ -91,11 +94,11 @@ export function calculatorMarkdown(l: Locale): string {
 export function insightMarkdown(c: Insight, l: Locale): string {
   const u = ui(l).insights;
   return [
-    c.thesis, '',
+    mdText(c.thesis), '',
     `## ${u.takeaways}`, '',
-    ...c.takeaways.map((t) => `- ${t}`), '',
-    `${u.source}: [${c.source_title}](${c.source_url}) (${u.published}: ${c.source_published}). ${u.updated}: ${c.updated}.`, '',
-    `**[${u.readFull}](${c.source_url})**`,
+    ...c.takeaways.map((t) => `- ${mdText(t)}`), '',
+    `${u.source}: ${mdLink(c.source_title, c.source_url)} (${u.published}: ${mdText(c.source_published)}). ${u.updated}: ${mdText(c.updated)}.`, '',
+    `**${mdLink(u.readFull, c.source_url)}**`,
   ].join('\n');
 }
 
@@ -103,7 +106,7 @@ export function insightsMarkdown(l: Locale): string {
   const u = ui(l).insights;
   const cards = insightsFor(l);
   if (!cards.length) return u.empty;
-  return cards.map((c) => `- [${c.title}](${pagePath(l, `${INSIGHTS_SECTION}/${c.slug}`)}): ${c.thesis}`).join('\n');
+  return cards.map((c) => `- [${mdText(c.title)}](${pagePath(l, `${INSIGHTS_SECTION}/${encodeURIComponent(c.slug)}`)}): ${mdText(c.thesis)}`).join('\n');
 }
 
 export function getPages(): Page[] {

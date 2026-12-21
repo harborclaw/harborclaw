@@ -34,4 +34,10 @@ describe('preview deploy guardrails (L2: no custom domain, stays noindex)', () =
   it('workflow skips cleanly when the token is missing', () => {
     expect(wf).toContain('steps.creds.outputs.ok');
   });
+  it('fetch-probe summary never prints fetched page snippets inside the code fence', () => {
+    const probe = readFileSync('.github/workflows/fetch-probe.yml', 'utf8');
+    expect(probe).toContain(".report |= map(del(.price_snippets))");
+    expect(probe).not.toMatch(/cat probe\/probe-report\.json/);
+    expect(probe).toContain('name: fetch-probe'); // the full report is still uploaded as an artifact
+  });
 });

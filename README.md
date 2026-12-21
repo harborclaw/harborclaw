@@ -88,7 +88,7 @@ Accessibility check (axe-core and playwright-core are installed outside the repo
 
 ```
 src/config/site.ts     locales, SITE_INDEXABLE, SITE_URL
-src/content/static.ts  page copy (en, zh-tw); TODO stubs for roles and legal pages
+src/content/static.ts  page copy (en, zh-tw); role pages (only once a card has real content) and legal pages
 src/lib/pages.ts       page registry: hreflang, sitemaps, md twins, OG, llms.txt all read from it
 src/pages/             one catch-all route + endpoints (.md twins, OG PNG, sitemaps, feed, /data/v1)
 data/                  seed data (CC BY 4.0) + schema/
