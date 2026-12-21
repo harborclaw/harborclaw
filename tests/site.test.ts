@@ -187,6 +187,36 @@ describe('cloudflare files', () => {
     expect(zh).not.toContain('/roles/personal-social/');
   });
 
+  it('shows per-seat team plans apart from consumer plans, and the Gemini step-up page states list-price arithmetic', () => {
+    const radar = read(join(DIST, 'en', 'radar', 'index.html'));
+    const plansAt = radar.indexOf('id="radar-plans"');
+    const teamAt = radar.indexOf('id="radar-team"');
+    expect(plansAt).toBeGreaterThan(-1);
+    expect(teamAt).toBeGreaterThan(plansAt);
+    expect(radar.slice(plansAt, teamAt)).not.toContain('Claude Team Standard');
+    expect(radar.slice(teamAt)).toContain('Claude Team Standard (per seat)');
+    expect(radar.slice(teamAt)).toContain('Claude Team Premium (per seat)');
+    const calc = read(join(DIST, 'en', 'calculator', 'index.html'));
+    const data = calc.match(/data-calc="([^"]*)"/);
+    expect(data, 'calculator data attribute').toBeTruthy();
+    expect(data![1]).not.toMatch(/Team/);
+    expect(calc).toContain('id="calc-team"');
+    expect(calc).toContain('Claude Team Premium (per seat)');
+    const home = read(join(DIST, 'en', 'index.html'));
+    expect(home).toMatch(/<dt>Consumer plans<\/dt>\s*<dd>5<\/dd>/);
+    const step = read(join(DIST, 'en', 'changes', '2026-12-21-google-gemini-3-8-flash-price-step-up', 'index.html'));
+    expect(step).toContain('Prompt Caching and Batch discounts are not applied');
+    expect(step).toContain('$2.81');
+    expect(step).toContain('$5.63');
+    expect(step).toContain('$97.88');
+    expect(step).toContain('$195.75');
+    expect(step).not.toMatch(/you should|switch to/i);
+    const stepZh = read(join(DIST, 'zh-tw', 'changes', '2026-12-21-google-gemini-3-8-flash-price-step-up', 'index.html'));
+    expect(stepZh).toContain('尚未套用 Prompt Caching 與 Batch 折扣');
+    expect(stepZh).toContain('亦非個人實測帳單');
+    expect(stepZh).not.toContain('建議');
+  });
+
   it('no investor, AI Fund or Andrew Ng mention, no worksFor, no Roaster anywhere in the build; IrisGo only in the disclaimer and the legal pages', () => {
     const files = walk(DIST).filter((f) => /\.(html|md|txt|xml|json)$/.test(f) && !f.includes('/data/'));
     expect(files.length).toBeGreaterThan(20);
