@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HarborClaw · A Café menu board</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);-webkit-text-size-adjust:100%}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[lang="zh-Hant"]{display:none}
+:root:has(#l-zh:checked) [lang="en"]{display:none}
+:root:has(#l-zh:checked) [lang="zh-Hant"]{display:inline}
+.pa{display:none}
+:root:has(#b-annual:checked) .pm{display:none}
+:root:has(#b-annual:checked) .pa{display:inline}
+.sum-item{display:none}
+:root:has(#s-drip:checked) .sum-drip,:root:has(#s-americano:checked) .sum-americano,:root:has(#s-specialty:checked) .sum-specialty{display:flex}
+.seg{display:inline-flex;border:0;margin:0;padding:0;border-radius:var(--r)}
+.seg label{position:relative;cursor:pointer;padding:.35rem .9rem;border:1px solid var(--line);margin-left:-1px;font-size:.9rem;display:inline-block}
+.seg label:first-of-type{margin-left:0}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.seg label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px;z-index:2}
+.tiers{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:900px){.tiers{grid-template-columns:repeat(3,1fr)}}
+.tier{position:relative;display:flex;flex-direction:column}
+.cupsvg{width:100%;max-width:190px;height:auto;display:block;margin:0 auto;overflow:visible}
+.ol{fill:none;stroke:var(--ink);stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round}
+.glass{fill:var(--glass)}
+.r1{--roast:var(--roast-1)}.r2{--roast:var(--roast-2)}.r3{--roast:var(--roast-3)}
+.liquid{fill:var(--roast);transform:translateY(var(--empty));transition:transform 600ms cubic-bezier(.2,.7,.3,1)}
+.cup:has(:checked) .liquid{transform:translateY(var(--full))}
+.steam path{fill:none;stroke:var(--steam);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:14 26;opacity:0;transition:opacity .3s}
+.steam path:nth-child(2){animation-delay:-.8s!important}.steam path:nth-child(3){animation-delay:-1.6s!important}
+.cup:hover .steam path,.cup:has(:checked) .steam path{opacity:.85;animation:steam 2.4s linear infinite}
+@keyframes steam{to{stroke-dashoffset:-80}}
+.cup{display:block;cursor:pointer;padding:.75rem .5rem .25rem}
+.cup:has(:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+.pick{display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+.pick input{accent-color:var(--accent);width:1.25rem;height:1.25rem;margin:0}
+.nm{font-weight:700;font-size:1.15rem}.sz{color:var(--muted);font-size:.9rem}
+.info{padding:0 1.1rem 1.25rem;display:flex;flex-direction:column;flex:1}
+.badge{display:none;align-self:flex-start;font-size:.78rem;font-weight:700;padding:.1rem .6rem;border-radius:99px;background:var(--accent);color:var(--onaccent);margin-bottom:.4rem}
+.tier:has(input:checked) .badge{display:inline-block}
+.roast{display:flex;align-items:center;gap:.5rem;margin:0;font-size:.85rem;color:var(--muted)}
+.dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:var(--roast);border:1px solid var(--ink)}
+.tag{margin:.2rem 0 .3rem;font-size:1.1rem}
+.price{margin:.1rem 0 .6rem}.amt{font-size:2.3rem;font-weight:700;line-height:1}.per{color:var(--muted);font-size:.9rem}
+.lead{margin:.2rem 0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+ul{margin:.2rem 0 1rem;padding-left:1.1rem}li{margin:.25rem 0}
+.cta{display:inline-block;margin-top:auto;text-align:center;padding:.6rem 1.1rem;border:2px solid var(--accent);color:var(--accent);background:transparent;text-decoration:none;font-weight:700;border-radius:var(--r)}
+.cta:hover{background:var(--accent);color:var(--onaccent)}
+.tier:has(input:checked) .tier .cta,.tier:has(input:checked) .cta{background:var(--accent);color:var(--onaccent)}
+.cta:focus-visible,.mail:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.sum{margin:1.25rem 0;min-height:3.2rem}
+.sum-item{align-items:center;gap:.6rem 1rem;flex-wrap:wrap;padding:.7rem 1rem;border:1px solid var(--line);border-radius:var(--r)}
+.sum-item .cta{margin:0 0 0 auto}
+.roastbar .bar{height:.7rem;border-radius:99px;background:linear-gradient(90deg,var(--roast-1),var(--roast-2),var(--roast-3));border:1px solid var(--ink)}
+.roastbar ul{list-style:none;padding:0;margin:.5rem 0 0;display:flex;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;font-size:.85rem}
+.roastbar li{display:flex;align-items:center;gap:.4rem;margin:0}.roastbar .dot{background:var(--roast)}
+.rl{margin:0 0 .4rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.dot.r1,.t-drip .dot{--roast:var(--roast-1)}.dot.r2,.t-americano .dot{--roast:var(--roast-2)}.dot.r3,.t-specialty .dot{--roast:var(--roast-3)}
+.pass{display:none;margin:0 0 .6rem;padding:.5rem .6rem;border:1px dashed var(--accent);border-radius:var(--r)}
+:root:has(#b-annual:checked) .pass{display:block}
+.pass p{margin:0}.pt{font-weight:700;font-size:.9rem}.ps{font-size:.8rem;color:var(--muted)}.ps b{color:var(--fg)}
+.stamps{display:flex;gap:.25rem;flex-wrap:wrap;margin:.4rem 0!important}
+.t-drip{--roast:var(--roast-1)}.t-americano{--roast:var(--roast-2)}.t-specialty{--roast:var(--roast-3)}
+.st{width:1.05rem;height:1.05rem;border-radius:50%;background:var(--roast);border:1px solid var(--ink)}
+.st.free{background:transparent;border:2px dashed var(--accent)}
+.prop{font-style:normal;font-size:.75rem;border:1px solid var(--muted);border-radius:99px;padding:0 .45rem}
+.note{color:var(--muted);font-size:.9rem;margin:.5rem 0}
+.roaster h2{margin:0 0 .4rem}.roaster p{margin:.3rem 0;max-width:60ch}
+.mail{font-weight:700}
+.foot{padding:1.5rem 1rem;text-align:center;font-size:.8rem;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);margin:0}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+ .steam path{stroke-dasharray:none}
+ .cup:has(:checked) .steam path{opacity:.7}
+ .cup:hover:not(:has(:checked)) .steam path{opacity:0}
+}
+:root{--bg:#c9a773;--fg:#2e1d10;--muted:#5a4330;--display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--body:Georgia,"Iowan Old Style",serif;--accent:#f4c95d;--onaccent:#231709;--line:#8a6a46;--focus:#fff3b0;--r:4px;--sw:2.6;--ink:#f3eddc;--glass:rgba(255,255,255,.07);--steam:#f3eddc;--roast-1:#e0aa63;--roast-2:#a8622f;--roast-3:#6a3a1f}
+body{background:var(--bg) repeating-linear-gradient(97deg,rgba(90,60,25,.07) 0 2px,transparent 2px 7px)}
+.app{max-width:1180px;margin:0 auto;padding:1rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.25rem .25rem 1rem}
+.brand{font:700 1.3rem var(--display);letter-spacing:.04em}
+.top .seg label{border-color:#2e1d10;color:#2e1d10}.top .seg label:has(:checked){background:#2e1d10;color:#f3eddc;border-color:#2e1d10}
+.top .seg{--focus:#2e1d10}
+.board{background:#1f2a26;color:#f3eddc;border:14px solid #6b4a2b;border-radius:6px;box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 8px 0 #4a3219;padding:1.5rem 1.25rem 1rem;--muted:#cfc7b0;--line:#6e7a72}
+.board h1{font-size:clamp(2.1rem,6vw,3.6rem);text-align:center;font-weight:700;color:#f3eddc}
+.board .sub{text-align:center;max-width:56ch;margin:.5rem auto 1rem;color:#e6dfc9}
+.kicker{text-align:center;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;margin:0 0 .4rem}
+.ctr{text-align:center;margin:.75rem 0 1.25rem}
+.board .tier{border:2px dashed rgba(243,237,220,.5);border-radius:10px;background:rgba(255,255,255,.025);transition:background .3s}
+.board .tier:has(input:checked){border:2px solid var(--accent);background:rgba(244,201,93,.08)}
+.board .cupsvg .art{filter:url(#rough)}
+.board .price{display:flex;align-items:baseline;gap:.5rem;border-bottom:3px dotted rgba(243,237,220,.45);padding-bottom:.4rem}
+.board .amt{color:var(--accent);margin-left:auto;order:2}.board .per{order:3}
+.board .price::before{content:"";}
+.board .tag{font-style:italic;font-weight:400}
+.board .lead{color:var(--accent)}
+.board .sum-item{border:2px dashed rgba(243,237,220,.5)}
+.board .roastbar{margin-top:1.25rem}
+.board .roastbar .bar{border-color:#f3eddc}
+.board .roastbar .dot{border-color:#f3eddc}
+.meter{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;margin:1rem 0 .25rem;font-size:.95rem;color:#e6dfc9}
+.meter b{font:700 1.6rem var(--display);color:var(--accent)}
+.meter .demo{border:1px dashed #cfc7b0;border-radius:99px;padding:0 .6rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
+.kraft{margin:1.5rem .25rem 0;padding:1.25rem 1.5rem;border:2px dashed #5a4330;border-radius:6px;background:rgba(255,240,205,.28)}
+.kraft .mail{color:#2e1d10}
+.foot{color:#4a3622}
+.note{text-align:center;color:#cfc7b0}</style></head>
+<body><div class="app"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></svg>
+<header class="top"><span class="brand"><span lang="en">HarborClaw</span><span lang="zh-Hant">HarborClaw</span> ☕</span><fieldset class="seg lang"><legend class="sr"><span lang="en">Language</span><span lang="zh-Hant">語言</span></legend><label><input type="radio" name="lang" id="l-en" checked>EN</label><label><input type="radio" name="lang" id="l-zh">中文</label></fieldset></header>
+<main><section class="board"><p class="kicker"><span lang="en">Plans · choose a cup</span><span lang="zh-Hant">方案 · 選一個杯型</span></p><h1><span lang="en">Pick your cup size.</span><span lang="zh-Hant">挑一個你的杯型。</span></h1><p class="sub"><span lang="en">Three plans, one rule: every cup tells you exactly what is inside. Bigger cup, bigger plan.</span><span lang="zh-Hant">三種方案，一個原則：每個杯子裡裝了什麼，一眼就看懂。杯子越大，方案內容越多。</span></p>
+<div class="ctr"><fieldset class="seg bill"><legend class="sr"><span lang="en">Billing</span><span lang="zh-Hant">計費週期</span></legend><label><input type="radio" name="bill" id="b-monthly" checked><span lang="en">Monthly</span><span lang="zh-Hant">每月</span></label><label><input type="radio" name="bill" id="b-annual"><span lang="en">Annual</span><span lang="zh-Hant">每年</span></label></fieldset></div><div class="tiers" role="radiogroup"><article class="tier t-drip">
+<label class="cup"><svg class="cupsvg r1" viewBox="0 0 160 190" aria-hidden="true" style="--empty:72px;--full:12px">
+<defs><clipPath id="clip-drip"><path d="M52 94 L108 94 L103 168 Q80 176 57 168 Z"/></clipPath></defs>
+<g class="steam"><path d="M62 40 q-7 -9 0 -18 q7 -9 0 -18"/><path d="M80 40 q-7 -9 0 -18 q7 -9 0 -18"/><path d="M98 40 q-7 -9 0 -18 q7 -9 0 -18"/></g>
+<g class="art"><path class="glass" d="M52 94 L108 94 L103 168 Q80 176 57 168 Z"/><g clip-path="url(#clip-drip)"><rect class="liquid" x="20" y="94" width="130" height="100"/></g><path class="ol" d="M36 44 H124 L100 84 H60 Z"/><path class="ol" d="M62 84 V92 M98 84 V92"/><path class="ol" d="M52 94 L108 94 L103 168 Q80 176 57 168 Z"/></g></svg><span class="pick"><input type="radio" name="size" id="s-drip" checked><span class="nm"><span lang="en">Drip</span><span lang="zh-Hant">滴濾 Drip</span></span><span class="sz"><span lang="en">Small</span><span lang="zh-Hant">小杯</span></span></span></label>
+<div class="info"><span class="badge"><span lang="en">Selected</span><span lang="zh-Hant">已選擇</span></span>
+<p class="roast"><i class="dot"></i><span lang="en">Light roast</span><span lang="zh-Hant">淺焙</span></p>
+<h3 class="tag"><span lang="en">The house cup.</span><span lang="zh-Hant">店裡的固定杯。</span></h3>
+<p class="price"><span class="amt"><span class="pm">$5</span><span class="pa">$50</span></span> <span class="per"><span class="pm"><span lang="en">/mo</span><span lang="zh-Hant">/月</span></span><span class="pa"><span lang="en">/yr</span><span lang="zh-Hant">/年</span> · <em class="prop"><span lang="en">proposed</span><span lang="zh-Hant">暫定</span></em></span></span></p>
+<div class="pass"><p class="pt"><span lang="en">10-cup Coffee Pass · 12 months</span><span lang="zh-Hant">10 杯咖啡卡 · 12 個月</span></p><p class="stamps" aria-hidden="true"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st free"></i><i class="st free"></i></p><p class="ps"><span lang="en">Pay for 10 cups, drink for 12 months.</span><span lang="zh-Hant">買 10 杯的價錢，喝滿 12 個月。</span> <b><span lang="en">2 free</span><span lang="zh-Hant">送 2 杯</span></b></p></div>
+<p class="lead"><span lang="en">What is in this cup</span><span lang="zh-Hant">這一杯裡有什麼</span></p>
+<ul><li><span lang="en">Read access to a private GitHub repo with the Pro template pack, updated every month.</span><span lang="zh-Hant">私有 GitHub repo 的讀取權，裡面是 Pro 模板包，每月更新。</span></li></ul>
+<a class="cta" href="#checkout-drip"><span lang="en">Choose this cup</span><span lang="zh-Hant">選這一杯</span><span class="sr"> – Drip</span></a></div></article><article class="tier t-americano">
+<label class="cup"><svg class="cupsvg r2" viewBox="0 0 160 190" aria-hidden="true" style="--empty:92px;--full:10px">
+<defs><clipPath id="clip-americano"><path d="M34 80 H116 V134 Q116 172 75 172 Q34 172 34 134 Z"/></clipPath></defs>
+<g class="steam"><path d="M62 68 q-7 -9 0 -18 q7 -9 0 -18"/><path d="M80 68 q-7 -9 0 -18 q7 -9 0 -18"/><path d="M98 68 q-7 -9 0 -18 q7 -9 0 -18"/></g>
+<g class="art"><path class="glass" d="M34 80 H116 V134 Q116 172 75 172 Q34 172 34 134 Z"/><g clip-path="url(#clip-americano)"><rect class="liquid" x="20" y="80" width="130" height="100"/></g><path class="ol" d="M34 80 H116 V134 Q116 172 75 172 Q34 172 34 134 Z"/><path class="ol" d="M116 94 h12 q14 0 14 20 q0 20 -14 20 h-12"/></g></svg><span class="pick"><input type="radio" name="size" id="s-americano"><span class="nm"><span lang="en">Americano</span><span lang="zh-Hant">美式 Americano</span></span><span class="sz"><span lang="en">Medium</span><span lang="zh-Hant">中杯</span></span></span></label>
+<div class="info"><span class="badge"><span lang="en">Selected</span><span lang="zh-Hant">已選擇</span></span>
+<p class="roast"><i class="dot"></i><span lang="en">Medium roast</span><span lang="zh-Hant">中焙</span></p>
+<h3 class="tag"><span lang="en">A longer pull.</span><span lang="zh-Hant">多萃一輪。</span></h3>
+<p class="price"><span class="amt"><span class="pm">$12</span><span class="pa">$120</span></span> <span class="per"><span class="pm"><span lang="en">/mo</span><span lang="zh-Hant">/月</span></span><span class="pa"><span lang="en">/yr</span><span lang="zh-Hant">/年</span> · <em class="prop"><span lang="en">proposed</span><span lang="zh-Hant">暫定</span></em></span></span></p>
+<div class="pass"><p class="pt"><span lang="en">10-cup Coffee Pass · 12 months</span><span lang="zh-Hant">10 杯咖啡卡 · 12 個月</span></p><p class="stamps" aria-hidden="true"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st free"></i><i class="st free"></i></p><p class="ps"><span lang="en">Pay for 10 cups, drink for 12 months.</span><span lang="zh-Hant">買 10 杯的價錢，喝滿 12 個月。</span> <b><span lang="en">2 free</span><span lang="zh-Hant">送 2 杯</span></b></p></div>
+<p class="lead"><span lang="en">What is in this cup</span><span lang="zh-Hant">這一杯裡有什麼</span></p>
+<ul><li><span lang="en">Everything in Drip.</span><span lang="zh-Hant">含滴濾的全部。</span></li><li><span lang="en">A monthly cross-model cost report in PDF and Markdown.</span><span lang="zh-Hant">每月一份跨模型成本實測，PDF 和 Markdown 都有。</span></li><li><span lang="en">New exec role cards before they are released on the open site.</span><span lang="zh-Hant">新的高管 AI 崗位卡，公開頁上架前先給。</span></li></ul>
+<a class="cta" href="#checkout-americano"><span lang="en">Choose this cup</span><span lang="zh-Hant">選這一杯</span><span class="sr"> – Americano</span></a></div></article><article class="tier t-specialty">
+<label class="cup"><svg class="cupsvg r3" viewBox="0 0 160 190" aria-hidden="true" style="--empty:68px;--full:22px">
+<defs><clipPath id="clip-specialty"><path d="M40 42 H120 L90 102 V108 L120 170 H40 L70 108 V102 Z"/></clipPath></defs>
+<g class="steam"><path d="M62 38 q-7 -9 0 -18 q7 -9 0 -18"/><path d="M80 38 q-7 -9 0 -18 q7 -9 0 -18"/><path d="M98 38 q-7 -9 0 -18 q7 -9 0 -18"/></g>
+<g class="art"><path class="glass" d="M40 42 H120 L90 102 V108 L120 170 H40 L70 108 V102 Z"/><g clip-path="url(#clip-specialty)"><rect class="liquid" x="20" y="100" width="130" height="100"/></g><path class="ol" d="M40 42 H120 L90 102 V108 L120 170 H40 L70 108 V102 Z"/><path class="ol" d="M66 100 H94"/></g></svg><span class="pick"><input type="radio" name="size" id="s-specialty"><span class="nm"><span lang="en">Specialty</span><span lang="zh-Hant">單品 Specialty</span></span><span class="sz"><span lang="en">Large</span><span lang="zh-Hant">大杯</span></span></span></label>
+<div class="info"><span class="badge"><span lang="en">Selected</span><span lang="zh-Hant">已選擇</span></span>
+<p class="roast"><i class="dot"></i><span lang="en">Dark roast</span><span lang="zh-Hant">深焙</span></p>
+<h3 class="tag"><span lang="en">You taste the difference.</span><span lang="zh-Hant">你喝得出差別。</span></h3>
+<p class="price"><span class="amt"><span class="pm">$29</span><span class="pa">$290</span></span> <span class="per"><span class="pm"><span lang="en">/mo</span><span lang="zh-Hant">/月</span></span><span class="pa"><span lang="en">/yr</span><span lang="zh-Hant">/年</span> · <em class="prop"><span lang="en">proposed</span><span lang="zh-Hant">暫定</span></em></span></span></p>
+<div class="pass"><p class="pt"><span lang="en">10-cup Coffee Pass · 12 months</span><span lang="zh-Hant">10 杯咖啡卡 · 12 個月</span></p><p class="stamps" aria-hidden="true"><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st"></i><i class="st free"></i><i class="st free"></i></p><p class="ps"><span lang="en">Pay for 10 cups, drink for 12 months.</span><span lang="zh-Hant">買 10 杯的價錢，喝滿 12 個月。</span> <b><span lang="en">2 free</span><span lang="zh-Hant">送 2 杯</span></b></p></div>
+<p class="lead"><span lang="en">What is in this cup</span><span lang="zh-Hant">這一杯裡有什麼</span></p>
+<ul><li><span lang="en">Everything in Americano.</span><span lang="zh-Hant">含美式的全部。</span></li><li><span lang="en">A license key for team and commercial use.</span><span lang="zh-Hant">團隊與商用的 License Key。</span></li><li><span lang="en">The full set of Workflow JSON files.</span><span lang="zh-Hant">整套 Workflow JSON。</span></li></ul>
+<a class="cta" href="#checkout-specialty"><span lang="en">Choose this cup</span><span lang="zh-Hant">選這一杯</span><span class="sr"> – Specialty</span></a></div></article></div><p class="note"><span class="pm"><span lang="en">Prices on the cups are monthly. Annual billing is separate.</span><span lang="zh-Hant">杯子上的價格是月繳。年繳另計。</span></span><span class="pa"><span lang="en">Annual is a 10-cup Coffee Pass: pay for 10 months, get 12. Prices are proposed, not final.</span><span lang="zh-Hant">年繳是「10 杯咖啡卡」：付 10 個月的錢，用滿 12 個月。價格為暫定，尚未定案。</span></span></p><div class="sum" role="status"><div class="sum-item sum-drip"><span class="sl"><span lang="en">Your cup</span><span lang="zh-Hant">你的杯型</span>:</span> <b><span lang="en">Drip</span><span lang="zh-Hant">滴濾 Drip</span></b> <span class="sp"><span class="pm">$5<span lang="en">/mo</span><span lang="zh-Hant">/月</span></span><span class="pa">$50<span lang="en">/yr</span><span lang="zh-Hant">/年</span> · <span lang="en">proposed</span><span lang="zh-Hant">暫定</span></span></span> <a class="cta" href="#checkout-drip"><span lang="en">Continue to checkout</span><span lang="zh-Hant">前往結帳</span></a></div><div class="sum-item sum-americano"><span class="sl"><span lang="en">Your cup</span><span lang="zh-Hant">你的杯型</span>:</span> <b><span lang="en">Americano</span><span lang="zh-Hant">美式 Americano</span></b> <span class="sp"><span class="pm">$12<span lang="en">/mo</span><span lang="zh-Hant">/月</span></span><span class="pa">$120<span lang="en">/yr</span><span lang="zh-Hant">/年</span> · <span lang="en">proposed</span><span lang="zh-Hant">暫定</span></span></span> <a class="cta" href="#checkout-americano"><span lang="en">Continue to checkout</span><span lang="zh-Hant">前往結帳</span></a></div><div class="sum-item sum-specialty"><span class="sl"><span lang="en">Your cup</span><span lang="zh-Hant">你的杯型</span>:</span> <b><span lang="en">Specialty</span><span lang="zh-Hant">單品 Specialty</span></b> <span class="sp"><span class="pm">$29<span lang="en">/mo</span><span lang="zh-Hant">/月</span></span><span class="pa">$290<span lang="en">/yr</span><span lang="zh-Hant">/年</span> · <span lang="en">proposed</span><span lang="zh-Hant">暫定</span></span></span> <a class="cta" href="#checkout-specialty"><span lang="en">Continue to checkout</span><span lang="zh-Hant">前往結帳</span></a></div></div><div class="roastbar"><p class="rl"><span lang="en">Roast scale: light to dark</span><span lang="zh-Hant">烘焙度：淺焙到深焙</span></p><div class="bar" aria-hidden="true"></div><ul><li><i class="dot r1"></i><span lang="en">Light roast</span><span lang="zh-Hant">淺焙</span> · Drip</li><li><i class="dot r2"></i><span lang="en">Medium roast</span><span lang="zh-Hant">中焙</span> · Americano</li><li><i class="dot r3"></i><span lang="en">Dark roast</span><span lang="zh-Hant">深焙</span> · Specialty</li></ul></div>
+<div class="meter"><span><span lang="en">Cups poured this month</span><span lang="zh-Hant">本月已沖的杯數</span></span><b>128</b><span class="demo"><span lang="en">demo</span><span lang="zh-Hant">demo</span></span></div></section>
+<section class="roaster kraft"><h2><span lang="en">Roaster</span><span lang="zh-Hant">烘焙 Roaster</span></h2><p><span lang="en">This is not a checkout. Email hello@harborclaw.ai for one line and one link on the radar page. No logo wall.</span><span lang="zh-Hant">這一檔不結帳。要雷達頁上一行字和一個連結，寫信到 hello@harborclaw.ai。不砌 logo 牆。</span></p><p><a class="mail" href="mailto:hello@harborclaw.ai"><span lang="en">hello@harborclaw.ai</span><span lang="zh-Hant">hello@harborclaw.ai</span></a></p></section></main><footer class="foot"><span lang="en">Design mockup · placeholder copy · annual prices proposed, not final</span><span lang="zh-Hant">設計 mockup · 文案為暫代 · 年繳價格為暫定</span></footer></div></body></html>

@@ -1,4 +1,5 @@
 ---
+import '../styles/tokens.css';
 import '../styles.css';
 import { HREFLANG, SITE_INDEXABLE, SITE_NAME, REPO_URL, type Locale } from '../config/site';
 import { ui } from '../i18n/ui';
@@ -6,8 +7,8 @@ import { absolute, alternates, mdPath, ogPath, pagePath, type Page } from '../li
 import Header from '../components/Header.astro';
 import JsonLd from '../components/JsonLd.astro';
 
-interface Props { page: Page; lang: Locale; jsonld?: unknown[] }
-const { page, lang, jsonld = [] } = Astro.props;
+interface Props { page: Page; lang: Locale; jsonld?: unknown[]; wide?: boolean; hideTitle?: boolean }
+const { page, lang, jsonld = [], wide = false, hideTitle = false } = Astro.props;
 const u = ui(lang);
 const title = page.slug === '' ? SITE_NAME : `${page.title(lang)} · ${SITE_NAME}`;
 const description = page.description(lang);
@@ -42,8 +43,8 @@ const og = absolute(ogPath(lang, page.slug));
   <body>
     <a class="skip" href="#main">{u.skip}</a>
     <Header lang={lang} page={page} />
-    <main id="main" class="wrap">
-      <h1>{page.title(lang)}</h1>
+    <main id="main" class={`wrap ${wide ? 'wide' : 'prose'}`}>
+      {!hideTitle && <h1>{page.title(lang)}</h1>}
       <slot />
     </main>
     <footer class="site">

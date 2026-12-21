@@ -71,6 +71,12 @@ Rules for every LLM call that reads web content (page content is untrusted): no 
 
 In the weekly report, `human_interventions` counts **merged PRs or commits on `main` that carry neither the `Agent-Run:` trailer nor the `agent` label**. It does not count Lman's merge click on an agent PR. The generator (`npm run report:weekly`) implements the git half of this rule (first-parent commits on `main` without the trailer, excluding merges of branches whose commits carry it). The label half needs GitHub data and is not wired yet; the report says so in `intervention_notes`.
 
+## Coffee page
+
+`/en/coffee/` and `/zh-tw/coffee/` are ported from `design/coffee-mockups/final/` (roaster lab base, hand-drawn cups). Zero JS: radios and `:has()` do the cup selection and the monthly/annual toggle; the sticky bottom bar holds the only checkout action. Prices and tier ids live in `data/coffee.json` (annual = the 10-cup Coffee Pass = 10 x monthly); the page and, later, the Polar product mapping both read it. Checkout links are placeholders (`#checkout-<tier>-<monthly|annual>`). Design tokens are in `src/styles/tokens.css` and apply site-wide.
+
+Accessibility check (axe-core and playwright-core are installed outside the repo, see the header of `scripts/a11y-check.mjs`): `node scripts/a11y-check.mjs http://localhost:4321 /en/coffee/ /zh-tw/coffee/`.
+
 ## Weekly report
 
 `reports/schema/weekly.schema.json` is the contract for Orpheus. `npm run report:weekly [-- --week-ending YYYY-MM-DD]` writes `reports/weekly/<date>.json` and `.md` (week ends on a Taipei Sunday). A metric with no data source is `null`, never `0`. URL locale `zh-tw` maps to report key `zh-Hant`, `zh-cn` to `zh-Hans`. `coffee.radar_runway_days = floor(amount_usd / api_cost_usd_per_day)` only when `amount_usd` is a number and the cost is greater than 0.

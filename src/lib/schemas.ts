@@ -40,5 +40,15 @@ export function validateData(): ValidationResult[] {
     }
     out.push({ file: `data/${name}.json`, ok: errors.length === 0, errors });
   }
+  const coffee = ajv.compile(readJson('data/schema/coffee.schema.json'));
+  const c = readJson<{ tiers: { id: string; price_monthly: number; price_annual: number; coffee_pass: { paid_cups: number } }[] }>('data/coffee.json');
+  const cErr = coffee(c) ? [] : (coffee.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message}`);
+  const tierIds = new Set<string>();
+  for (const t of c.tiers ?? []) {
+    if (tierIds.has(t.id)) cErr.push(`duplicate tier id: ${t.id}`);
+    tierIds.add(t.id);
+    if (t.price_annual !== t.price_monthly * t.coffee_pass.paid_cups) cErr.push(`${t.id}: annual must be paid_cups x monthly`);
+  }
+  out.push({ file: 'data/coffee.json', ok: cErr.length === 0, errors: cErr });
   return out;
 }

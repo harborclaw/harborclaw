@@ -1,0 +1,16 @@
+/* Design tokens for the whole site. Roaster lab (option B) is the site style. */
+:root{
+ /* color */
+ --c-bg:#faf9f6;--c-surface:#fff;--c-warm:#f6ecd9;--c-ink:#1b1b1b;--c-muted:#5b5b57;--c-line:#d9d6cf;
+ --c-accent:#b0401a;--c-on-accent:#fff;--c-focus:#0b57d0;
+ --c-roast-1:#d9a54f;--c-roast-2:#9c592a;--c-roast-3:#4a2a1a;
+ /* type */
+ --font-sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Arial,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+ --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --font-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+ --fs-xs:.75rem;--fs-sm:.875rem;--fs-md:1rem;--fs-lg:1.15rem;--fs-xl:1.5rem;--fs-2xl:2.8rem;--fs-3xl:clamp(2.2rem,6vw,4.4rem);
+ --lh:1.55;--track-label:.14em;
+ /* space & shape */
+ --sp-1:.25rem;--sp-2:.5rem;--sp-3:.75rem;--sp-4:1rem;--sp-5:1.5rem;--sp-6:2rem;--sp-7:3rem;
+ --radius:0;--bw:1px;--page-max:1240px;--stroke:2.4;
+}

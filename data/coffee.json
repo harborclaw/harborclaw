@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "currency": "USD",
+  "note": "Single source for the /coffee page and, later, the Polar product mapping. Annual is the 10-cup Coffee Pass: price_annual = coffee_pass.paid_cups x price_monthly. Checkout hrefs are placeholders until Polar is wired. Polar product ids stay null until the products exist.",
+  "tiers": [
+    {
+      "id": "drip",
+      "price_monthly": 3,
+      "price_annual": 30,
+      "coffee_pass": { "paid_cups": 10, "free_cups": 2, "months": 12 },
+      "checkout": { "monthly": "#checkout-drip-monthly", "annual": "#checkout-drip-annual" },
+      "polar_product_id": { "monthly": null, "annual": null }
+    },
+    {
+      "id": "americano",
+      "price_monthly": 5,
+      "price_annual": 50,
+      "coffee_pass": { "paid_cups": 10, "free_cups": 2, "months": 12 },
+      "checkout": { "monthly": "#checkout-americano-monthly", "annual": "#checkout-americano-annual" },
+      "polar_product_id": { "monthly": null, "annual": null }
+    },
+    {
+      "id": "pourover",
+      "price_monthly": 10,
+      "price_annual": 100,
+      "coffee_pass": { "paid_cups": 10, "free_cups": 2, "months": 12 },
+      "checkout": { "monthly": "#checkout-pourover-monthly", "annual": "#checkout-pourover-annual" },
+      "polar_product_id": { "monthly": null, "annual": null }
+    }
+  ]
+}

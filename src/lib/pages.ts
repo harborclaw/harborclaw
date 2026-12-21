@@ -1,9 +1,10 @@
 import { enabledLocales, HREFLANG, SITE_URL, type Locale } from '../config/site';
 import { STATIC_PAGES } from '../content/static';
+import { coffeeDescription, coffeeMarkdown, coffeeTitle } from '../content/coffee';
 import { ui } from '../i18n/ui';
 import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
 
-export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change';
+export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change' | 'coffee';
 
 export interface Page {
   /** Locale-less slug: '' (home), 'radar', 'changes/<id>' ... */
@@ -109,6 +110,10 @@ export function getPages(): Page[] {
       markdown: calculatorMarkdown, lastmod: maxDate(api),
     },
   );
+  pages.push({
+    slug: 'coffee', kind: 'coffee', locales: all,
+    title: coffeeTitle, description: coffeeDescription, markdown: coffeeMarkdown,
+  });
   for (const c of changes()) {
     const locales = all.filter((l) => changeText(c, l));
     if (!locales.length) continue;
