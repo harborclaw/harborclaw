@@ -1,0 +1,62 @@
+---
+import '../styles.css';
+import { HREFLANG, SITE_INDEXABLE, SITE_NAME, REPO_URL, type Locale } from '../config/site';
+import { ui } from '../i18n/ui';
+import { absolute, alternates, mdPath, ogPath, pagePath, type Page } from '../lib/pages';
+import Header from '../components/Header.astro';
+import JsonLd from '../components/JsonLd.astro';
+
+interface Props { page: Page; lang: Locale; jsonld?: unknown[] }
+const { page, lang, jsonld = [] } = Astro.props;
+const u = ui(lang);
+const title = page.slug === '' ? SITE_NAME : `${page.title(lang)} · ${SITE_NAME}`;
+const description = page.description(lang);
+const canonical = absolute(pagePath(lang, page.slug));
+const og = absolute(ogPath(lang, page.slug));
+---
+<!doctype html>
+<html lang={HREFLANG[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!SITE_INDEXABLE && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {alternates(page).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <link rel="alternate" type="text/markdown" href={absolute(mdPath(lang, page.slug))} />
+    {page.kind === 'changes' && <link rel="alternate" type="application/atom+xml" href={absolute(`/${lang}/changes/feed.xml`)} title={`${SITE_NAME} ${u.nav.changes}`} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={page.title(lang)} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={HREFLANG[lang].replace('-', '_')} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:," />
+    {jsonld.map((d) => <JsonLd data={d} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">{u.skip}</a>
+    <Header lang={lang} page={page} />
+    <main id="main" class="wrap">
+      <h1>{page.title(lang)}</h1>
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <ul>
+          <li><a href={pagePath(lang, 'terms')}>{u.footer.terms}</a></li>
+          <li><a href={pagePath(lang, 'privacy')}>{u.footer.privacy}</a></li>
+          <li><a href={pagePath(lang, 'refund')}>{u.footer.refund}</a></li>
+          <li><a href="https://creativecommons.org/licenses/by/4.0/">{u.footer.license}</a></li>
+          <li><a href={REPO_URL}>{u.footer.source}</a></li>
+          <li><a href={mdPath(lang, page.slug)}>{u.footer.markdown}</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

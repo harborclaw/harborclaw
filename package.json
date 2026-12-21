@@ -1,0 +1,41 @@
+{
+  "name": "harborclaw",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "harborclaw.ai: static content + data site (Astro, Cloudflare Workers Static Assets)",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "validate:data": "tsx scripts/validate-data.ts",
+    "check:perf": "tsx scripts/check-perf.ts",
+    "test": "vitest run",
+    "fetch": "tsx scripts/fetch/run.ts",
+    "report:weekly": "tsx scripts/weekly-report.ts",
+    "eval:extract": "tsx eval/run.ts",
+    "verify:golden": "tsx scripts/verify-golden.ts",
+    "subset-font": "node scripts/subset-font.mjs",
+    "ci": "npm run validate:data && npm run build && npm run check:perf && npm test"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "astro": "7.5.2",
+    "marked": "18.4.2",
+    "satori": "0.67.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "ajv": "8.20.0",
+    "opencc-js": "1.4.2",
+    "ajv-formats": "3.0.1",
+    "robots-parser": "3.1.2",
+    "subset-font": "2.10.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,54 @@
+import type { Locale } from '../config/site';
+
+export interface UiStrings {
+  skip: string;
+  nav: { home: string; radar: string; changes: string; calculator: string; roles: string; coffee: string; about: string };
+  footer: { terms: string; privacy: string; refund: string; license: string; source: string; markdown: string };
+  lang: string;
+  radar: { api: string; plans: string; vendor: string; model: string; product: string; price: string; unit: string; tier: string; verified: string; source: string; billing: string; noData: string };
+  units: Record<string, string>;
+  billing: Record<string, string>;
+  changes: { empty: string; effective: string; previous: string; feed: string; back: string };
+  calc: { model: string; inputTokens: string; outputTokens: string; cost: string; note: string; needsJs: string };
+  rolesStub: string;
+  legalStub: string;
+  coffeeStub: string;
+  site: { tagline: string };
+}
+
+export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
+  en: {
+    skip: 'Skip to content',
+    nav: { home: 'Home', radar: 'Radar', changes: 'Changes', calculator: 'Calculator', roles: 'Roles', coffee: 'Coffee', about: 'About' },
+    footer: { terms: 'Terms', privacy: 'Privacy', refund: 'Refund', license: 'Data: CC BY 4.0', source: 'Source on GitHub', markdown: 'Markdown version' },
+    lang: 'Language',
+    radar: { api: 'API prices', plans: 'Consumer plans', vendor: 'Vendor', model: 'Model', product: 'Plan', price: 'Price', unit: 'Unit', tier: 'Tier / condition', verified: 'Verified', source: 'Source', billing: 'Billing', noData: 'No data yet.' },
+    units: { per_1m_input_tokens: 'per 1M input tokens', per_1m_output_tokens: 'per 1M output tokens', per_1m_cached_input_tokens: 'per 1M cached input tokens', month: 'per month', year: 'per year' },
+    billing: { monthly: 'monthly', annual: 'annual (per-month equivalent)' },
+    changes: { empty: 'No changes recorded yet.', effective: 'Effective', previous: 'Previous price', feed: 'Atom feed', back: 'All changes' },
+    calc: { model: 'Model', inputTokens: 'Input tokens per month', outputTokens: 'Output tokens per month', cost: 'Estimated cost per month', note: 'Placeholder. Uses list prices from the radar data; no caching, batch or tier discounts.', needsJs: 'This calculator needs JavaScript. The prices it uses are in the table on the Radar page.' },
+    rolesStub: 'This page is a stub. TODO: role description, setup, pitfalls and real-world experience. Lman writes these himself.',
+    legalStub: 'TODO: placeholder page. The text has not been written yet.',
+    coffeeStub: 'TODO: placeholder page. The design is adopted later.',
+    site: { tagline: 'AI agents track what AI plans and APIs cost, and publish every change with a source.' },
+  },
+  'zh-tw': {
+    skip: '跳到主要內容',
+    nav: { home: '首頁', radar: '雷達', changes: '變動紀錄', calculator: '計算機', roles: '角色', coffee: '咖啡', about: '關於' },
+    footer: { terms: '服務條款', privacy: '隱私權政策', refund: '退款政策', license: '資料授權：CC BY 4.0', source: 'GitHub 原始碼', markdown: 'Markdown 版本' },
+    lang: '語言',
+    radar: { api: 'API 價格', plans: '個人訂閱方案', vendor: '廠商', model: '模型', product: '方案', price: '價格', unit: '單位', tier: '級距／條件', verified: '驗證日期', source: '來源', billing: '計費方式', noData: '目前還沒有資料。' },
+    units: { per_1m_input_tokens: '每百萬輸入 token', per_1m_output_tokens: '每百萬輸出 token', per_1m_cached_input_tokens: '每百萬快取輸入 token', month: '每月', year: '每年' },
+    billing: { monthly: '月繳', annual: '年繳（換算每月）' },
+    changes: { empty: '目前還沒有變動紀錄。', effective: '生效日', previous: '原價格', feed: 'Atom 訂閱', back: '所有變動' },
+    calc: { model: '模型', inputTokens: '每月輸入 token 數', outputTokens: '每月輸出 token 數', cost: '預估每月費用', note: '這是佔位版本。使用雷達資料中的公開牌價，不含快取、批次或級距折扣。', needsJs: '這個計算機需要 JavaScript。它使用的價格列在雷達頁的表格裡。' },
+    rolesStub: '這頁還是空殼。TODO：角色說明、設定方式、踩過的坑與實際經驗，由 Lman 親自撰寫。',
+    legalStub: 'TODO：佔位頁面，內容尚未撰寫。',
+    coffeeStub: 'TODO：佔位頁面，設計稿之後再採用。',
+    site: { tagline: '一組 AI agent 追蹤 AI 訂閱與 API 的價格，每次變動都附上來源公開。' },
+  },
+};
+
+export function ui(lang: Locale): UiStrings {
+  return UI[lang] ?? UI.en;
+}

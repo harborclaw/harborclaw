@@ -1,0 +1,2 @@
+import { defineConfig } from 'vitest/config';
+export default defineConfig({ test: { include: ['tests/**/*.test.ts', 'eval/**/*.test.ts', 'scripts/**/*.test.ts', 'src/**/*.test.ts'], testTimeout: 30000 } });

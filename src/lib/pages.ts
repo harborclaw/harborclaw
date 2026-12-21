@@ -1,0 +1,132 @@
+import { enabledLocales, HREFLANG, SITE_URL, type Locale } from '../config/site';
+import { STATIC_PAGES } from '../content/static';
+import { ui } from '../i18n/ui';
+import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
+
+export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change';
+
+export interface Page {
+  /** Locale-less slug: '' (home), 'radar', 'changes/<id>' ... */
+  slug: string;
+  kind: PageKind;
+  /** Enabled locales that have this page. */
+  locales: Locale[];
+  title: (l: Locale) => string;
+  description: (l: Locale) => string;
+  /** Markdown body (without the H1). Same content as the HTML page. */
+  markdown: (l: Locale) => string;
+  lastmod?: string;
+  changeId?: string;
+}
+
+const pick = <T>(m: Partial<Record<Locale, T>> & { en: T }, l: Locale): T => m[l] ?? m.en;
+const enabled = (ls: readonly Locale[]) => ls.filter((l) => (enabledLocales as readonly string[]).includes(l));
+
+export function pagePath(lang: Locale, slug: string): string {
+  return slug ? `/${lang}/${slug}/` : `/${lang}/`;
+}
+export const mdPath = (lang: Locale, slug: string): string => (slug ? `/${lang}/${slug}.md` : `/${lang}.md`);
+export const ogPath = (lang: Locale, slug: string): string => (slug ? `/og/${lang}/${slug}.png` : `/og/${lang}.png`);
+export const absolute = (path: string): string => SITE_URL + path;
+
+export function radarMarkdown(l: Locale): string {
+  const u = ui(l);
+  const api = apiPrices();
+  const pl = plans();
+  const unit = (k: string) => u.units[k] ?? k;
+  const apiRows = api.map((r) => `| ${r.vendor} | ${r.model} | ${formatPrice(r.price, r.currency)} | ${unit(r.unit)} | ${r.tier ?? ''} | ${r.verified_at} | [${u.radar.source}](${r.source_url}) |`);
+  const planRows = pl.map((r) => `| ${r.vendor} | ${r.product} | ${formatPrice(r.price, r.currency)} | ${unit(r.period)} | ${u.billing[r.billing] ?? r.billing} | ${r.verified_at} | [${u.radar.source}](${r.source_url}) |`);
+  const R = u.radar;
+  return [
+    `## ${R.api}`, '',
+    `| ${R.vendor} | ${R.model} | ${R.price} | ${R.unit} | ${R.tier} | ${R.verified} | ${R.source} |`,
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...(apiRows.length ? apiRows : [`| ${R.noData} | | | | | | |`]), '',
+    `## ${R.plans}`, '',
+    `| ${R.vendor} | ${R.product} | ${R.price} | ${R.unit} | ${R.billing} | ${R.verified} | ${R.source} |`,
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...(planRows.length ? planRows : [`| ${R.noData} | | | | | | |`]),
+  ].join('\n');
+}
+
+function changeText(c: ReturnType<typeof changes>[number], l: Locale) {
+  return c.i18n?.[l] ?? (l === 'en' ? { title: c.title, summary: c.summary } : undefined);
+}
+
+export function changeMarkdown(c: ReturnType<typeof changes>[number], l: Locale): string {
+  const u = ui(l);
+  const t = changeText(c, l)!;
+  const unit = c.unit ? u.units[c.unit] : c.period ? u.units[c.period] : '';
+  const lines = [t.summary, ''];
+  lines.push(`- ${c.vendor} ${c.model ?? c.product}: ${formatPrice(c.price, c.currency)} ${unit}`);
+  if (c.previous_price != null) lines.push(`- ${u.changes.previous}: ${formatPrice(c.previous_price, c.currency)}`);
+  if (c.effective_date) lines.push(`- ${u.changes.effective}: ${c.effective_date}`);
+  lines.push(`- ${u.radar.verified}: ${c.verified_at}`, `- ${u.radar.source}: ${c.source_url}`);
+  return lines.join('\n');
+}
+
+export function changesMarkdown(l: Locale): string {
+  const u = ui(l);
+  const rows = changes().filter((c) => changeText(c, l));
+  if (!rows.length) return u.changes.empty;
+  return rows.map((c) => `- ${c.observed_at} [${changeText(c, l)!.title}](${pagePath(l, `changes/${c.id}`)})`).join('\n');
+}
+
+export function calculatorMarkdown(l: Locale): string {
+  const u = ui(l);
+  return `${u.calc.note}\n\n${radarMarkdown(l).split('\n## ')[0]}`;
+}
+
+export function getPages(): Page[] {
+  const all = enabled(['en', 'zh-tw', 'zh-cn', 'ja', 'th']);
+  const api = apiPrices();
+  const pages: Page[] = [];
+
+  for (const s of STATIC_PAGES) {
+    const locales = enabled(Object.keys(s.title) as Locale[]);
+    pages.push({
+      slug: s.slug, kind: 'static', locales,
+      title: (l) => pick(s.title, l), description: (l) => pick(s.description, l), markdown: s.body,
+    });
+  }
+  pages.push(
+    {
+      slug: 'radar', kind: 'radar', locales: all,
+      title: (l) => ui(l).nav.radar,
+      description: (l) => (l === 'zh-tw' ? '各家 AI 的 API 價格與個人訂閱方案，每筆附來源與驗證日期。' : 'API prices and consumer plans across AI vendors, each with a source and verification date.'),
+      markdown: radarMarkdown, lastmod: maxDate([...api, ...plans()]),
+    },
+    {
+      slug: 'changes', kind: 'changes', locales: all,
+      title: (l) => ui(l).nav.changes,
+      description: (l) => (l === 'zh-tw' ? 'AI 價格與限額的每次變動，每筆都有固定網址。' : 'Every AI price and limit change, each with its own stable URL.'),
+      markdown: changesMarkdown, lastmod: maxDate(changes()),
+    },
+    {
+      slug: 'calculator', kind: 'calculator', locales: all,
+      title: (l) => ui(l).nav.calculator,
+      description: (l) => (l === 'zh-tw' ? '依 API 牌價估算每月費用。' : 'Estimate monthly cost from API list prices.'),
+      markdown: calculatorMarkdown, lastmod: maxDate(api),
+    },
+  );
+  for (const c of changes()) {
+    const locales = all.filter((l) => changeText(c, l));
+    if (!locales.length) continue;
+    pages.push({
+      slug: `changes/${c.id}`, kind: 'change', locales, changeId: c.id,
+      title: (l) => changeText(c, l)!.title,
+      description: (l) => changeText(c, l)!.summary,
+      markdown: (l) => changeMarkdown(c, l), lastmod: c.verified_at,
+    });
+  }
+  return pages;
+}
+
+export interface Alternate { hreflang: string; href: string }
+
+/** hreflang set for a page: enabled locales that have it, reciprocal by construction, plus x-default -> en. */
+export function alternates(page: Page): Alternate[] {
+  const out: Alternate[] = page.locales.map((l) => ({ hreflang: HREFLANG[l], href: absolute(pagePath(l, page.slug)) }));
+  if (page.locales.includes('en')) out.push({ hreflang: 'x-default', href: absolute(pagePath('en', page.slug)) });
+  return out;
+}

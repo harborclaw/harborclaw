@@ -1,0 +1,66 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, type Locale } from '../../config/site';
+import { ui } from '../../i18n/ui';
+import { apiPrices, changes, maxDate, plans } from '../../lib/data';
+import { dataset, person, softwareApplication, webSite } from '../../lib/jsonld';
+import { renderMarkdown } from '../../lib/md';
+import { getPages, pagePath } from '../../lib/pages';
+
+export const getStaticPaths = (() =>
+  getPages().flatMap((page) => page.locales.map((lang) => ({ params: { lang, slug: page.slug || undefined }, props: { slug: page.slug } })))
+) satisfies GetStaticPaths;
+
+const lang = Astro.params.lang as Locale;
+const { slug } = Astro.props;
+const page = getPages().find((p) => p.slug === slug)!;
+const u = ui(lang);
+
+const jsonld: unknown[] = [];
+if (page.kind === 'static' && slug === '') jsonld.push(webSite(lang, page.description(lang)));
+if (page.kind === 'static' && slug === 'about') jsonld.push(person(lang));
+if (page.kind === 'radar')
+  jsonld.push(dataset(lang, {
+    name: lang === 'zh-tw' ? 'Harborclaw 雷達：AI API 價格與訂閱方案' : 'Harborclaw radar: AI API prices and subscription plans',
+    description: page.description(lang), dateModified: page.lastmod, files: ['api-pricing', 'plans', 'changes'],
+  }));
+if (page.kind === 'calculator') jsonld.push(softwareApplication(lang, { name: `${SITE_NAME} ${u.nav.calculator}`, description: page.description(lang) }));
+
+const html = renderMarkdown(page.markdown(lang));
+const calcModels = page.kind === 'calculator'
+  ? [...new Set(apiPrices().map((r) => `${r.vendor}|${r.model}|${r.tier ?? ''}`))].map((k) => {
+      const [vendor, model, tier] = k.split('|');
+      const rows = apiPrices().filter((r) => r.vendor === vendor && r.model === model && (r.tier ?? '') === tier);
+      const inp = rows.find((r) => r.unit === 'per_1m_input_tokens');
+      const out = rows.find((r) => r.unit === 'per_1m_output_tokens');
+      return inp && out ? { label: `${vendor} ${model}${tier ? ` (${tier})` : ''}`, input: inp.price, output: out.price } : null;
+    }).filter(Boolean)
+  : [];
+const feed = page.kind === 'changes' ? `/${lang}/changes/feed.xml` : null;
+---
+<Base page={page} lang={lang} jsonld={jsonld}>
+  {page.kind === 'calculator' ? (
+    <>
+      <p>{u.calc.note}</p>
+      <div class="calc" id="calc" data-models={JSON.stringify(calcModels)} data-currency="USD">
+        <label for="calc-model">{u.calc.model}</label>
+        <select id="calc-model"></select>
+        <label for="calc-in">{u.calc.inputTokens}</label>
+        <input id="calc-in" type="number" min="0" step="1000" value="1000000" inputmode="numeric" />
+        <label for="calc-out">{u.calc.outputTokens}</label>
+        <input id="calc-out" type="number" min="0" step="1000" value="200000" inputmode="numeric" />
+        <p>{u.calc.cost}: <output id="calc-result" aria-live="polite">–</output></p>
+      </div>
+      <noscript><p>{u.calc.needsJs}</p></noscript>
+      <script>
+        import '../../scripts/calculator';
+      </script>
+    </>
+  ) : (
+    <>
+      <div class="tblwrap" set:html={html} />
+      {feed && <p><a href={feed}>{u.changes.feed}</a></p>}
+    </>
+  )}
+</Base>

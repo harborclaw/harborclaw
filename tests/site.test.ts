@@ -1,0 +1,98 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { checkDist, checkHtml, walk } from '../scripts/check-perf';
+import { headersFile, redirectsFile } from '../integrations/cloudflare-files';
+
+const DIST = 'dist';
+const built = existsSync(DIST);
+const htmlFiles = built ? walk(DIST).filter((f) => f.endsWith('.html') && f !== join(DIST, 'index.html')) : [];
+const read = (f: string) => readFileSync(f, 'utf8');
+const hreflangs = (html: string) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => ({ hreflang: m[1], href: m[2] }));
+
+describe('build output (run `npm run build` first)', () => {
+  it('dist exists', () => expect(built, 'run npm run build before npm test').toBe(true));
+
+  it('builds only enabled locales', () => {
+    const dirs = readdirSync(DIST).filter((d) => !d.includes('.'));
+    expect(dirs.filter((d) => ['zh-cn', 'ja', 'th'].includes(d))).toEqual([]);
+    expect(dirs).toEqual(expect.arrayContaining(['en', 'zh-tw']));
+    for (const f of ['sitemap-index.xml', 'sitemap-en.xml', 'sitemap-zh-tw.xml', 'llms.txt']) expect(existsSync(join(DIST, f))).toBe(true);
+    expect(existsSync(join(DIST, 'sitemap-ja.xml'))).toBe(false);
+  });
+
+  it('every page: self canonical, reciprocal hreflang, only enabled values, x-default -> en', () => {
+    const byUrl = new Map(htmlFiles.map((f) => [f, read(f)]));
+    expect(byUrl.size).toBeGreaterThan(20);
+    for (const [file, html] of byUrl) {
+      const url = 'https://harborclaw.ai' + file.slice(DIST.length).replace(/index\.html$/, '');
+      expect(html, file).toContain(`<link rel="canonical" href="${url}">`);
+      const alts = hreflangs(html);
+      expect(alts.map((a) => a.hreflang).every((h) => ['en', 'zh-TW', 'x-default'].includes(h)), file).toBe(true);
+      expect(alts.find((a) => a.hreflang === 'x-default')?.href, file).toBe(url.replace('/zh-tw/', '/en/'));
+      expect(alts.some((a) => a.href === url), `${file} lists itself`).toBe(true);
+      for (const a of alts) {
+        const target = join(DIST, new URL(a.href).pathname, 'index.html');
+        expect(existsSync(target), `${file} -> ${a.href}`).toBe(true);
+        expect(hreflangs(read(target)).some((b) => b.href === url), `reciprocal ${a.href} -> ${url}`).toBe(true);
+      }
+      expect(html).toContain('type="text/markdown"');
+    }
+  });
+
+  it('every HTML page has a Markdown twin and an OG image', () => {
+    for (const f of htmlFiles) {
+      const p = f.slice(DIST.length).replace(/\/index\.html$/, '');
+      expect(existsSync(join(DIST, p + '.md')), `${p}.md`).toBe(true);
+      expect(existsSync(join(DIST, 'og' + p + '.png')), `og${p}.png`).toBe(true);
+    }
+  });
+
+  it('preview safety: noindex meta on every page by default', () => {
+    if (process.env.SITE_INDEXABLE === 'true') return;
+    for (const f of htmlFiles) expect(read(f), f).toContain('<meta name="robots" content="noindex">');
+    expect(read(join(DIST, '_headers'))).toContain('X-Robots-Tag: noindex');
+  });
+
+  it('root 301s to /en/', () => expect(read(join(DIST, '_redirects'))).toMatch(/^\/ \/en\/ 301$/m));
+
+  it('sitemaps list only enabled locales and carry lastmod from data', () => {
+    const idx = read(join(DIST, 'sitemap-index.xml'));
+    expect(idx).toContain('sitemap-en.xml');
+    expect(idx).toContain('sitemap-zh-tw.xml');
+    expect(idx).not.toMatch(/sitemap-(ja|th|zh-cn)/);
+    const en = read(join(DIST, 'sitemap-en.xml'));
+    expect(en).not.toMatch(/hreflang="(ja|th|zh-CN)"/);
+    expect(en).toMatch(/<loc>https:\/\/harborclaw\.ai\/en\/radar\/<\/loc>\s*<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  });
+
+  it('robots.txt allows all and lists the sitemap index', () => {
+    const r = read(join(DIST, 'robots.txt'));
+    expect(r).toMatch(/User-agent: \*\nAllow: \//);
+    expect(r).not.toMatch(/Disallow:\s*\//);
+    expect(r).toContain('Sitemap: https://harborclaw.ai/sitemap-index.xml');
+  });
+
+  it('data distribution is published', () => {
+    for (const f of ['plans', 'api-pricing', 'changes']) expect(JSON.parse(read(join(DIST, 'data/v1', f + '.json'))).license).toBe('CC-BY-4.0');
+  });
+
+  it('perf budget: no third-party JS, own JS <= 15 KB off the calculator page', () => expect(checkDist(DIST)).toEqual([]));
+});
+
+describe('perf checker', () => {
+  it('flags third-party scripts and oversized inline JS', () => {
+    expect(checkHtml('/en/x/index.html', '<script src="https://cdn.example.com/a.js"></script>', DIST)[0].problem).toMatch(/third-party/);
+    expect(checkHtml('/en/x/index.html', `<script>${'a'.repeat(16 * 1024)}</script>`, DIST)[0].problem).toMatch(/own JS/);
+    expect(checkHtml('/en/calculator/index.html', `<script>${'a'.repeat(16 * 1024)}</script>`, DIST)).toEqual([]);
+    expect(checkHtml('/en/x/index.html', '<script type="application/ld+json">{}</script>', DIST)).toEqual([]);
+  });
+});
+
+describe('cloudflare files', () => {
+  it('redirects root with 301 and never by IP or Accept-Language', () => expect(redirectsFile()).toContain('/ /en/ 301'));
+  it('X-Robots-Tag only when not indexable', () => {
+    expect(headersFile(false)).toContain('X-Robots-Tag: noindex');
+    expect(headersFile(true)).not.toContain('X-Robots-Tag');
+  });
+});

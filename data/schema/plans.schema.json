@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harborclaw.ai/schema/v1/plans.schema.json",
+  "title": "Consumer subscription plans (data/v1/plans.json)",
+  "description": "One record per (product, billing). Additive changes only within v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "license", "license_url", "records"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.\\d+$" },
+    "license": { "const": "CC-BY-4.0" },
+    "license_url": { "const": "https://creativecommons.org/licenses/by/4.0/" },
+    "attribution": { "type": "string" },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/record" } }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "vendor", "product", "price", "currency", "period", "billing", "source_url", "observed_at", "verified_at", "verification", "confidence"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "vendor": { "type": "string", "minLength": 1 },
+        "product": { "type": "string", "minLength": 1, "description": "Plan name as printed, e.g. 'Claude Pro'." },
+        "price": { "type": "number", "minimum": 0 },
+        "currency": { "$ref": "common.schema.json#/$defs/currency" },
+        "period": { "enum": ["month", "year"] },
+        "billing": { "enum": ["monthly", "annual"], "description": "How the price is billed. 'annual' with period 'month' means the per-month equivalent of an annual commitment." },
+        "price_total": { "type": "number", "minimum": 0, "description": "Total charged up front when billing is annual." },
+        "segment": { "enum": ["consumer", "team"], "default": "consumer" },
+        "limits": { "$ref": "common.schema.json#/$defs/limits" },
+        "notes": { "type": "string" },
+        "source_url": { "$ref": "common.schema.json#/$defs/url" },
+        "observed_at": { "$ref": "common.schema.json#/$defs/date" },
+        "verified_at": { "$ref": "common.schema.json#/$defs/date" },
+        "verification": { "$ref": "common.schema.json#/$defs/verification" },
+        "confidence": { "$ref": "common.schema.json#/$defs/confidence" }
+      }
+    }
+  }
+}

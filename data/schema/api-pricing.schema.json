@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harborclaw.ai/schema/v1/api-pricing.schema.json",
+  "title": "API pricing (data/v1/api-pricing.json)",
+  "description": "One record per (model, unit, tier). Additive changes only within v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "license", "license_url", "records"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.\\d+$" },
+    "license": { "const": "CC-BY-4.0" },
+    "license_url": { "const": "https://creativecommons.org/licenses/by/4.0/" },
+    "attribution": { "type": "string" },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/record" } }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "vendor", "model", "price", "currency", "unit", "source_url", "observed_at", "verified_at", "verification", "confidence"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "vendor": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1, "description": "Model name exactly as the vendor prints it." },
+        "price": { "type": "number", "minimum": 0 },
+        "currency": { "$ref": "common.schema.json#/$defs/currency" },
+        "unit": { "enum": ["per_1m_input_tokens", "per_1m_output_tokens", "per_1m_cached_input_tokens"] },
+        "tier": { "type": "string", "description": "Pricing tier or condition printed by the vendor, e.g. 'prompts up to 100,000 tokens'." },
+        "effective_from": { "$ref": "common.schema.json#/$defs/date" },
+        "effective_until": { "$ref": "common.schema.json#/$defs/date" },
+        "context_length": { "type": "integer", "minimum": 1, "description": "Tokens." },
+        "limits": { "$ref": "common.schema.json#/$defs/limits" },
+        "notes": { "type": "string" },
+        "source_url": { "$ref": "common.schema.json#/$defs/url" },
+        "observed_at": { "$ref": "common.schema.json#/$defs/date" },
+        "verified_at": { "$ref": "common.schema.json#/$defs/date" },
+        "verification": { "$ref": "common.schema.json#/$defs/verification" },
+        "confidence": { "$ref": "common.schema.json#/$defs/confidence" }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Harborclaw (harborclaw.ai), CC BY 4.0. Prices are quoted from the vendors' own pages; see source_url.",
+  "records": [
+    {
+      "id": "2026-12-21-google-gemini-3-8-flash-price-step-up",
+      "vendor": "Google",
+      "model": "gemini-3.8-flash",
+      "change_type": "scheduled_price_change",
+      "price": 1.5,
+      "previous_price": 0.75,
+      "currency": "USD",
+      "unit": "per_1m_input_tokens",
+      "effective_date": "2027-01-01",
+      "title": "Gemini 3.8 Flash input price doubles on 2027-01-01",
+      "summary": "Google's Gemini API pricing page lists gemini-3.8-flash paid-tier input at $0.75 per 1M tokens through December 31, 2026 and $1.50 starting January 1, 2027. Output goes from $3.75 to $7.50 per 1M tokens on the same date.",
+      "i18n": {
+        "zh-tw": {
+          "title": "Gemini 3.8 Flash 輸入價格 2027-01-01 起調高一倍",
+          "summary": "Google 的 Gemini API 定價頁標示，gemini-3.8-flash 付費層輸入價格到 2026 年 12 月 31 日為每百萬 token $0.75，2027 年 1 月 1 日起為 $1.50。輸出價格同日由 $3.75 調為 $7.50。"
+        }
+      },
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
+      "observed_at": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "verification": "human",
+      "confidence": "high"
+    }
+  ]
+}

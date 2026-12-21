@@ -1,0 +1,22 @@
+:root{color-scheme:light dark;--fg:#14202e;--bg:#fbfcfd;--mut:#4a5a6c;--acc:#0b6b63;--line:#d5dde6;--warn:#fff6dd}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eef5;--bg:#0f1b2d;--mut:#a9b8c9;--acc:#7fd1c7;--line:#2a3b52;--warn:#2a2a1a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--bg);padding:8px;z-index:9}
+header.site{border-bottom:1px solid var(--line);padding:12px 16px}
+.wrap{max-width:60rem;margin:0 auto;padding:0 16px}
+.brand{font-weight:700;text-decoration:none;font-size:1.2rem}
+nav.main ul,nav.lang ul{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:8px 0 0;padding:0}
+.disclaimer{background:var(--warn);border-left:4px solid var(--acc);padding:8px 12px;margin:12px 0 0;font-size:.9rem;color:var(--fg)}
+main{padding:24px 16px 48px}
+h1{line-height:1.25}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--line) 40%,transparent)}
+footer.site{border-top:1px solid var(--line);padding:16px;color:var(--mut);font-size:.9rem}
+footer.site ul{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:0;padding:0}
+.calc label{display:block;margin:12px 0 4px}.calc input,.calc select{font:inherit;padding:6px;max-width:100%}
+.calc output{display:block;font-size:1.5rem;margin-top:16px;font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
