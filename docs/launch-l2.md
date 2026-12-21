@@ -91,8 +91,8 @@ That `data/coffee.json` PR is L2 (denylist): the agent can prepare it on request
 
 One PR, yours to merge:
 
-1. `.github/workflows/deploy-prod.yml`: set `SITE_INDEXABLE: 'true'` and delete the "Guard against noindex regressions" step. Leave `deploy-preview.yml` alone: the preview stays noindex.
-2. Update `LEGAL_UPDATED` in `src/content/legal.ts` to the flip date (the Terms, Privacy and Refund pages show it).
+1. `.github/workflows/deploy-prod.yml`: `SITE_INDEXABLE: 'true'`, and the noindex guard is replaced by the opposite guard (no noindex meta on real pages, no `x-robots-tag` in `_headers`, `robots.txt` open and pointing at the sitemap, sitemap index present, no `workers.dev` host). Done in the launch PR. `deploy-preview.yml` is untouched: the preview stays noindex.
+2. `LEGAL_UPDATED` stays `2026-12-21` (Lman's decision for the launch PR: no legal text changes, so the date does not move).
 3. Check `public/` and `src/pages/robots.txt.ts`: with `SITE_INDEXABLE=true` the generated `robots.txt` becomes the open file and the noindex header and meta disappear (`docs/deploy.md`, "Launch gate").
 4. Run the workflow, approve, then verify on `https://harborclaw.ai`: 200, no `x-robots-tag: noindex`, no `noindex` meta, `robots.txt` open, `sitemap-index.xml` or the sitemap file reachable.
 5. Submit the sitemap under your own accounts: [Google Search Console, submit a sitemap](https://support.google.com/webmasters/answer/7451001) and [Bing Webmaster Tools, submit sitemaps](https://www.bing.com/webmasters/help/Sitemaps-3b5cf6ed). The agent does not create or touch these accounts.

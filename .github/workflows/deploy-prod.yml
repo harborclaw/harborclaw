@@ -5,7 +5,7 @@ name: deploy-prod
 #   2. repo variable PROD_DEPLOY_ENABLED == 'true' (unset = the job is skipped)
 #   3. GitHub Environment `production` with a required reviewer (approval before the job starts)
 #   4. environment secret CLOUDFLARE_API_TOKEN_PROD (the preview token is never used here)
-# Still builds with SITE_INDEXABLE=false and guards on noindex until the launch flip (docs/launch-l2.md step 6).
+# L2 launch (Lman approved 2026-12-21): production builds with SITE_INDEXABLE=true and guards that nothing is noindex. The preview deploy stays SITE_INDEXABLE=false.
 on:
   workflow_dispatch:
 permissions:
@@ -22,7 +22,7 @@ jobs:
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PROD }}
-      SITE_INDEXABLE: 'false'
+      SITE_INDEXABLE: 'true'
       PUBLIC_CF_WA_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
@@ -40,11 +40,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Build with SITE_INDEXABLE=false (noindex meta and X-Robots-Tag)
+      - name: Build with SITE_INDEXABLE=true (launch gate runs in the build)
         run: npm run build
-      - name: Guard against noindex regressions (remove this step in the launch PR, docs/launch-l2.md step 6)
+      - name: Guard the indexable build (the opposite of the preview guard)
         run: |
-          grep -q 'X-Robots-Tag: noindex' dist/_headers
-          grep -q 'name="robots" content="noindex' dist/en/index.html
+          # `! cmd` does not stop a bash -e script, so every "must not match" is an explicit if.
+          # dist/index.html is Astro's redirect stub for / (the edge serves the 301 from _redirects), and Astro marks it noindex itself; every real page must have none.
+          if find dist -name '*.html' ! -path dist/index.html -exec grep -l 'name="robots" content="noindex' {} + | grep -q .; then echo 'noindex meta in the prod build'; exit 1; fi
+          if grep -qi 'x-robots-tag' dist/_headers; then echo 'x-robots-tag in the prod _headers'; exit 1; fi
+          if grep -qE '^Disallow: */? *$' dist/robots.txt; then echo 'robots.txt disallows everything'; exit 1; fi
+          if grep -rq 'workers.dev' dist; then echo 'workers.dev host in the prod build'; exit 1; fi
+          grep -q '^Allow: /' dist/robots.txt
+          grep -q '^Sitemap: https://harborclaw.ai/sitemap-index.xml' dist/robots.txt
+          test -s dist/sitemap-index.xml
       - name: Deploy the production Worker (pinned wrangler from package-lock)
         run: npx --no-install wrangler deploy --config wrangler.prod.jsonc
