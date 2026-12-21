@@ -47,14 +47,14 @@ describe('production deploy prep (not live: no domain bound, manual, gated, noin
   const prod = JSON.parse(prodRaw.replace(/^\s*\/\/.*$/gm, ''));
   const pwf = readFileSync('.github/workflows/deploy-prod.yml', 'utf8');
   const doc = parse(pwf);
-  it('prod Worker has its own name, no workers.dev, no routes, no script', () => {
+  it('prod Worker has its own name, no workers.dev, no script, and binds only harborclaw.ai as a Custom Domain', () => {
     expect(prod.name).toBe('harborclaw');
     expect(prod.name).not.toBe(config.name);
     expect(prod.workers_dev).toBe(false);
     expect(prod.assets.directory).toBe(config.assets.directory);
     expect(prod.assets.html_handling).toBe(config.assets.html_handling);
-    for (const k of ['main', 'route', 'routes', 'zone_id', 'env']) expect(prod).not.toHaveProperty(k);
-    expect(prodRaw.replace(/^\s*\/\/.*$/gm, '')).not.toMatch(/harborclaw\.ai|custom_domain/);
+    for (const k of ['main', 'route', 'zone_id', 'env']) expect(prod).not.toHaveProperty(k);
+    expect(prod.routes).toEqual([{ pattern: 'harborclaw.ai', custom_domain: true }]);
   });
   it('workflow is workflow_dispatch only', () => {
     expect(Object.keys(doc.on)).toEqual(['workflow_dispatch']);
