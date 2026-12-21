@@ -76,6 +76,7 @@ const shapeOf = (id: string) => SHAPES[id];
     })}
   </div>
   <p class="note"><span class="pm">{t('note')}</span><span class="pa">{t('passNote')}</span></p>
+  <p class="note">{t('delivery')}</p>
   <p class="legalnote">{t('legalLead')} <a href={pagePath(lang, 'terms')}>{fl.terms}</a>, <a href={pagePath(lang, 'privacy')}>{fl.privacy}</a> {t('legalAnd')} <a href={pagePath(lang, 'refund')}>{fl.refund}</a>.</p>
   <div class="sum" role="status">
     {v.tiers.map((x) => (
@@ -87,5 +88,4 @@ const shapeOf = (id: string) => SHAPES[id];
       </div>
     ))}
   </div>
-  <section class="roaster"><h2>{t('roasterTitle')}</h2><div><p>{t('roasterText')}</p><p><a class="mail" href="mailto:hello@harborclaw.ai">{t('roasterCta')}</a></p></div></section>
 </div>

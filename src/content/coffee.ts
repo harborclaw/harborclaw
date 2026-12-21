@@ -18,7 +18,7 @@ export const usd = (n: number): string => `US$${n}`;
 type L = { en: string; 'zh-tw': string };
 const pick = (o: L, lang: Locale): string => (lang === 'zh-tw' ? o['zh-tw'] : o.en);
 
-/** Final copy from Orpheus (tiers, note, roaster). Only the "proposed / TBD" wording was removed once the prices were locked. */
+/** Final copy from Orpheus (tiers, note). Only the "proposed / TBD" wording was removed once the prices were locked. */
 const COPY = {
   brand: { en: 'HarborClaw', 'zh-tw': 'HarborClaw' },
   title: { en: 'Pick your cup size.', 'zh-tw': '挑一個你的杯型。' },
@@ -43,11 +43,9 @@ const COPY = {
   roast2: { en: 'Medium roast', 'zh-tw': '中焙' },
   roast3: { en: 'Dark roast', 'zh-tw': '深焙' },
   note: { en: 'Prices on the cups are monthly. Annual billing is separate.', 'zh-tw': '杯子上的價格是月繳。年繳另計。' },
-  roasterTitle: { en: 'Roaster', 'zh-tw': '烘焙 Roaster' },
+  delivery: { en: 'Delivery: the repo invite comes through Polar\'s GitHub repository access benefit. Files are Polar file downloads, available in the Polar customer portal after purchase.', 'zh-tw': '交付方式：repo 邀請透過 Polar 的 GitHub repository access 權益發送。檔案是 Polar 的檔案下載權益，購買後在 Polar 客戶入口下載。' },
   legalLead: { en: 'By continuing to checkout you agree to the', 'zh-tw': '前往結帳即表示你同意' },
   legalAnd: { en: 'and', 'zh-tw': '與' },
-  roasterText: { en: 'This is not a checkout. Email hello@harborclaw.ai for one line and one link on the radar page. No logo wall.', 'zh-tw': '這一檔不結帳。要雷達頁上一行字和一個連結，寫信到 hello@harborclaw.ai。不砌 logo 牆。' },
-  roasterCta: { en: 'hello@harborclaw.ai', 'zh-tw': 'hello@harborclaw.ai' },
   pageTitle: { en: 'Coffee', 'zh-tw': '咖啡' },
   pageDescription: { en: 'Three cup sizes, one rule: every cup tells you exactly what is inside.', 'zh-tw': '三種杯型，一個原則：每個杯子裡裝了什麼，一眼就看懂。' },
 } satisfies Record<string, L>;
@@ -56,19 +54,19 @@ interface TierCopy { name: L; nameEn: string; size: L; roast: 'roast1' | 'roast2
 const TIERS: Record<string, TierCopy> = {
   drip: { name: { en: 'Drip', 'zh-tw': '滴濾 Drip' }, nameEn: 'Drip', size: { en: 'Small', 'zh-tw': '小杯' }, roast: 'roast1',
     tag: { en: 'The house cup.', 'zh-tw': '店裡的固定杯。' },
-    features: [{ en: 'Read access to a private GitHub repo with the Pro template pack, updated every month.', 'zh-tw': '私有 GitHub repo 的讀取權，裡面是 Pro 模板包，每月更新。' }] },
+    features: [{ en: 'Read access to the private GitHub repo harborclaw/harborclaw-pro with the Pro template pack, updated every month. The invite comes through Polar.', 'zh-tw': '私有 GitHub repo harborclaw/harborclaw-pro 的讀取權，裡面是 Pro 模板包，每月更新。邀請透過 Polar 發送。' }] },
   americano: { name: { en: 'Americano', 'zh-tw': '美式 Americano' }, nameEn: 'Americano', size: { en: 'Medium', 'zh-tw': '中杯' }, roast: 'roast2',
     tag: { en: 'A longer pull.', 'zh-tw': '多萃一輪。' },
     features: [
       { en: 'Everything in Drip.', 'zh-tw': '含滴濾的全部。' },
-      { en: 'A monthly cross-model cost report in PDF and Markdown.', 'zh-tw': '每月一份跨模型成本實測，PDF 和 Markdown 都有。' },
+      { en: 'A monthly cross-model cost report in PDF and Markdown, downloaded from the Polar customer portal.', 'zh-tw': '每月一份跨模型成本實測，PDF 和 Markdown 都有，從 Polar 客戶入口下載。' },
       { en: 'New exec role cards before they are released on the open site.', 'zh-tw': '新的高管 AI 崗位卡，公開頁上架前先給。' }] },
   pourover: { name: { en: 'Pour Over', 'zh-tw': '手沖 Pour Over' }, nameEn: 'Pour Over', size: { en: 'Large', 'zh-tw': '大杯' }, roast: 'roast3',
     tag: { en: 'You taste the difference.', 'zh-tw': '你喝得出差別。' },
     features: [
       { en: 'Everything in Americano.', 'zh-tw': '含美式的全部。' },
       { en: 'A license key for team and commercial use.', 'zh-tw': '團隊與商用的 License Key。' },
-      { en: 'The full set of Workflow JSON files.', 'zh-tw': '整套 Workflow JSON。' }] },
+      { en: 'The full set of Workflow JSON files, downloaded from the Polar customer portal.', 'zh-tw': '整套 Workflow JSON，從 Polar 客戶入口下載。' }] },
 };
 
 export interface CoffeeView {
@@ -99,6 +97,6 @@ export function coffeeMarkdown(lang: Locale): string {
       `- ${v.t('passTitle')}: ${usd(t.data.price_annual)}${v.t('perYear')} (${v.t('passSub')} ${v.t('passFree')})`, '',
       `${v.t('whatsIn')}:`, '', ...t.features.map((f) => `- ${f}`), '');
   }
-  lines.push(v.t('note'), '', v.t('passNote'), '', `## ${v.t('roasterTitle')}`, '', v.t('roasterText'));
+  lines.push(v.t('note'), '', v.t('passNote'), '', v.t('delivery'));
   return lines.join('\n');
 }

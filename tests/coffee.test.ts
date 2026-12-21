@@ -35,7 +35,7 @@ describe.each(['en', 'zh-tw'])('/%s/coffee/ built page', (l) => {
   it('is zero-JS and has exactly one checkout bar with a placeholder link per tier and period', () => {
     expect(h).not.toMatch(/<script/i);
     expect(h.match(/class="sum"/g)).toHaveLength(1);
-    const bar = h.slice(h.indexOf('class="sum"'), h.indexOf('class="roaster"'));
+    const bar = h.slice(h.indexOf('class="sum"'));
     const hrefs = [...bar.matchAll(/class="cta p[ma]" href="([^"]+)"/g)].map((m) => m[1]).sort();
     expect(hrefs).toEqual(LOCKED.flatMap((t) => [`#checkout-${t.id}-annual`, `#checkout-${t.id}-monthly`]).sort());
     expect([...h.matchAll(/class="cta /g)]).toHaveLength(6);
@@ -68,5 +68,19 @@ describe('copy', () => {
   it('weekly report uses coffee.pour_over_cups and never specialty_cups', () => {
     const props = (readJson('reports/schema/weekly.schema.json') as any).properties.coffee.properties;
     expect(Object.keys(props)).toEqual(['drip_cups', 'americano_cups', 'pour_over_cups', 'amount_usd', 'api_cost_usd_per_day', 'radar_runway_days']);
+  });
+});
+
+describe.each(['en', 'zh-tw'])('/%s/coffee/ Roaster removed, delivery stated', (l) => {
+  const h = html(l);
+  it('has no Roaster section and no paid-listing wording; the page ends with the checkout bar', () => {
+    expect(h).not.toMatch(/roaster|烘焙 Roaster|class="mail"|one line and one link|雷達頁上一行字/i);
+    expect(h).not.toContain('mailto:');
+    expect(h).not.toContain('class="roaster"');
+  });
+  it('states how it is delivered: Polar GitHub benefit for the repo, Polar file downloads from the customer portal', () => {
+    expect(h).toContain('harborclaw/harborclaw-pro');
+    expect(h).toContain(l === 'en' ? "GitHub repository access benefit" : 'GitHub repository access 權益');
+    expect(h).toContain(l === 'en' ? 'Polar customer portal' : 'Polar 客戶入口');
   });
 });
