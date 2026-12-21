@@ -1,0 +1,81 @@
+---
+// /radar: semantic API pricing and consumer plans tables. Zero JS; desktop hairline ledger, mobile stacked cards via CSS @container.
+import type { Locale } from '../config/site';
+import { ui } from '../i18n/ui';
+import { apiPrices, formatPrice, plans } from '../lib/data';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const u = ui(lang);
+const R = u.radar;
+const api = apiPrices();
+const pl = plans();
+const unit = (k: string) => u.units[k] ?? k;
+---
+<section class="radar-section">
+  <h2 id="radar-api">{R.api}</h2>
+  <div class="tblwrap radar-wrap" tabindex="0" role="region" aria-labelledby="radar-api">
+    <table class="radar-tbl">
+      <thead>
+        <tr>
+          <th scope="col" class="c-vendor">{R.vendor}</th>
+          <th scope="col" class="c-item">{R.model}</th>
+          <th scope="col" class="c-price num">{R.price}</th>
+          <th scope="col" class="c-unit">{R.unit}</th>
+          <th scope="col" class="c-cond">{R.tier}</th>
+          <th scope="col" class="c-ver">{R.verified}</th>
+          <th scope="col" class="c-src">{R.source}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {api.length ? api.map((r) => (
+          <tr>
+            <td class="c-vendor">{r.vendor}</td>
+            <th scope="row" class="c-item is-model">{r.model}</th>
+            <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
+            <td class="c-unit">{unit(r.unit)}</td>
+            <td class="c-cond">{r.tier ?? ''}</td>
+            <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
+            <td class="c-src"><a href={r.source_url}>{R.source}</a></td>
+          </tr>
+        )) : (
+          <tr class="is-empty"><td colspan="7">{R.noData}</td></tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="radar-section">
+  <h2 id="radar-plans">{R.plans}</h2>
+  <div class="tblwrap radar-wrap" tabindex="0" role="region" aria-labelledby="radar-plans">
+    <table class="radar-tbl">
+      <thead>
+        <tr>
+          <th scope="col" class="c-vendor">{R.vendor}</th>
+          <th scope="col" class="c-item">{R.product}</th>
+          <th scope="col" class="c-price num">{R.price}</th>
+          <th scope="col" class="c-unit">{R.unit}</th>
+          <th scope="col" class="c-cond">{R.billing}</th>
+          <th scope="col" class="c-ver">{R.verified}</th>
+          <th scope="col" class="c-src">{R.source}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {pl.length ? pl.map((r) => (
+          <tr>
+            <td class="c-vendor">{r.vendor}</td>
+            <th scope="row" class="c-item">{r.product}</th>
+            <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
+            <td class="c-unit">{unit(r.period)}</td>
+            <td class="c-cond">{u.billing[r.billing] ?? r.billing}</td>
+            <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
+            <td class="c-src"><a href={r.source_url}>{R.source}</a></td>
+          </tr>
+        )) : (
+          <tr class="is-empty"><td colspan="7">{R.noData}</td></tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</section>

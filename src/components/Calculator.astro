@@ -18,7 +18,7 @@ const data = {
   coffee: `/${lang}/coffee/`, defaults: staticModels.map((m) => m!.id),
 };
 ---
-<p>{t.intro}</p>
+<p class="calc-intro">{t.intro}</p>
 
 <div class="calc" id="calc" hidden data-calc={JSON.stringify(data)}>
   <fieldset class="calc-models">
@@ -28,36 +28,44 @@ const data = {
     <p id="calc-max" class="calc-hint" role="status"></p>
   </fieldset>
   <div class="calc-presets" role="group" aria-label={t.presets}>
-    <span>{t.presets}:</span>
+    <span class="calc-presets-label">{t.presets}</span>
     {PRESETS.map((p) => <button type="button" data-preset={p.id}>{t.presetNames[p.id]}</button>)}
   </div>
   <div class="calc-fields">
-    <label for="calc-in">{t.inTokens}</label>
-    <input id="calc-in" type="number" min="0" step="1000" value="0" inputmode="numeric" />
-    <label for="calc-out">{t.outTokens}</label>
-    <input id="calc-out" type="number" min="0" step="1000" value="0" inputmode="numeric" />
-    <label for="calc-cache">{t.cacheRatio}: <span id="calc-cache-val">0%</span></label>
-    <input id="calc-cache" type="range" min="0" max="100" step="5" value="0" />
+    <div class="calc-field">
+      <label for="calc-in">{t.inTokens}</label>
+      <input id="calc-in" type="number" min="0" step="1000" value="0" inputmode="numeric" />
+    </div>
+    <div class="calc-field">
+      <label for="calc-out">{t.outTokens}</label>
+      <input id="calc-out" type="number" min="0" step="1000" value="0" inputmode="numeric" />
+    </div>
+    <div class="calc-field calc-field-range">
+      <label for="calc-cache">{t.cacheRatio}: <span id="calc-cache-val">0%</span></label>
+      <input id="calc-cache" type="range" min="0" max="100" step="5" value="0" />
+    </div>
   </div>
   <h2>{t.results}</h2>
-  <div class="tblwrap" tabindex="0" role="region" aria-label={t.results}><table id="calc-results"><thead><tr><th scope="col">{t.resultsCols.model}</th><th scope="col">{t.resultsCols.cost}</th><th scope="col">{t.resultsCols.verified}</th><th scope="col">{t.resultsCols.source}</th></tr></thead><tbody></tbody></table></div>
+  <div class="tblwrap calc-results-wrap" tabindex="0" role="region" aria-label={t.results}><table id="calc-results" class="calc-tbl"><thead><tr><th scope="col">{t.resultsCols.model}</th><th scope="col" class="num">{t.resultsCols.cost}</th><th scope="col">{t.resultsCols.verified}</th><th scope="col" class="c-src">{t.resultsCols.source}</th></tr></thead><tbody></tbody></table></div>
   <p id="calc-cache-note" class="calc-hint"></p>
-  <div id="calc-versus" aria-live="polite"></div>
+  <div id="calc-versus" class="calc-versus" aria-live="polite"></div>
   <p id="calc-pricenote" class="calc-price-only">{t.priceOnly}</p>
   <p id="calc-cups" class="calc-hint"></p>
 </div>
 
-<section id="calc-static">
+<section id="calc-static" class="calc-static">
   <h2>{t.staticTitle}</h2>
   <noscript><p>{t.needsJs}</p></noscript>
-  <div class="tblwrap" tabindex="0" role="region" aria-label={t.staticTitle}>
-    <table>
-      <caption>{t.assumptions.note}</caption>
+  <p id="calc-static-note" class="calc-hint">{t.assumptions.note}</p>
+  <p class="tbl-scroll-hint" aria-hidden="true">{lang === 'zh-tw' ? '← 左右滑動檢視完整表格 →' : '← Scroll table horizontally →'}</p>
+  <div class="tblwrap is-scrollable" tabindex="0" role="region" aria-label={t.staticTitle}>
+    <table class="calc-static-tbl" aria-describedby="calc-static-note">
+      <caption class="sr">{t.assumptions.note}</caption>
       <thead>
         <tr>
-          <th scope="col">{t.assumptions.name}</th><th scope="col">{t.assumptions.calls}</th><th scope="col">{t.assumptions.inCall}</th><th scope="col">{t.assumptions.outCall}</th>
-          <th scope="col">{t.assumptions.monthlyIn}</th><th scope="col">{t.assumptions.monthlyOut}</th><th scope="col">{t.assumptions.cache}</th>
-          {staticModels.map((m) => <th scope="col">{m!.label} ({t.perMonth})</th>)}
+          <th scope="col">{t.assumptions.name}</th><th scope="col" class="num">{t.assumptions.calls}</th><th scope="col" class="num">{t.assumptions.inCall}</th><th scope="col" class="num">{t.assumptions.outCall}</th>
+          <th scope="col" class="num">{t.assumptions.monthlyIn}</th><th scope="col" class="num">{t.assumptions.monthlyOut}</th><th scope="col" class="num">{t.assumptions.cache}</th>
+          {staticModels.map((m) => <th scope="col" class="num">{m!.label} ({t.perMonth})</th>)}
         </tr>
       </thead>
       <tbody>
@@ -65,10 +73,10 @@ const data = {
           const u = presetUsage(p);
           return (
             <tr>
-              <th scope="row">{t.presetNames[p.id]}<br /><small>{t.presetDescs[p.id]}</small></th>
-              <td>{p.callsPerDay}</td><td>{formatTokens(p.inputPerCall)}</td><td>{formatTokens(p.outputPerCall)}</td>
-              <td>{formatTokens(u.inputTokens)}</td><td>{formatTokens(u.outputTokens)}</td><td>{pct(p.cacheHitRatio)}</td>
-              {staticModels.map((m) => <td>{formatUsd(monthlyCost(m!, u).usd)}</td>)}
+              <th scope="row">{t.presetNames[p.id]}<small>{t.presetDescs[p.id]}</small></th>
+              <td class="num">{p.callsPerDay}</td><td class="num">{formatTokens(p.inputPerCall)}</td><td class="num">{formatTokens(p.outputPerCall)}</td>
+              <td class="num">{formatTokens(u.inputTokens)}</td><td class="num">{formatTokens(u.outputTokens)}</td><td class="num">{pct(p.cacheHitRatio)}</td>
+              {staticModels.map((m) => <td class="num">{formatUsd(monthlyCost(m!, u).usd)}</td>)}
             </tr>
           );
         })}
