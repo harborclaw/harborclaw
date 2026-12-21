@@ -60,7 +60,7 @@ const TIERS: Record<string, TierCopy> = {
     features: [
       { en: 'Everything in Drip.', 'zh-tw': '含滴濾的全部。' },
       { en: 'A monthly cross-model cost report in PDF and Markdown, downloaded from the Polar customer portal.', 'zh-tw': '每月一份跨模型成本實測，PDF 和 Markdown 都有，從 Polar 客戶入口下載。' },
-      { en: 'New exec role cards before they are released on the open site.', 'zh-tw': '新的高管 AI 崗位卡，公開頁上架前先給。' }] },
+      { en: 'New exec role cards before they are released on the open site, delivered as a Polar file download, the same way as the monthly report.', 'zh-tw': '新的高管 AI 崗位卡，公開頁上架前先給，和每月報告一樣以 Polar 檔案下載提供。' }] },
   pourover: { name: { en: 'Pour Over', 'zh-tw': '手沖 Pour Over' }, nameEn: 'Pour Over', size: { en: 'Large', 'zh-tw': '大杯' }, roast: 'roast3',
     tag: { en: 'You taste the difference.', 'zh-tw': '你喝得出差別。' },
     features: [
