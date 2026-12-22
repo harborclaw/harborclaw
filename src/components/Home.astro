@@ -13,19 +13,20 @@ const isZh = lang === 'zh-tw';
 
 const api = apiPrices();
 const pl = plans();
+const consumerPlans = pl.filter((p) => p.segment !== 'team');
 const ch = changes();
 const latestVerified = maxDate([...api, ...pl]) ?? '—';
 
 const stats = isZh
   ? [
       { label: 'API 牌價筆數', value: String(api.length) },
-      { label: '個人訂閱方案', value: String(pl.length) },
+      { label: '個人訂閱方案', value: String(consumerPlans.length) },
       { label: '已記錄變動', value: String(ch.length) },
       { label: '最後驗證日期', value: latestVerified },
     ]
   : [
       { label: 'API prices', value: String(api.length) },
-      { label: 'Consumer plans', value: String(pl.length) },
+      { label: 'Consumer plans', value: String(consumerPlans.length) },
       { label: 'Logged changes', value: String(ch.length) },
       { label: 'Last verified', value: latestVerified },
     ];
@@ -36,7 +37,7 @@ const cards = isZh
         idx: '01',
         kicker: '即時牌價',
         title: '雷達',
-        desc: '各家 AI 廠商的 API token 牌價與個人訂閱方案，每筆都標示驗證日期與官方來源。',
+        desc: '各家 AI 廠商的 API token 牌價、個人訂閱方案與團隊每席價格，每筆都標示驗證日期與官方來源。',
         href: pagePath(lang, 'radar'),
         cta: '進入雷達 →',
       },
@@ -72,7 +73,7 @@ const cards = isZh
         idx: '01',
         kicker: 'Verified list prices',
         title: 'Radar',
-        desc: 'API token rates and consumer subscription plans across AI vendors, each tied to a source page and verification date.',
+        desc: 'API token rates, consumer subscription plans, and per-seat team prices, each tied to a source page and verification date.',
         href: pagePath(lang, 'radar'),
         cta: 'Open Radar →',
       },

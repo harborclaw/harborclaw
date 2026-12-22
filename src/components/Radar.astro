@@ -1,9 +1,10 @@
 ---
-// /radar: semantic API pricing and consumer plans tables. Zero JS; desktop hairline ledger, mobile stacked cards via CSS @container.
+// /radar: semantic API pricing, consumer plans, and per-seat team plans. Zero JS; desktop hairline ledger, mobile stacked cards via CSS @container.
 import type { Locale } from '../config/site';
 import { ui } from '../i18n/ui';
 import { apiPrices, formatPrice, plans } from '../lib/data';
 import { mdUrl } from '../lib/escape';
+import { teamPlansCopy } from '../lib/team-plans';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -11,6 +12,11 @@ const u = ui(lang);
 const R = u.radar;
 const api = apiPrices();
 const pl = plans();
+const teamCopy = teamPlansCopy(lang);
+const planSections = [
+  { id: 'radar-plans', title: R.plans, note: '', rows: pl.filter((p) => p.segment !== 'team') },
+  { id: 'radar-team', title: teamCopy.title, note: teamCopy.note, rows: pl.filter((p) => p.segment === 'team') },
+];
 const unit = (k: string) => u.units[k] ?? k;
 ---
 <section class="radar-section">
@@ -50,39 +56,42 @@ const unit = (k: string) => u.units[k] ?? k;
   </div>
 </section>
 
-<section class="radar-section">
-  <h2 id="radar-plans">{R.plans}</h2>
-  <div class="tblwrap radar-wrap" tabindex="0" role="region" aria-labelledby="radar-plans">
-    <table class="radar-tbl">
-      <thead>
-        <tr>
-          <th scope="col" class="c-vendor">{R.vendor}</th>
-          <th scope="col" class="c-item">{R.product}</th>
-          <th scope="col" class="c-price num">{R.price}</th>
-          <th scope="col" class="c-unit">{R.unit}</th>
-          <th scope="col" class="c-cond">{R.billing}</th>
-          <th scope="col" class="c-ver">{R.verified}</th>
-          <th scope="col" class="c-src">{R.source}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {pl.length ? pl.map((r) => {
-          const srcHref = mdUrl(r.source_url);
-          return (
-            <tr>
-              <td class="c-vendor">{r.vendor}</td>
-              <th scope="row" class="c-item">{r.product}</th>
-              <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
-              <td class="c-unit">{unit(r.period)}</td>
-              <td class="c-cond">{u.billing[r.billing] ?? r.billing}</td>
-              <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
-              <td class="c-src">{srcHref ? <a href={srcHref}>{R.source}</a> : R.source}</td>
-            </tr>
-          );
-        }) : (
-          <tr class="is-empty"><td colspan="7">{R.noData}</td></tr>
-        )}
-      </tbody>
-    </table>
-  </div>
-</section>
+{planSections.map((sec) => (
+  <section class="radar-section">
+    <h2 id={sec.id}>{sec.title}</h2>
+    {sec.note ? <p>{sec.note}</p> : null}
+    <div class="tblwrap radar-wrap" tabindex="0" role="region" aria-labelledby={sec.id}>
+      <table class="radar-tbl">
+        <thead>
+          <tr>
+            <th scope="col" class="c-vendor">{R.vendor}</th>
+            <th scope="col" class="c-item">{R.product}</th>
+            <th scope="col" class="c-price num">{R.price}</th>
+            <th scope="col" class="c-unit">{R.unit}</th>
+            <th scope="col" class="c-cond">{R.billing}</th>
+            <th scope="col" class="c-ver">{R.verified}</th>
+            <th scope="col" class="c-src">{R.source}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sec.rows.length ? sec.rows.map((r) => {
+            const srcHref = mdUrl(r.source_url);
+            return (
+              <tr>
+                <td class="c-vendor">{r.vendor}</td>
+                <th scope="row" class="c-item">{r.product}</th>
+                <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
+                <td class="c-unit">{unit(r.period)}</td>
+                <td class="c-cond">{u.billing[r.billing] ?? r.billing}</td>
+                <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
+                <td class="c-src">{srcHref ? <a href={srcHref}>{R.source}</a> : R.source}</td>
+              </tr>
+            );
+          }) : (
+            <tr class="is-empty"><td colspan="7">{R.noData}</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </section>
+))}

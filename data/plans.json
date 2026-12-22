@@ -82,6 +82,66 @@
       "verification": "auto",
       "confidence": "high",
       "notes": "Visible plan name \"Ultra\" (\"10x Pro usage every week\"). The page's data-plan attribute key is max_20x_monthly."
+    },
+    {
+      "id": "anthropic-claude-team-standard-annual",
+      "vendor": "Anthropic",
+      "product": "Claude Team Standard (per seat)",
+      "price": 20,
+      "currency": "USD",
+      "period": "month",
+      "billing": "annual",
+      "segment": "team",
+      "source_url": "https://claude.com/pricing",
+      "observed_at": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "verification": "auto",
+      "confidence": "high"
+    },
+    {
+      "id": "anthropic-claude-team-standard-monthly",
+      "vendor": "Anthropic",
+      "product": "Claude Team Standard (per seat)",
+      "price": 25,
+      "currency": "USD",
+      "period": "month",
+      "billing": "monthly",
+      "segment": "team",
+      "source_url": "https://claude.com/pricing",
+      "observed_at": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "verification": "auto",
+      "confidence": "high"
+    },
+    {
+      "id": "anthropic-claude-team-premium-annual",
+      "vendor": "Anthropic",
+      "product": "Claude Team Premium (per seat)",
+      "price": 100,
+      "currency": "USD",
+      "period": "month",
+      "billing": "annual",
+      "segment": "team",
+      "source_url": "https://claude.com/pricing",
+      "observed_at": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "verification": "auto",
+      "confidence": "high"
+    },
+    {
+      "id": "anthropic-claude-team-premium-monthly",
+      "vendor": "Anthropic",
+      "product": "Claude Team Premium (per seat)",
+      "price": 125,
+      "currency": "USD",
+      "period": "month",
+      "billing": "monthly",
+      "segment": "team",
+      "source_url": "https://claude.com/pricing",
+      "observed_at": "2026-12-21",
+      "verified_at": "2026-12-21",
+      "verification": "auto",
+      "confidence": "high"
     }
   ]
 }

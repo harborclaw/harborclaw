@@ -108,6 +108,7 @@ describe('real data', () => {
     const p = planOptions();
     expect(p.length).toBeGreaterThan(0);
     expect(p.every((x) => x.usdPerMonth > 0)).toBe(true);
+    expect(p.some((x) => /team/i.test(x.id) || /team/i.test(x.label))).toBe(false);
     expect(cupPrice()).toBe(5);
   });
 });

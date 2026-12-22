@@ -3,11 +3,16 @@ import type { Locale } from '../config/site';
 import { calcText } from '../i18n/calc';
 import { PRESETS, presetUsage, monthlyCost, formatUsd, formatTokens, MAX_MODELS } from '../lib/calc';
 import { cupPrice, modelOptions, planOptions, STATIC_MODEL_IDS } from '../lib/calc-data';
+import { formatPrice, plans } from '../lib/data';
+import { mdUrl } from '../lib/escape';
+import { teamPlansCopy } from '../lib/team-plans';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = calcText(lang);
 const models = modelOptions();
 const planList = planOptions();
+const team = plans().filter((p) => p.segment === 'team');
+const teamCopy = teamPlansCopy(lang);
 const cup = cupPrice();
 const staticModels = STATIC_MODEL_IDS.map((id) => models.find((m) => m.id === id)).filter((m) => !!m);
 const pct = (r: number) => `${Math.round(r * 100)}%`;
@@ -88,6 +93,38 @@ const data = {
     {staticModels.map((m) => <li>{m!.label}: {t.verified} {m!.verifiedAt}, <a href={m!.source}>{t.source}</a></li>)}
   </ul>
 </section>
+
+{team.length > 0 && (
+  <section class="calc-static">
+    <h2 id="calc-team">{teamCopy.title}</h2>
+    <p class="calc-hint">{teamCopy.note}</p>
+    <div class="tblwrap" tabindex="0" role="region" aria-labelledby="calc-team">
+      <table class="calc-static-tbl">
+        <thead>
+          <tr>
+            <th scope="col">{lang === 'zh-tw' ? '方案' : 'Plan'}</th>
+            <th scope="col" class="num">{t.perMonth}</th>
+            <th scope="col">{t.resultsCols.verified}</th>
+            <th scope="col">{t.resultsCols.source}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {team.map((p) => {
+            const href = mdUrl(p.source_url);
+            return (
+              <tr>
+                <th scope="row">{p.product}<small>{p.billing === 'annual' ? (lang === 'zh-tw' ? '年繳，換算每月，每一席' : 'annual, per month, one seat') : (lang === 'zh-tw' ? '月繳，每一席' : 'monthly, one seat')}</small></th>
+                <td class="num">{formatPrice(p.price, p.currency)}</td>
+                <td>{p.verified_at}</td>
+                <td>{href ? <a href={href}>{t.source}</a> : t.source}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}
 
 <script>
   import '../scripts/calculator';

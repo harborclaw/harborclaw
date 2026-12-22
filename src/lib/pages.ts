@@ -6,6 +6,8 @@ import { ui } from '../i18n/ui';
 import { INSIGHTS_SECTION, insightsFor, loadInsights, type Insight } from './insights';
 import { mdLink, mdText, mdUrl } from './escape';
 import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
+import { GEMINI_STEP_ID, geminiStepMarkdown } from './scenarios';
+import { teamPlansCopy } from './team-plans';
 
 export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change' | 'coffee' | 'insights' | 'insight';
 
@@ -35,23 +37,39 @@ export const mdPath = (lang: Locale, slug: string): string => (slug ? `/${lang}/
 export const ogPath = (lang: Locale, slug: string): string => (slug ? `/og/${lang}/${slug}.png` : `/og/${lang}.png`);
 export const absolute = (path: string): string => SITE_URL + path;
 
+function planTable(l: Locale, rows: ReturnType<typeof plans>): string[] {
+  const u = ui(l);
+  const unit = (k: string) => u.units[k] ?? k;
+  const R = u.radar;
+  const body = rows.map((r) => `| ${mdText(r.vendor)} | ${mdText(r.product)} | ${mdText(formatPrice(r.price, r.currency))} | ${mdText(unit(r.period))} | ${mdText(u.billing[r.billing] ?? r.billing)} | ${mdText(r.verified_at)} | ${mdLink(u.radar.source, r.source_url)} |`);
+  return [
+    `| ${R.vendor} | ${R.product} | ${R.price} | ${R.unit} | ${R.billing} | ${R.verified} | ${R.source} |`,
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...(body.length ? body : [`| ${R.noData} | | | | | | |`]),
+  ];
+}
+
 export function radarMarkdown(l: Locale): string {
   const u = ui(l);
   const api = apiPrices();
   const pl = plans();
   const unit = (k: string) => u.units[k] ?? k;
   const apiRows = api.map((r) => `| ${mdText(r.vendor)} | ${mdText(r.model)} | ${mdText(formatPrice(r.price, r.currency))} | ${mdText(unit(r.unit))} | ${mdText(r.tier ?? '')} | ${mdText(r.verified_at)} | ${mdLink(u.radar.source, r.source_url)} |`);
-  const planRows = pl.map((r) => `| ${mdText(r.vendor)} | ${mdText(r.product)} | ${mdText(formatPrice(r.price, r.currency))} | ${mdText(unit(r.period))} | ${mdText(u.billing[r.billing] ?? r.billing)} | ${mdText(r.verified_at)} | ${mdLink(u.radar.source, r.source_url)} |`);
   const R = u.radar;
+  const team = teamPlansCopy(l);
+  const consumer = pl.filter((p) => p.segment !== 'team');
+  const seats = pl.filter((p) => p.segment === 'team');
   return [
     `## ${R.api}`, '',
     `| ${R.vendor} | ${R.model} | ${R.price} | ${R.unit} | ${R.tier} | ${R.verified} | ${R.source} |`,
     '| --- | --- | --- | --- | --- | --- | --- |',
     ...(apiRows.length ? apiRows : [`| ${R.noData} | | | | | | |`]), '',
     `## ${R.plans}`, '',
-    `| ${R.vendor} | ${R.product} | ${R.price} | ${R.unit} | ${R.billing} | ${R.verified} | ${R.source} |`,
-    '| --- | --- | --- | --- | --- | --- | --- |',
-    ...(planRows.length ? planRows : [`| ${R.noData} | | | | | | |`]),
+    ...planTable(l, consumer),
+    '',
+    `## ${team.title}`, '',
+    team.note, '',
+    ...planTable(l, seats),
   ].join('\n');
 }
 
@@ -69,6 +87,7 @@ export function changeMarkdown(c: ReturnType<typeof changes>[number], l: Locale)
   if (c.effective_date) lines.push(`- ${u.changes.effective}: ${mdText(c.effective_date)}`);
   const src = mdUrl(c.source_url);
   lines.push(`- ${u.radar.verified}: ${mdText(c.verified_at)}`, `- ${u.radar.source}: ${src ? `<${src}>` : mdText(c.source_url)}`);
+  if (c.id === GEMINI_STEP_ID) lines.push('', geminiStepMarkdown(l));
   return lines.join('\n');
 }
 
@@ -86,9 +105,10 @@ export function changesMarkdown(l: Locale): string {
 }
 
 export function calculatorMarkdown(l: Locale): string {
-  const u = ui(l);
   const t = calcText(l);
-  return `${t.intro}\n\n${t.priceOnly}\n\n${radarMarkdown(l).split('\n## ')[0]}`;
+  const radar = radarMarkdown(l);
+  const team = radar.slice(radar.indexOf(`## ${teamPlansCopy(l).title}`));
+  return `${t.intro}\n\n${t.priceOnly}\n\n${team}\n\n${radar.split('\n## ')[0]}`;
 }
 
 export function insightMarkdown(c: Insight, l: Locale): string {
@@ -125,7 +145,7 @@ export function getPages(): Page[] {
     {
       slug: 'radar', kind: 'radar', locales: all,
       title: (l) => ui(l).nav.radar,
-      description: (l) => (l === 'zh-tw' ? '各家 AI 的 API 價格與個人訂閱方案，每筆附來源與驗證日期。' : 'API prices and consumer plans across AI vendors, each with a source and verification date.'),
+      description: (l) => (l === 'zh-tw' ? '各家 AI 的 API 價格、個人訂閱方案與團隊每席價格，每筆附來源與驗證日期。' : 'API prices, consumer plans, and per-seat team plans, each with a source and verification date.'),
       markdown: radarMarkdown, lastmod: maxDate([...api, ...plans()]),
     },
     {
