@@ -3,6 +3,7 @@ import { STATIC_PAGES } from '../content/static';
 import { coffeeDescription, coffeeMarkdown, coffeeTitle } from '../content/coffee';
 import { calcText } from '../i18n/calc';
 import { ui } from '../i18n/ui';
+import { PRESETS } from './calc';
 import { INSIGHTS_SECTION, insightsFor, loadInsights, type Insight } from './insights';
 import { mdLink, mdText, mdUrl } from './escape';
 import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
@@ -27,6 +28,17 @@ export interface Page {
   insightSlug?: string;
 }
 
+const EXTRA_UNIT: Record<string, { en: string; 'zh-tw': string }> = {
+  per_1m_cache_write_tokens: { en: 'per 1M cache-write tokens', 'zh-tw': '每百萬快取寫入 token' },
+  per_1m_batch_input_tokens: { en: 'per 1M batch input tokens', 'zh-tw': '每百萬 Batch 輸入 token' },
+  per_1m_batch_output_tokens: { en: 'per 1M batch output tokens', 'zh-tw': '每百萬 Batch 輸出 token' },
+};
+const unitLabel = (l: Locale, k: string, fallback: Record<string, string>): string => {
+  const extra = EXTRA_UNIT[k];
+  if (extra) return l === 'zh-tw' ? extra['zh-tw'] : extra.en;
+  return fallback[k] ?? k;
+};
+
 const pick = <T>(m: Partial<Record<Locale, T>> & { en: T }, l: Locale): T => m[l] ?? m.en;
 const enabled = (ls: readonly Locale[]) => ls.filter((l) => (enabledLocales as readonly string[]).includes(l));
 
@@ -39,7 +51,7 @@ export const absolute = (path: string): string => SITE_URL + path;
 
 function planTable(l: Locale, rows: ReturnType<typeof plans>): string[] {
   const u = ui(l);
-  const unit = (k: string) => u.units[k] ?? k;
+  const unit = (k: string) => unitLabel(l, k, u.units);
   const R = u.radar;
   const body = rows.map((r) => `| ${mdText(r.vendor)} | ${mdText(r.product)} | ${mdText(formatPrice(r.price, r.currency))} | ${mdText(unit(r.period))} | ${mdText(u.billing[r.billing] ?? r.billing)} | ${mdText(r.verified_at)} | ${mdLink(u.radar.source, r.source_url)} |`);
   return [
@@ -53,7 +65,7 @@ export function radarMarkdown(l: Locale): string {
   const u = ui(l);
   const api = apiPrices();
   const pl = plans();
-  const unit = (k: string) => u.units[k] ?? k;
+  const unit = (k: string) => unitLabel(l, k, u.units);
   const apiRows = api.map((r) => `| ${mdText(r.vendor)} | ${mdText(r.model)} | ${mdText(formatPrice(r.price, r.currency))} | ${mdText(unit(r.unit))} | ${mdText(r.tier ?? '')} | ${mdText(r.verified_at)} | ${mdLink(u.radar.source, r.source_url)} |`);
   const R = u.radar;
   const team = teamPlansCopy(l);
@@ -80,7 +92,7 @@ function changeText(c: ReturnType<typeof changes>[number], l: Locale) {
 export function changeMarkdown(c: ReturnType<typeof changes>[number], l: Locale): string {
   const u = ui(l);
   const t = changeText(c, l)!;
-  const unit = c.unit ? u.units[c.unit] : c.period ? u.units[c.period] : '';
+  const unit = c.unit ? unitLabel(l, c.unit, u.units) : c.period ? unitLabel(l, c.period, u.units) : '';
   const lines = [mdText(t.summary), ''];
   lines.push(`- ${mdText(`${c.vendor} ${c.model ?? c.product}`)}: ${mdText(`${formatPrice(c.price, c.currency)} ${unit ?? ''}`)}`);
   if (c.previous_price != null) lines.push(`- ${u.changes.previous}: ${mdText(formatPrice(c.previous_price, c.currency))}`);
@@ -108,7 +120,8 @@ export function calculatorMarkdown(l: Locale): string {
   const t = calcText(l);
   const radar = radarMarkdown(l);
   const team = radar.slice(radar.indexOf(`## ${teamPlansCopy(l).title}`));
-  return `${t.intro}\n\n${t.priceOnly}\n\n${team}\n\n${radar.split('\n## ')[0]}`;
+  const scenarios = PRESETS.map((p) => `- ${t.presetNames[p.id]}: ${t.presetDescs[p.id]}`).join('\n');
+  return `${t.intro}\n\n${t.assumptions.note}\n\n${t.noBreakEven}\n\n${t.wallNote}\n\n${scenarios}\n\n${t.priceOnly}\n\n${team}\n\n${radar.split('\n## ')[0]}`;
 }
 
 export function insightMarkdown(c: Insight, l: Locale): string {

@@ -51,8 +51,11 @@ describe('step 0 scenarios', () => {
     const c = changes().find((x) => x.id === '2026-12-21-google-gemini-3-8-flash-price-step-up')!;
     const en = changeMarkdown(c, 'en');
     const zh = changeMarkdown(c, 'zh-tw');
-    expect(en).toContain('Prompt Caching and Batch discounts are not applied');
-    expect(en).toContain('not a personal measured bill');
+    expect(en).toContain('This is not a personal measured bill');
+    expect(en).toContain('Not listed');
+    expect(en).toContain('$40.92');
+    expect(en).toContain('$30.69');
+    expect(en).not.toContain('Prompt Caching and Batch discounts are not applied');
     expect(en).toContain('$2.81');
     expect(en).toContain('$5.63');
     expect(en).toContain('$16.88');
@@ -62,7 +65,10 @@ describe('step 0 scenarios', () => {
     expect(en).toContain('$24.30');
     expect(en).toContain('$48.60');
     expect(geminiStepMarkdown('en')).toContain('/en/radar/#radar-team');
-    expect(zh).toContain('尚未套用 Prompt Caching 與 Batch 折扣，亦非個人實測帳單');
+    expect(zh).toContain('這不是個人實測帳單');
+    expect(zh).toContain('未記載');
+    expect(zh).toContain('門檻以內');
+    expect(zh).not.toContain('尚未套用');
     expect(zh).toContain('/zh-tw/radar/#radar-team');
     for (const text of [en, zh]) {
       expect(text).not.toMatch(/you should|switch to|建議改買|建議切換/i);

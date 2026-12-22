@@ -2,17 +2,20 @@
 // /radar: semantic API pricing, consumer plans, and per-seat team plans. Zero JS; desktop hairline ledger, mobile stacked cards via CSS @container.
 import type { Locale } from '../config/site';
 import { ui } from '../i18n/ui';
-import { apiPrices, formatPrice, plans } from '../lib/data';
+import { formatPrice, plans } from '../lib/data';
 import { mdUrl } from '../lib/escape';
+import { radarHeaders, radarModels } from '../lib/radar-rows';
 import { teamPlansCopy } from '../lib/team-plans';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const u = ui(lang);
 const R = u.radar;
-const api = apiPrices();
 const pl = plans();
 const teamCopy = teamPlansCopy(lang);
+const H = radarHeaders(lang);
+const models = radarModels(lang);
+const blank = H.missing;
 const planSections = [
   { id: 'radar-plans', title: R.plans, note: '', rows: pl.filter((p) => p.segment !== 'team') },
   { id: 'radar-team', title: teamCopy.title, note: teamCopy.note, rows: pl.filter((p) => p.segment === 'team') },
@@ -21,35 +24,43 @@ const unit = (k: string) => u.units[k] ?? k;
 ---
 <section class="radar-section">
   <h2 id="radar-api">{R.api}</h2>
+  <p class="calc-hint">{lang === 'zh-tw' ? '官方頁面沒有的欄位顯示未記載，不是 0。' : 'A field the vendor page does not list is shown as Not listed. It is not zero.'}</p>
   <div class="tblwrap radar-wrap" tabindex="0" role="region" aria-labelledby="radar-api">
-    <table class="radar-tbl">
+    <table class="radar-model">
       <thead>
         <tr>
-          <th scope="col" class="c-vendor">{R.vendor}</th>
-          <th scope="col" class="c-item">{R.model}</th>
-          <th scope="col" class="c-price num">{R.price}</th>
-          <th scope="col" class="c-unit">{R.unit}</th>
-          <th scope="col" class="c-cond">{R.tier}</th>
-          <th scope="col" class="c-ver">{R.verified}</th>
-          <th scope="col" class="c-src">{R.source}</th>
+          <th scope="col">{H.vendor}</th>
+          <th scope="col">{H.model}</th>
+          <th scope="col" class="num">{H.input}</th>
+          <th scope="col" class="num">{H.output}</th>
+          <th scope="col" class="num">{H.cacheRead}</th>
+          <th scope="col" class="num">{H.cacheWrite}</th>
+          <th scope="col" class="num">{H.batch}</th>
+          <th scope="col">{H.condition}</th>
+          <th scope="col">{H.verified}</th>
+          <th scope="col">{H.source}</th>
         </tr>
       </thead>
       <tbody>
-        {api.length ? api.map((r) => {
-          const srcHref = mdUrl(r.source_url);
+        {models.length ? models.map((r) => {
+          const srcHref = mdUrl(r.source);
+          const lines = (items: string[]) => items.length ? items.map((l) => <span class="radar-line">{l}</span>) : <span class="is-missing">{blank}</span>;
           return (
             <tr>
-              <td class="c-vendor">{r.vendor}</td>
-              <th scope="row" class="c-item is-model">{r.model}</th>
-              <td class="c-price num">{formatPrice(r.price, r.currency)}</td>
-              <td class="c-unit">{unit(r.unit)}</td>
-              <td class="c-cond">{r.tier ?? ''}</td>
-              <td class="c-ver" data-label={R.verified}>{r.verified_at}</td>
-              <td class="c-src">{srcHref ? <a href={srcHref}>{R.source}</a> : R.source}</td>
+              <td class="m-vendor" data-label={H.vendor}>{r.vendor}</td>
+              <th scope="row" class="m-item" data-label={H.model}>{r.model}</th>
+              <td class="num" data-label={H.input}>{lines(r.input)}</td>
+              <td class="num" data-label={H.output}>{lines(r.output)}</td>
+              <td class="num" data-label={H.cacheRead}>{lines(r.cacheRead)}</td>
+              <td class="num" data-label={H.cacheWrite}>{lines(r.cacheWrite)}</td>
+              <td class="num" data-label={H.batch}>{lines(r.batch)}</td>
+              <td class="m-cond" data-label={H.condition}>{r.condition.length ? r.condition.map((l) => <span class="radar-line">{l}</span>) : blank}</td>
+              <td class="m-ver" data-label={H.verified}>{r.verified}</td>
+              <td class="m-src" data-label={H.source}>{srcHref ? <a href={srcHref}>{H.source}</a> : H.source}</td>
             </tr>
           );
         }) : (
-          <tr class="is-empty"><td colspan="7">{R.noData}</td></tr>
+          <tr class="is-empty"><td colspan="10">{R.noData}</td></tr>
         )}
       </tbody>
     </table>

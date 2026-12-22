@@ -3,7 +3,13 @@ import { join } from 'node:path';
 
 export interface Limit { name: string; value?: number; range?: { min: number; max: number }; unit: string; confidence: string }
 interface Base { id: string; vendor: string; price: number; currency: string; source_url: string; observed_at: string; verified_at: string; verification: 'auto' | 'human'; confidence: string; limits?: Limit[]; notes?: string }
-export interface ApiPrice extends Base { model: string; unit: string; tier?: string; effective_from?: string; effective_until?: string; context_length?: number }
+export interface ApiSchedule { kind: 'peak' | 'off_peak'; windows_utc?: string[]; days?: string; excludes?: string }
+export interface ApiPrice extends Base {
+  model: string; unit: string; tier?: string; tier_kind?: string;
+  effective_from?: string; effective_until?: string; context_length?: number;
+  context_threshold_tokens?: number; cache_min_tokens?: number; cache_ttl?: string;
+  cache_mode?: string; reasoning_billing?: string; batch_window?: string; schedule?: ApiSchedule;
+}
 export interface Plan extends Base { product: string; period: string; billing: string; price_total?: number; segment?: string }
 export interface Change extends Base { model?: string; product?: string; change_type: string; previous_price?: number | null; unit?: string; period?: string; effective_date?: string; title: string; summary: string; i18n?: Record<string, { title: string; summary: string }> }
 

@@ -1,7 +1,7 @@
 ---
 import type { Locale } from '../config/site';
 import { calcText } from '../i18n/calc';
-import { PRESETS, presetUsage, monthlyCost, formatUsd, formatTokens, MAX_MODELS } from '../lib/calc';
+import { PRESETS, formatUsd, formatTokens, quoteCost, quoteNotes, workloadOf, MAX_MODELS } from '../lib/calc';
 import { cupPrice, modelOptions, planOptions, STATIC_MODEL_IDS } from '../lib/calc-data';
 import { formatPrice, plans } from '../lib/data';
 import { mdUrl } from '../lib/escape';
@@ -11,17 +11,21 @@ const { lang } = Astro.props;
 const t = calcText(lang);
 const models = modelOptions();
 const planList = planOptions();
+const pro = planList.find((p) => p.id === 'anthropic-claude-pro-monthly');
 const team = plans().filter((p) => p.segment === 'team');
 const teamCopy = teamPlansCopy(lang);
 const cup = cupPrice();
 const staticModels = STATIC_MODEL_IDS.map((id) => models.find((m) => m.id === id)).filter((m) => !!m);
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 const data = {
-  models: models.map(({ id, label, input, output, cacheRead, verifiedAt, source }) => ({ id, label, input, output, cacheRead, verifiedAt, source })),
+  models,
   plans: planList.map((p) => ({ id: p.id, label: p.label, price: p.usdPerMonth, verifiedAt: p.verifiedAt, source: p.source })),
-  cup, max: MAX_MODELS, presets: PRESETS.map((p) => ({ id: p.id, name: t.presetNames[p.id], ...presetUsage(p) })), t,
+  cup, max: MAX_MODELS, proPrice: pro?.usdPerMonth ?? null,
+  presets: PRESETS.map((p) => ({ id: p.id, ...p })),
+  t,
   coffee: `/${lang}/coffee/`, defaults: staticModels.map((m) => m!.id),
 };
+const cols = t.resultsCols;
 ---
 <p class="calc-intro">{t.intro}</p>
 
@@ -36,24 +40,55 @@ const data = {
     <span class="calc-presets-label">{t.presets}</span>
     {PRESETS.map((p) => <button type="button" data-preset={p.id}>{t.presetNames[p.id]}</button>)}
   </div>
+  <p id="calc-preset-desc" class="calc-hint"></p>
   <div class="calc-fields">
+    <div class="calc-field">
+      <label for="calc-calls">{t.calls}</label>
+      <input id="calc-calls" type="number" min="0" step="1" value="0" inputmode="numeric" />
+    </div>
     <div class="calc-field">
       <label for="calc-in">{t.inTokens}</label>
       <input id="calc-in" type="number" min="0" step="1000" value="0" inputmode="numeric" />
     </div>
     <div class="calc-field">
       <label for="calc-out">{t.outTokens}</label>
-      <input id="calc-out" type="number" min="0" step="1000" value="0" inputmode="numeric" />
+      <input id="calc-out" type="number" min="0" step="100" value="0" inputmode="numeric" />
     </div>
     <div class="calc-field calc-field-range">
       <label for="calc-cache">{t.cacheRatio}: <span id="calc-cache-val">0%</span></label>
       <input id="calc-cache" type="range" min="0" max="100" step="5" value="0" />
     </div>
   </div>
+  <p id="calc-batch-line" class="calc-hint"></p>
+  <p class="calc-hint">{t.daysNote}</p>
   <h2>{t.results}</h2>
-  <div class="tblwrap calc-results-wrap" tabindex="0" role="region" aria-label={t.results}><table id="calc-results" class="calc-tbl"><thead><tr><th scope="col">{t.resultsCols.model}</th><th scope="col" class="num">{t.resultsCols.cost}</th><th scope="col">{t.resultsCols.verified}</th><th scope="col" class="c-src">{t.resultsCols.source}</th></tr></thead><tbody></tbody></table></div>
-  <p id="calc-cache-note" class="calc-hint"></p>
-  <div id="calc-versus" class="calc-versus" aria-live="polite"></div>
+  <div class="calc-sort" role="group" aria-label={t.sortLabel}>
+    <button type="button" id="calc-sort-eff" aria-pressed="true">{t.sortEff}</button>
+    <button type="button" id="calc-sort-list" aria-pressed="false">{t.sortList}</button>
+  </div>
+  <div class="tblwrap calc-results-wrap" tabindex="0" role="region" aria-label={t.results}>
+    <table id="calc-results" class="calc-tbl">
+      <thead>
+        <tr>
+          <th scope="col">{cols.model}</th>
+          <th scope="col" class="num">{cols.list}</th>
+          <th scope="col" class="num">{cols.effective}</th>
+          <th scope="col" class="num">{cols.vsLow}</th>
+          <th scope="col" class="num">{cols.vsPro}{pro ? ` ${formatUsd(pro.usdPerMonth)}` : ''}</th>
+          <th scope="col">{cols.verified}</th>
+          <th scope="col">{cols.source}</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p id="calc-gaps" class="calc-hint"></p>
+  <div class="calc-versus">
+    <label for="calc-seat">{t.seat}</label>
+    <div><select id="calc-seat"></select></div>
+    <div id="calc-versus" aria-live="polite"></div>
+  </div>
+  <p class="calc-price-only">{t.noBreakEven}</p>
   <p id="calc-pricenote" class="calc-price-only">{t.priceOnly}</p>
   <p id="calc-cups" class="calc-hint"></p>
 </div>
@@ -62,6 +97,7 @@ const data = {
   <h2>{t.staticTitle}</h2>
   <noscript><p>{t.needsJs}</p></noscript>
   <p id="calc-static-note" class="calc-hint">{t.assumptions.note}</p>
+  <p class="calc-hint">{t.wallNote} <a href={`/${lang}/radar/#radar-team`}>{teamCopy.title}</a></p>
   <p class="tbl-scroll-hint" aria-hidden="true">{lang === 'zh-tw' ? '← 左右滑動檢視完整表格 →' : '← Scroll table horizontally →'}</p>
   <div class="tblwrap is-scrollable" tabindex="0" role="region" aria-label={t.staticTitle}>
     <table class="calc-static-tbl" aria-describedby="calc-static-note">
@@ -69,25 +105,32 @@ const data = {
       <thead>
         <tr>
           <th scope="col">{t.assumptions.name}</th><th scope="col" class="num">{t.assumptions.calls}</th><th scope="col" class="num">{t.assumptions.inCall}</th><th scope="col" class="num">{t.assumptions.outCall}</th>
-          <th scope="col" class="num">{t.assumptions.monthlyIn}</th><th scope="col" class="num">{t.assumptions.monthlyOut}</th><th scope="col" class="num">{t.assumptions.cache}</th>
-          {staticModels.map((m) => <th scope="col" class="num">{m!.label} ({t.perMonth})</th>)}
+          <th scope="col" class="num">{t.assumptions.monthlyIn}</th><th scope="col" class="num">{t.assumptions.monthlyOut}</th><th scope="col" class="num">{t.assumptions.cache}</th><th scope="col" class="num">{t.assumptions.batch}</th>
+          {staticModels.map((m) => <th scope="col" class="num">{m!.label}<small>{t.listCol} / {t.effCol}</small></th>)}
         </tr>
       </thead>
       <tbody>
         {PRESETS.map((p) => {
-          const u = presetUsage(p);
+          const u = workloadOf(p);
+          const w = { ...u };
           return (
             <tr>
               <th scope="row">{t.presetNames[p.id]}<small>{t.presetDescs[p.id]}</small></th>
               <td class="num">{p.callsPerDay}</td><td class="num">{formatTokens(p.inputPerCall)}</td><td class="num">{formatTokens(p.outputPerCall)}</td>
-              <td class="num">{formatTokens(u.inputTokens)}</td><td class="num">{formatTokens(u.outputTokens)}</td><td class="num">{pct(p.cacheHitRatio)}</td>
-              {staticModels.map((m) => <td class="num">{formatUsd(monthlyCost(m!, u).usd)}</td>)}
+              <td class="num">{formatTokens(p.callsPerDay * p.inputPerCall * p.days)}</td><td class="num">{formatTokens(p.callsPerDay * p.outputPerCall * p.days)}</td>
+              <td class="num">{pct(p.cacheHitRatio)}</td><td class="num">{pct(p.batchShare)}</td>
+              {staticModels.map((m) => {
+                const q = quoteCost(m!, w);
+                const notes = quoteNotes(q).map((c) => t.notes[c]).join(', ');
+                return <td><span class="num">{t.listCol} {formatUsd(q.listUsd)}</span><span class="num">{t.effCol} {formatUsd(q.effectiveUsd)}</span><small>{notes}</small></td>;
+              })}
             </tr>
           );
         })}
       </tbody>
     </table>
   </div>
+  <p class="calc-price-only">{t.noBreakEven}</p>
   <p class="calc-hint">{t.priceOnly}</p>
   <ul class="calc-hint">
     {staticModels.map((m) => <li>{m!.label}: {t.verified} {m!.verifiedAt}, <a href={m!.source}>{t.source}</a></li>)}
@@ -98,6 +141,7 @@ const data = {
   <section class="calc-static">
     <h2 id="calc-team">{teamCopy.title}</h2>
     <p class="calc-hint">{teamCopy.note}</p>
+    <p class="calc-price-only">{t.noBreakEven}</p>
     <div class="tblwrap" tabindex="0" role="region" aria-labelledby="calc-team">
       <table class="calc-static-tbl">
         <thead>
