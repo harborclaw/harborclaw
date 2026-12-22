@@ -87,9 +87,11 @@ describe('breakEven and cups', () => {
 
 describe('presets', () => {
   it('state their assumptions and multiply them out', () => {
-    expect(PRESETS.map((p) => p.id)).toEqual(['light-chat', 'heavy-research', 'coding-agent']);
-    expect(presetUsage(PRESETS[0])).toEqual({ inputTokens: 900_000, outputTokens: 300_000, cacheHitRatio: 0 });
-    expect(presetUsage(PRESETS[2])).toEqual({ inputTokens: 360_000_000, outputTokens: 9_000_000, cacheHitRatio: 0.7 });
+    expect(PRESETS.map((p) => p.id)).toEqual(['solo-chat', 'docs', 'coding', 'coding-batch', 'long-context', 'wall']);
+    expect(presetUsage(PRESETS[0])).toEqual({ inputTokens: 1_500_000, outputTokens: 450_000, cacheHitRatio: 0.1 });
+    expect(presetUsage(PRESETS[2])).toEqual({ inputTokens: 112_500_000, outputTokens: 3_600_000, cacheHitRatio: 0.75 });
+    expect(PRESETS[3].batchShare).toBe(0.5);
+    expect(presetUsage(PRESETS[5]).inputTokens).toBe(presetUsage(PRESETS[2]).inputTokens);
   });
   it('have a name and description in every enabled locale', () => {
     for (const l of ['en', 'zh-tw'] as const) for (const p of PRESETS) { expect(calcText(l).presetNames[p.id]).toBeTruthy(); expect(calcText(l).presetDescs[p.id]).toBeTruthy(); }
@@ -100,10 +102,11 @@ describe('real data', () => {
   it('lists only verified, USD, input+output priced options with a source and date', () => {
     const o = modelOptions();
     expect(o.length).toBeGreaterThanOrEqual(6);
-    for (const x of o) { expect(x.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/); expect(x.source).toMatch(/^https:\/\//); expect(x.input).toBeGreaterThan(0); expect(x.output).toBeGreaterThan(0); }
+    for (const x of o) { expect(x.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/); expect(x.source).toMatch(/^https:\/\//); expect(x.standard.input).toBeGreaterThan(0); expect(x.standard.output).toBeGreaterThan(0); }
     expect(new Set(o.map((x) => x.id)).size).toBe(o.length);
+    expect(o).toHaveLength(14);
   });
-  it('has no cache-read price in the current data, so the ratio must be ignored everywhere', () => expect(modelOptions().every((x) => x.cacheRead === null)).toBe(true));
+  it('has a verified cache-read price on every current standard side', () => expect(modelOptions().every((x) => x.standard.cacheRead != null && x.standard.cacheRead > 0)).toBe(true));
   it('plans are monthly, paid, consumer; the cup is the Americano monthly price', () => {
     const p = planOptions();
     expect(p.length).toBeGreaterThan(0);

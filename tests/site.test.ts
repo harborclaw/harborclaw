@@ -205,16 +205,26 @@ describe('cloudflare files', () => {
     const home = read(join(DIST, 'en', 'index.html'));
     expect(home).toMatch(/<dt>Consumer plans<\/dt>\s*<dd>5<\/dd>/);
     const step = read(join(DIST, 'en', 'changes', '2026-12-21-google-gemini-3-8-flash-price-step-up', 'index.html'));
-    expect(step).toContain('Prompt Caching and Batch discounts are not applied');
+    expect(step).toContain('This is not a personal measured bill');
+    expect(step).toContain('Not listed');
+    expect(step).toContain('$40.92');
+    expect(step).not.toContain('Prompt Caching and Batch discounts are not applied');
     expect(step).toContain('$2.81');
     expect(step).toContain('$5.63');
     expect(step).toContain('$97.88');
     expect(step).toContain('$195.75');
     expect(step).not.toMatch(/you should|switch to/i);
     const stepZh = read(join(DIST, 'zh-tw', 'changes', '2026-12-21-google-gemini-3-8-flash-price-step-up', 'index.html'));
-    expect(stepZh).toContain('尚未套用 Prompt Caching 與 Batch 折扣');
-    expect(stepZh).toContain('亦非個人實測帳單');
+    expect(stepZh).toContain('這不是個人實測帳單');
+    expect(stepZh).toContain('未記載');
+    expect(stepZh).toContain('門檻以內');
+    expect(stepZh).not.toContain('尚未套用');
     expect(stepZh).not.toContain('建議');
+    expect(calc).toContain('$16.20');
+    expect(calc).toContain('$13.50');
+    expect(calc).toContain('within the threshold');
+    expect(calc).toContain('Usage caps are not published. This is not a break-even.');
+    expect(radar).toContain('Not listed');
   });
 
   it('no investor, AI Fund or Andrew Ng mention, no worksFor, no Roaster anywhere in the build; IrisGo only in the disclaimer and the legal pages', () => {

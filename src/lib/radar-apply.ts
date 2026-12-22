@@ -27,7 +27,8 @@ const empty = (): Diff => ({ changes: [], missing_known_plans: [], missing_known
 export const norm = (s: string | null | undefined): string => (s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const same = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 type PriceField = 'input_usd_per_1m' | 'output_usd_per_1m';
-const priceField = (unit: string): PriceField | undefined => (unit.endsWith('_input_tokens') ? 'input_usd_per_1m' : unit.endsWith('_output_tokens') ? 'output_usd_per_1m' : undefined);
+// The extractor record has only standard input and output. Cache, batch, and write rows are not "missing" when it omits them.
+const priceField = (unit: string): PriceField | undefined => (unit === 'per_1m_input_tokens' ? 'input_usd_per_1m' : unit === 'per_1m_output_tokens' ? 'output_usd_per_1m' : undefined);
 
 export function diffApi(rows: ApiRow[], recs: ApiRecord[], sourceUrl: string): Diff {
   const d = empty();
