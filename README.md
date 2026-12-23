@@ -100,7 +100,7 @@ reports/               weekly schema + generated reports
 integrations/          writes _redirects and _headers at build time
 ```
 
-When you add CJK text to `src/` or `data/`, regenerate the OG font subset: `node scripts/subset-font.mjs /path/to/NotoSansTC-Bold.otf` (SIL OFL 1.1, source: github.com/notofonts/noto-cjk).
+When you add CJK text to `src/` or `data/`, regenerate the OG font subset (SIL OFL 1.1, source: github.com/notofonts/noto-cjk): `node scripts/subset-font.mjs --locale zh-tw --source /path/to/NotoSansCJKtc-Bold.otf`. Japanese uses its own face: `node scripts/subset-font.mjs --locale ja --source /path/to/NotoSansCJKjp-Bold.otf`.
 
 ## Preview deploy
 

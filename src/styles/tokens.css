@@ -18,3 +18,13 @@
  --measure:68ch;--measure-cjk:40em;
  --radius:0;--bw:1px;--page-max:1240px;--stroke:2.4;
 }
+/* Japanese must not fall through to PingFang TC or JhengHei (those draw Traditional Chinese glyphs). */
+html:lang(ja){
+ --font-sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;
+ --lh:1.8;--lh-cjk:1.85;
+}
+/* Simplified Chinese faces, ahead of any Traditional face inherited from :root. */
+html:lang(zh-CN){
+ --font-sans:"PingFang SC","Noto Sans SC","Microsoft YaHei","Source Han Sans SC",sans-serif;
+ --lh:1.7;--lh-cjk:1.75;
+}

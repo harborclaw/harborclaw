@@ -1,7 +1,8 @@
 import type { Locale } from '../config/site';
 import { DISCLAIMER } from '../i18n/disclaimer';
+import { exact } from '../lib/locale-text';
 
-export const aboutBody = (lang: Locale): string => (lang === 'zh-tw' ? ZH : EN);
+export const aboutBody = (lang: Locale): string => exact({ en: EN, 'zh-tw': ZH }, lang, 'about');
 
 const EN = `I'm Lman Chu. Harborclaw is a one-person lab that I run from Taiwan as a sole proprietor. I take AI agent setups apart and write down what they cost, where they break, and which pieces you can reuse.
 

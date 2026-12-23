@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locale } from '../config/site';
+import { exact } from '../lib/locale-text';
 
 export interface CoffeeTierData {
   id: string;
@@ -16,7 +17,7 @@ export const coffeeTiers = (): CoffeeTierData[] =>
 export const usd = (n: number): string => `US$${n}`;
 
 type L = { en: string; 'zh-tw': string };
-const pick = (o: L, lang: Locale): string => (lang === 'zh-tw' ? o['zh-tw'] : o.en);
+const pick = (o: L, lang: Locale): string => exact(o, lang, 'coffee');
 
 /** Version A, approved by Lman: one coffee a month, one pack of files back. Wording rules are in DESIGN.md section 7. */
 const COPY = {

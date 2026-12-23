@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harborclaw.ai/schema/glossary.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "locales", "machine_translation", "terms", "banned"],
+  "properties": {
+    "version": { "const": 1 },
+    "locales": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "enum": ["en", "zh-tw", "ja"] }
+    },
+    "machine_translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["excluded_slugs", "reason"],
+      "properties": {
+        "excluded_slugs": { "type": "array", "minItems": 3, "items": { "type": "string", "minLength": 1 } },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "terms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "en", "zh-tw", "ja"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "en": { "type": "string", "minLength": 1 },
+          "zh-tw": { "type": "string", "minLength": 1 },
+          "ja": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "banned": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}

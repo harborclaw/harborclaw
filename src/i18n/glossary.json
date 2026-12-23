@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "locales": ["en", "zh-tw", "ja"],
+  "machine_translation": {
+    "excluded_slugs": ["terms", "privacy", "refund"],
+    "reason": "Terms, Privacy, and Refund are human-authored legal pages and stay out of the machine-translation pipeline."
+  },
+  "terms": [
+    { "id": "cache-read-share", "en": "cache-read share", "zh-tw": "快取讀取佔比", "ja": "キャッシュ読み取り比率" },
+    { "id": "not-listed", "en": "Not listed", "zh-tw": "未記載", "ja": "記載なし" },
+    { "id": "coffee-pass", "en": "Coffee Pass", "zh-tw": "咖啡卡", "ja": "コーヒーパス" },
+    { "id": "verified", "en": "verified", "zh-tw": "已驗證", "ja": "検証済み" },
+    { "id": "list-price", "en": "list price", "zh-tw": "牌價", "ja": "リスト価格" },
+    { "id": "sole-proprietor", "en": "sole proprietor", "zh-tw": "獨資經營", "ja": "個人事業主" },
+    { "id": "effective-monthly-cost", "en": "effective monthly cost", "zh-tw": "有效月費", "ja": "実質月額" }
+  ],
+  "banned": ["IrisGo", "AI Fund", "Andrew Ng", "sponsor", "donate", "打賞", "you should"]
+}
