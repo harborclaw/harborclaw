@@ -42,7 +42,7 @@ describe('translation-gated pages', () => {
       }
       for (const lang of page.locales) expect(page.title(lang).length).toBeGreaterThan(0);
     }
-    for (const slug of ['', 'about', 'cases', 'cases/harborclaw-radar', 'radar', 'changes', 'calculator', 'coffee']) {
+    for (const slug of ['', 'about', 'cases', 'cases/harborclaw-radar', 'cases/block-buzz-healer', 'radar', 'changes', 'calculator', 'coffee']) {
       expect(pages.find((p) => p.slug === slug)?.locales, slug).toEqual(['en', 'zh-tw', 'ja']);
     }
     expect(pages.find((p) => p.slug.startsWith('changes/'))?.locales).toEqual(['en', 'zh-tw', 'ja']);
