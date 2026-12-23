@@ -7,7 +7,9 @@ import { TRAINING_CRAWLERS, robotsTxt } from '../src/lib/seo';
 
 const DIST = 'dist';
 const built = existsSync(DIST);
-const htmlFiles = built ? walk(DIST).filter((f) => f.endsWith('.html') && f !== join(DIST, 'index.html')) : [];
+// 404.html is served for unknown addresses. It is not a page of its own, so it has no canonical, hreflang, Markdown twin or OG image; it has its own test below.
+const NOT_FOUND = join(DIST, '404.html');
+const htmlFiles = built ? walk(DIST).filter((f) => f.endsWith('.html') && f !== join(DIST, 'index.html') && f !== NOT_FOUND) : [];
 const read = (f: string) => readFileSync(f, 'utf8');
 const hreflangs = (html: string) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => ({ hreflang: m[1], href: m[2] }));
 
@@ -95,6 +97,30 @@ describe('perf checker', () => {
 
 describe('cloudflare files', () => {
   it('redirects root with 301 and never by IP or Accept-Language', () => expect(redirectsFile()).toContain('/ /en/ 301'));
+  it('short addresses without a locale 301 to the English page, with and without a trailing slash', () => {
+    const lines = read(join(DIST, '_redirects')).split('\n');
+    for (const s of ['about', 'coffee', 'radar', 'changes', 'calculator', 'roles', 'notes', 'cases', 'terms', 'privacy', 'refund']) {
+      expect(lines).toContain(`/${s} /en/${s}/ 301`);
+      expect(lines).toContain(`/${s}/ /en/${s}/ 301`);
+      expect(existsSync(join(DIST, 'en', s, 'index.html')), s).toBe(true);
+    }
+    const from = lines.filter((x) => x.startsWith('/')).map((x) => x.split(' ')[0]);
+    expect(new Set(from).size).toBe(from.length);
+  });
+  it('unknown addresses get a real 404 page: both Workers serve it, in both languages, with links that exist', () => {
+    for (const f of ['wrangler.jsonc', 'wrangler.prod.jsonc']) expect(read(f)).toMatch(/"not_found_handling": "404-page"/);
+    const h = read(NOT_FOUND);
+    expect(h).toContain('This page is not here.');
+    expect(h).toContain('這一頁不在這裡。');
+    expect(h.match(/<h1/g)).toHaveLength(1);
+    expect(h).toContain('class="disclaimer"');
+    expect(h).not.toMatch(/rel="canonical"|hreflang="x-default"/);
+    if (process.env.SITE_INDEXABLE !== 'true') expect(h).toContain('<meta name="robots" content="noindex">');
+    const links = [...h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map((m) => m[1]);
+    expect(links.length).toBeGreaterThan(12);
+    for (const l of links) expect(existsSync(join(DIST, l, 'index.html')), l).toBe(true);
+    for (const f of ['sitemap-en.xml', 'sitemap-zh-tw.xml', 'llms.txt']) expect(read(join(DIST, f))).not.toContain('404');
+  });
   it('robots.txt when indexable is the fully open file Lman chose', () => {
     const r = robotsTxt(true);
     expect(r).toMatch(/User-agent: \*\nAllow: \/\n/);
@@ -203,7 +229,9 @@ describe('cloudflare files', () => {
     expect(calc).toContain('id="calc-team"');
     expect(calc).toContain('Claude Team Premium (per seat)');
     const home = read(join(DIST, 'en', 'index.html'));
-    expect(home).toMatch(/<dt>Consumer plans<\/dt>\s*<dd>5<\/dd>/);
+    expect(home).toMatch(/<dt>API prices<\/dt>\s*<dd>5 vendors, 12 models<\/dd>/);
+    expect(home).toMatch(/<dt>Consumer plans<\/dt>\s*<dd>Anthropic only, for now<\/dd>/);
+    expect(home).not.toMatch(/Logged changes|<dd>145<\/dd>/);
     const step = read(join(DIST, 'en', 'changes', '2026-12-21-google-gemini-3-8-flash-price-step-up', 'index.html'));
     expect(step).toContain('This is not a personal measured bill');
     expect(step).toContain('Not listed');

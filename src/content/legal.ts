@@ -6,7 +6,7 @@ import { coffeeView, usd } from './coffee';
 export type LegalSlug = 'terms' | 'privacy' | 'refund';
 export const LEGAL_SLUGS: LegalSlug[] = ['terms', 'privacy', 'refund'];
 /** The single "Last updated" date for all three pages. Change it in the same commit as any text change. */
-export const LEGAL_UPDATED = '2026-12-21';
+export const LEGAL_UPDATED = '2026-12-23';
 const MAIL = 'hello@harborclaw.ai';
 const BUYER_TERMS = 'https://polar.sh/legal/checkout-buyer-terms';
 
@@ -43,7 +43,7 @@ ${plans(l)}
 
 - **GitHub repo 讀取權**（三個方案都有）：私有 repo harborclaw/harborclaw-pro，透過 Polar 的 GitHub repository access 權益發送邀請。你需要自己的 GitHub 帳號。付款後，在 Polar 的結帳確認頁或客戶入口連結你的 GitHub 帳號並按「Request my invite」，再到 GitHub 接受邀請。方案結束時，存取權會被移除。
 - **License Key**（Pour Over）：由 Polar 發放，在客戶入口查看。
-- **檔案**（Americano 的每月成本報告 PDF 與 Markdown、Pour Over 的 Workflow JSON）：以 Polar 的檔案下載（File Downloads）權益提供。購買後到 Polar 客戶入口下載。細節以購買當下方案頁為準。
+- **檔案**（Americano 的每月成本報告 Markdown、Pour Over 的 Workflow JSON）：以 Polar 的檔案下載（File Downloads）權益提供。購買後到 Polar 客戶入口下載。細節以購買當下方案頁為準。
 
 我們承諾上表列出的項目，不承諾其他功能或特定的更新內容。
 
@@ -116,7 +116,7 @@ The annual 10-cup Coffee Pass renews every year. You can cancel any time in the 
 
 - **GitHub repo read access** (all three plans): the private repo harborclaw/harborclaw-pro, with the invitation sent through Polar's GitHub repository access benefit. You need your own GitHub account. After you pay, connect it on the Polar checkout confirmation page or in the customer portal, click "Request my invite", then accept the invitation on GitHub. When your plan ends, the access is removed.
 - **License key** (Pour Over): issued by Polar and shown in the customer portal.
-- **Files** (the Americano monthly cost report in PDF and Markdown, and the Pour Over Workflow JSON): provided as Polar File Downloads benefits. After purchase, download them from the Polar customer portal. The plan page at the time of purchase is the reference.
+- **Files** (the Americano monthly cost report in Markdown, and the Pour Over Workflow JSON): provided as Polar File Downloads benefits. After purchase, download them from the Polar customer portal. The plan page at the time of purchase is the reference.
 
 We promise the items listed in the table. We do not promise other features or any particular content in future updates.
 

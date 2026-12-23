@@ -1,6 +1,7 @@
 import { enabledLocales, HREFLANG, SITE_URL, type Locale } from '../config/site';
 import { STATIC_PAGES } from '../content/static';
 import { coffeeDescription, coffeeMarkdown, coffeeTitle } from '../content/coffee';
+import { CASES, casesMarkdown, casesOg, casesText, inLocale } from '../content/cases';
 import { calcText } from '../i18n/calc';
 import { ui } from '../i18n/ui';
 import { PRESETS } from './calc';
@@ -10,7 +11,7 @@ import { apiPrices, changes, formatPrice, maxDate, plans } from './data';
 import { GEMINI_STEP_ID, geminiStepMarkdown } from './scenarios';
 import { teamPlansCopy } from './team-plans';
 
-export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change' | 'coffee' | 'insights' | 'insight';
+export type PageKind = 'static' | 'radar' | 'changes' | 'calculator' | 'change' | 'coffee' | 'insights' | 'insight' | 'cases' | 'case';
 
 export interface Page {
   /** Locale-less slug: '' (home), 'radar', 'changes/<id>' ... */
@@ -22,6 +23,8 @@ export interface Page {
   description: (l: Locale) => string;
   /** Markdown body (without the H1). Same content as the HTML page. */
   markdown: (l: Locale) => string;
+  /** Words for the OG image when the bundled font subset lacks a glyph the page uses. Drop once the subset is rebuilt. */
+  og?: (l: Locale) => { title?: string; subtitle?: string };
   lastmod?: string;
   changeId?: string;
   /** Set on 'insight' pages. */
@@ -152,8 +155,22 @@ export function getPages(): Page[] {
     pages.push({
       slug: s.slug, kind: 'static', locales,
       title: (l) => pick(s.title, l), description: (l) => pick(s.description, l), markdown: s.body,
+      ...(s.slug === '' ? { og: (l: Locale) => casesOg('home', l) } : {}),
     });
   }
+  const caseLocales = enabled(['en', 'zh-tw']);
+  pages.push(
+    {
+      slug: 'cases', kind: 'cases', locales: caseLocales,
+      title: (l) => casesText('title', l), description: (l) => casesText('description', l),
+      markdown: casesMarkdown, og: (l) => casesOg('list', l), lastmod: maxDate(CASES.map((c) => ({ verified_at: c.updated }))),
+    },
+    ...CASES.map((c): Page => ({
+      slug: `cases/${c.slug}`, kind: 'case', locales: caseLocales,
+      title: (l) => inLocale(c.title, l), description: (l) => inLocale(c.description, l),
+      markdown: (l) => inLocale(c.body, l), lastmod: c.updated, og: (l) => (l === 'zh-tw' ? c.ogZh : {}),
+    })),
+  );
   pages.push(
     {
       slug: 'radar', kind: 'radar', locales: all,

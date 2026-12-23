@@ -9,6 +9,7 @@ export const getStaticPaths = (() =>
 
 export const GET = async ({ props }: { props: { slug: string; lang: Locale } }) => {
   const page = getPages().find((p) => p.slug === props.slug)!;
-  const png = await renderOg({ title: page.title(props.lang), subtitle: page.description(props.lang), badge: LOCALE_LABEL[props.lang] });
+  const og = page.og?.(props.lang) ?? {};
+  const png = await renderOg({ title: og.title ?? page.title(props.lang), subtitle: og.subtitle ?? page.description(props.lang), badge: LOCALE_LABEL[props.lang] });
   return new Response(png, { headers: { 'Content-Type': 'image/png' } });
 };

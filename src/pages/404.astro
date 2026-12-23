@@ -1,0 +1,77 @@
+---
+// Served with a 404 status for any unknown address (`not_found_handling` in both wrangler configs).
+// One bilingual page: the edge cannot know the reader's language. It has no canonical, hreflang, Markdown twin or OG image because it is not a page of its own.
+import '../styles/tokens.css';
+import '../styles.css';
+import { enabledLocales, HREFLANG, LOCALE_LABEL, SITE_INDEXABLE, SITE_NAME, type Locale } from '../config/site';
+import { CASES, inLocale } from '../content/cases';
+import { DISCLAIMER } from '../i18n/disclaimer';
+import { ui } from '../i18n/ui';
+import { BEACON_SRC, beaconAttr } from '../lib/analytics';
+import { INSIGHTS_SECTION, hasInsights } from '../lib/insights';
+import { pagePath } from '../lib/pages';
+
+const beacon = beaconAttr(import.meta.env.PUBLIC_CF_WA_TOKEN);
+const TEXT: Partial<Record<Locale, { title: string; body: string; latest: string }>> = {
+  en: { title: 'This page is not here.', body: 'The address may have a typo, or the page may have moved. These all work:', latest: 'Latest case' },
+  'zh-tw': { title: '這一頁不在這裡。', body: '網址可能打錯，或頁面已經搬走。下面這些都找得到：', latest: '最新拆解' },
+};
+const columns = enabledLocales.flatMap((l) => {
+  const t = TEXT[l];
+  if (!t) return [];
+  const n = ui(l).nav;
+  const links: [string, string][] = [
+    ['', n.home], ['cases', n.cases], ['radar', n.radar], ['calculator', n.calculator],
+    ...(hasInsights(l) ? [[INSIGHTS_SECTION, n.insights] as [string, string]] : []), ['coffee', n.coffee], ['about', n.about],
+  ];
+  return [{ l, t, links, latest: { href: pagePath(l, `cases/${CASES[0].slug}`), title: inLocale(CASES[0].title, l) } }];
+});
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found · {SITE_NAME}</title>
+    <meta name="description" content="This page is not here. Links to the parts of Harborclaw that are." />
+    {!SITE_INDEXABLE && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui('en').skip}</a>
+    <header class="site">
+      <div class="wrap">
+        <div class="header-bar">
+          <a class="brand" href={pagePath('en', '')}>Harborclaw</a>
+          <nav class="lang" aria-label={ui('en').lang}>
+            <ul>{enabledLocales.map((l) => <li><a href={pagePath(l, '')} hreflang={HREFLANG[l]} lang={HREFLANG[l]}>{LOCALE_LABEL[l]}</a></li>)}</ul>
+          </nav>
+        </div>
+        <p class="disclaimer">{DISCLAIMER.en}</p>
+      </div>
+    </header>
+    <main id="main" class="wrap wide">
+      <p class="kicker">404</p>
+      <div class="nf">
+        {columns.map(({ l, t, links, latest }, i) => (
+          <section lang={HREFLANG[l]}>
+            {i === 0 ? <h1>{t.title}</h1> : <h2>{t.title}</h2>}
+            <p>{t.body}</p>
+            <p>{t.latest}: <a href={latest.href}>{latest.title}</a></p>
+            <ul>{links.map(([slug, label]) => <li><a href={pagePath(l, slug)}>{label}</a></li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <ul>
+          <li><a href={pagePath('en', 'terms')}>{ui('en').footer.terms}</a></li>
+          <li><a href={pagePath('en', 'privacy')}>{ui('en').footer.privacy}</a></li>
+          <li><a href={pagePath('en', 'refund')}>{ui('en').footer.refund}</a></li>
+        </ul>
+      </div>
+    </footer>
+    {beacon && <script is:inline type="module" src={BEACON_SRC} data-cf-beacon={beacon}></script>}
+  </body>
+</html>

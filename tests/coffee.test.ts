@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Converter } from 'opencc-js';
-import { coffeeMarkdown, coffeeTiers } from '../src/content/coffee';
+import { coffeeMarkdown, coffeeTiers, coffeeView } from '../src/content/coffee';
 import { readJson } from '../src/lib/schemas';
 
 const html = (l: string) => readFileSync(`dist/${l}/coffee/index.html`, 'utf8');
@@ -51,6 +51,42 @@ describe.each(['en', 'zh-tw'])('/%s/coffee/ built page', (l) => {
   });
 });
 
+describe.each(['en', 'zh-tw'] as const)('/%s/coffee/ version A: one coffee, one pack back', (l) => {
+  const h = html(l);
+  const text = h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
+  const zh = l === 'zh-tw';
+  it('has the approved hero line', () => {
+    expect(h).toContain(zh ? '<h1>每月一杯咖啡，換一包能直接用的東西。</h1>' : '<h1>One coffee a month. Something useful back.</h1>');
+  });
+  it('every button states its own price and period', () => {
+    for (const t of LOCKED) {
+      expect(h).toContain(zh ? `>就這杯，每月 US$${t.monthly}</a>` : `>Get this cup, US$${t.monthly}/month</a>`);
+      expect(h).toContain(zh ? `>就這杯，每年 US$${t.annual}</a>` : `>Get this cup, US$${t.annual}/year</a>`);
+    }
+  });
+  it('states auto-renewal, cancelling and the refund near the top and again in the checkout bar', () => {
+    const top = h.slice(h.indexOf('class="renew"'), h.indexOf('class="tiers"'));
+    const bar = h.slice(h.indexOf('class="sum"'));
+    for (const part of [top, bar]) for (const re of zh ? [/自動續訂/, /取消/, /14 天/] : [/renews automatically/i, /cancel any time/i, /14.day/]) expect(part).toMatch(re);
+  });
+  it('has no donation or sponsorship wording and none of the old plan-table wording', () => {
+    for (const t of [text, coffeeMarkdown(l)]) {
+      expect(t).not.toMatch(/sponsor|donat|support me|\btips?\b|buy me a coffee|贊助|打賞|捐款|抖內|斗內/i);
+      expect(t).not.toMatch(/Three plans|Continue to checkout|\bBilling\b|三種方案|計費週期|前往結帳/);
+      expect(t).not.toMatch(/實測|PDF/);
+    }
+  });
+  it('lists the uploaded files per cup, before the checkout bar, in the page and the Markdown twin', () => {
+    const at = h.indexOf('id="files-title"');
+    expect(at).toBeGreaterThan(h.indexOf('class="tiers"'));
+    expect(at).toBeLessThan(h.indexOf('class="sum"'));
+    const v = coffeeView(l);
+    expect(v.packs.map((p) => p.files.reduce((n, f) => n + f.count, 0))).toEqual([2, 6, 3]);
+    for (const p of v.packs) for (const f of p.files) { expect(h).toContain(f.name); expect(coffeeMarkdown(l)).toContain(f.name); }
+    for (const s of ['role-card.template.md', 'role-card.schema.json', '2026-12']) expect(h).toContain(s);
+  });
+});
+
 describe('copy', () => {
   it('zh-tw coffee page contains no Simplified characters (OpenCC)', () => {
     const text = html('zh-tw').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
@@ -86,7 +122,7 @@ describe.each(['en', 'zh-tw'])('/%s/coffee/ Roaster removed, delivery stated', (
     expect(h).toContain(l === 'en' ? 'Polar customer portal' : 'Polar 客戶入口');
   });
   it('Americano: role-card early access is a Polar file download, right after the cost report line', () => {
-    const report = h.indexOf(l === 'en' ? 'cross-model cost report' : '跨模型成本實測');
+    const report = h.indexOf(l === 'en' ? 'cross-model cost report' : '跨模型成本試算');
     const cards = h.indexOf(l === 'en' ? 'delivered as a Polar file download, the same way as the monthly report' : '和每月報告一樣以 Polar 檔案下載提供');
     expect(report).toBeGreaterThan(0);
     expect(cards).toBeGreaterThan(report);

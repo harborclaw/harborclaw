@@ -9,6 +9,7 @@ interface Props { lang: Locale }
 const { lang } = Astro.props;
 const v = coffeeView(lang);
 const { t } = v;
+const cols = t('filesCols').split('|');
 const fl = ui(lang).footer;
 const SHAPES: Record<string, { empty: number; full: number; steamY: number; clip: string; ly: number; art: string }> = {
   drip: { empty: 72, full: 12, steamY: 40, clip: 'M52 94 L108 94 L103 168 Q80 176 57 168 Z', ly: 94,
@@ -29,6 +30,7 @@ const shapeOf = (id: string) => SHAPES[id];
     <div><p class="kicker">{t('kicker')}</p><h1>{t('title')}</h1></div>
     <div>
       <p class="sub">{t('sub')}</p>
+      <p class="renew">{t('renew')}</p>
       <fieldset class="seg bill"><legend class="sr">{t('billing')}</legend>
         <label><input type="radio" name="bill" id="b-monthly" checked />{t('monthly')}</label>
         <label><input type="radio" name="bill" id="b-annual" />{t('annual')}</label>
@@ -77,14 +79,31 @@ const shapeOf = (id: string) => SHAPES[id];
   </div>
   <p class="note"><span class="pm">{t('note')}</span><span class="pa">{t('passNote')}</span></p>
   <p class="note">{t('delivery')}</p>
+  <section class="files" aria-labelledby="files-title">
+    <h2 id="files-title">{t('filesTitle')}</h2>
+    <p>{t('filesIntro')}</p>
+    <div class="packs">
+      {v.packs.map((p) => (
+        <section class={`file-pack t-${p.id}`}>
+          <h3><i class="dot"></i>{p.name} <span>{p.price}{t('perMo')}</span></h3>
+          <p>{p.where}</p>
+          <table>
+            <thead><tr>{cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+            <tbody>{p.files.map((f) => <tr><td>{f.name}</td><td>{f.format}</td><td class="num">{f.count}</td></tr>)}</tbody>
+          </table>
+          {p.extra && <p>{p.extra}</p>}
+        </section>
+      ))}
+    </div>
+  </section>
   <p class="legalnote">{t('legalLead')} <a href={pagePath(lang, 'terms')}>{fl.terms}</a>, <a href={pagePath(lang, 'privacy')}>{fl.privacy}</a> {t('legalAnd')} <a href={pagePath(lang, 'refund')}>{fl.refund}</a>.</p>
   <div class="sum" role="status">
     {v.tiers.map((x) => (
       <div class={`sum-item sum-${x.data.id}`}>
         <span class="sl">{t('yourCup')}:</span> <b>{x.name}</b>
-        <span class="sp"><span class="pm">{usd(x.data.price_monthly)}{t('perMo')}</span><span class="pa">{usd(x.data.price_annual)}{t('perYear')}</span></span>
-        <a class="cta pm" href={x.data.checkout.monthly}>{t('checkout')}</a>
-        <a class="cta pa" href={x.data.checkout.annual}>{t('checkout')}</a>
+        <span class="sp">{t('renewShort')}</span>
+        <a class="cta pm" href={x.data.checkout.monthly}>{v.cta(x.data.price_monthly, 'month')}</a>
+        <a class="cta pa" href={x.data.checkout.annual}>{v.cta(x.data.price_annual, 'year')}</a>
       </div>
     ))}
   </div>
