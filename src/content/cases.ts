@@ -1,5 +1,6 @@
 import type { Locale } from '../config/site';
 import { exact } from '../lib/locale-text';
+import { RESEARCH_CASE } from './case-anthropic-multi-agent-research';
 import { BUZZ_CASE } from './case-block-buzz-healer';
 import { RADAR_CASE } from './case-harborclaw-radar';
 
@@ -8,7 +9,7 @@ export interface CaseCard { build: string[]; cost: { value: string; unit: string
 export interface CaseStudy { slug: string; published: string; updated: string; title: L<string>; description: L<string>; card: L<CaseCard>; body: L<string>; ogZh: { title?: string; subtitle?: string } }
 
 /** Newest first. The home page features the first one. */
-export const CASES: CaseStudy[] = [BUZZ_CASE, RADAR_CASE];
+export const CASES: CaseStudy[] = [RESEARCH_CASE, BUZZ_CASE, RADAR_CASE];
 
 export const EVIDENCE_LABELS = ['REPORTED', 'CALCULATED', 'REPRODUCED', 'INFERRED'] as const;
 
