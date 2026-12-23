@@ -52,5 +52,6 @@ describe('disclaimer', () => {
   it('is exactly the text Lman decided on 2026-12-21', () => {
     expect(DISCLAIMER.en).toBe('An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.');
     expect(DISCLAIMER['zh-tw']).toBe('Lman Chu 獨資專案，與 IrisGo 無關');
+    expect(DISCLAIMER.ja).toBe('Lman Chu の個人事業主による独立したプロジェクトです。IrisGo とは関係ありません。');
   });
 });

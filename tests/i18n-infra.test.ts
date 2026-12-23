@@ -18,7 +18,7 @@ import { FONT_FILE_MAX, FONT_TOTAL_MAX, checkFontBytes, checkFontDir } from '../
 describe('locale lookup', () => {
   it('refuses a missing locale instead of returning English', () => {
     expect(() => exact({ en: 'only' }, 'ja', 'sample')).toThrow(/ja/);
-    expect(() => ui('ja')).toThrow(/ja/);
+    expect(ui('ja').nav.coffee.length).toBeGreaterThan(0);
     expect(() => ui('zh-cn')).toThrow(/zh-cn/);
     expect(() => ui('th')).toThrow(/th/);
   });
@@ -31,16 +31,21 @@ describe('locale lookup', () => {
 });
 
 describe('translation-gated pages', () => {
-  it('keeps ja off the built page list while en and zh-tw stay', () => {
+  it('builds ja only on translated pages, and keeps roles, notes and legal off', () => {
     const pages = getPages();
-    expect(enabledLocales).toEqual(['en', 'zh-tw']);
+    expect(enabledLocales).toEqual(['en', 'zh-tw', 'ja']);
     for (const page of pages) {
-      expect(page.locales.includes('ja')).toBe(false);
       expect(page.locales.includes('zh-cn')).toBe(false);
       expect(page.locales.includes('th')).toBe(false);
+      if (page.slug === 'terms' || page.slug === 'privacy' || page.slug === 'refund' || page.slug.startsWith('roles') || page.slug.startsWith('notes')) {
+        expect(page.locales, page.slug).not.toContain('ja');
+      }
       for (const lang of page.locales) expect(page.title(lang).length).toBeGreaterThan(0);
     }
-    expect(pages.find((p) => p.slug === 'radar')?.locales).toEqual(['en', 'zh-tw']);
+    for (const slug of ['', 'about', 'cases', 'cases/harborclaw-radar', 'radar', 'changes', 'calculator', 'coffee']) {
+      expect(pages.find((p) => p.slug === slug)?.locales, slug).toEqual(['en', 'zh-tw', 'ja']);
+    }
+    expect(pages.find((p) => p.slug.startsWith('changes/'))?.locales).toEqual(['en', 'zh-tw', 'ja']);
   });
   it('does not give a non-English change the English title', () => {
     const c = { title: 'English title', summary: 'English summary', i18n: {} } as Change;

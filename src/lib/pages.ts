@@ -33,10 +33,10 @@ export interface Page {
   insightSlug?: string;
 }
 
-const EXTRA_UNIT: Record<string, { en: string; 'zh-tw': string }> = {
-  per_1m_cache_write_tokens: { en: 'per 1M cache-write tokens', 'zh-tw': '每百萬快取寫入 token' },
-  per_1m_batch_input_tokens: { en: 'per 1M batch input tokens', 'zh-tw': '每百萬 Batch 輸入 token' },
-  per_1m_batch_output_tokens: { en: 'per 1M batch output tokens', 'zh-tw': '每百萬 Batch 輸出 token' },
+const EXTRA_UNIT: Record<string, { en: string; 'zh-tw': string; ja: string }> = {
+  per_1m_cache_write_tokens: { en: 'per 1M cache-write tokens', 'zh-tw': '每百萬快取寫入 token', ja: 'キャッシュ書き込み100万トークンあたり' },
+  per_1m_batch_input_tokens: { en: 'per 1M batch input tokens', 'zh-tw': '每百萬 Batch 輸入 token', ja: 'バッチ入力100万トークンあたり' },
+  per_1m_batch_output_tokens: { en: 'per 1M batch output tokens', 'zh-tw': '每百萬 Batch 輸出 token', ja: 'バッチ出力100万トークンあたり' },
 };
 const unitLabel = (l: Locale, k: string, fallback: Record<string, string>): string => {
   const extra = EXTRA_UNIT[k];
@@ -48,6 +48,12 @@ const enabled = (ls: readonly Locale[]) => ls.filter((l) => (enabledLocales as r
 
 export function pagePath(lang: Locale, slug: string): string {
   return slug ? `/${lang}/${slug}/` : `/${lang}/`;
+}
+
+/** Terms, Privacy, and Refund have no Japanese page. Japanese links use the English text, which is the source of record. */
+export const LEGAL_JA_NOTE = '利用規約・プライバシー・返金ポリシーは英語版が正本です';
+export function legalHref(lang: Locale, slug: string): string {
+  return pagePath(lang === 'ja' ? 'en' : lang, slug);
 }
 export const mdPath = (lang: Locale, slug: string): string => (slug ? `/${lang}/${slug}.md` : `/${lang}.md`);
 export const ogPath = (lang: Locale, slug: string): string => (slug ? `/og/${lang}/${slug}.png` : `/og/${lang}.png`);
@@ -150,14 +156,17 @@ const PAGE_DESC = {
   radar: {
     en: 'API prices, consumer plans, and per-seat team plans, each with a source and verification date.',
     'zh-tw': '各家 AI 的 API 價格、個人訂閱方案與團隊每席價格，每筆附來源與驗證日期。',
+    ja: '各社の API 価格、個人プラン、シートごとのチーム価格。各行に出典と検証日があります。',
   },
   changes: {
     en: 'Every AI price and limit change, each with its own stable URL.',
     'zh-tw': 'AI 價格與限額的每次變動，每筆都有固定網址。',
+    ja: 'AI の価格と上限の変更。1件ごとに固定の URL があります。',
   },
   calculator: {
     en: 'Estimate monthly cost from API list prices.',
     'zh-tw': '依 API 牌價估算每月費用。',
+    ja: 'API のリスト価格から、月額を見積もります。',
   },
 } as const;
 
@@ -177,7 +186,7 @@ export function getPages(): Page[] {
       ...(s.slug === '' ? { og: (l: Locale) => casesOg('home', l) } : {}),
     });
   }
-  const caseLocales = enabled(['en', 'zh-tw']);
+  const caseLocales = enabled(['en', 'zh-tw', 'ja']);
   pages.push(
     {
       slug: 'cases', kind: 'cases', locales: caseLocales,
@@ -190,7 +199,7 @@ export function getPages(): Page[] {
       markdown: (l) => inLocale(c.body, l), lastmod: c.updated,
       og: (l) => {
         if (l === 'zh-tw') return c.ogZh;
-        if (l === 'en') return {};
+        if (l === 'en' || l === 'ja') return {};
         throw new Error(`missing case og for locale ${l}`);
       },
     })),
@@ -216,9 +225,8 @@ export function getPages(): Page[] {
       markdown: calculatorMarkdown, lastmod: maxDate(api),
     },
   );
-  // Coffee copy is en and zh-tw. exact() throws for any other locale.
   pages.push({
-    slug: 'coffee', kind: 'coffee', locales: enabled(['en', 'zh-tw']),
+    slug: 'coffee', kind: 'coffee', locales: enabled(['en', 'zh-tw', 'ja']),
     title: coffeeTitle, description: coffeeDescription, markdown: coffeeMarkdown,
   });
   for (const c of changes()) {

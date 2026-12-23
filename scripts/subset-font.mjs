@@ -43,7 +43,7 @@ const walkChars = () => {
   return chars;
 };
 
-/** Kana, Japanese punctuation, and the glossary. Not a dump of the site's Traditional Chinese. */
+/** Kana, Japanese punctuation, glossary terms, and quoted `ja` strings. Not a dump of Traditional Chinese. */
 const jaChars = () => {
   const chars = ascii();
   const addRange = (a, b) => { for (let c = a; c <= b; c++) chars.add(String.fromCodePoint(c)); };
@@ -51,12 +51,70 @@ const jaChars = () => {
   addRange(0x3040, 0x309f);
   addRange(0x30a0, 0x30ff);
   addRange(0xff61, 0xff9f);
-  const pull = (v) => {
-    if (typeof v === 'string') for (const ch of v) chars.add(ch);
-    else if (v && typeof v === 'object') for (const x of Object.values(v)) pull(x);
+  const add = (s) => { for (const ch of s) chars.add(ch); };
+  const pullJson = (v) => {
+    if (!v || typeof v !== 'object') return;
+    if (typeof v.ja === 'string') add(v.ja);
+    else if (v.ja && typeof v.ja === 'object') {
+      const collect = (x) => {
+        if (typeof x === 'string') add(x);
+        else if (x && typeof x === 'object') for (const y of Object.values(x)) collect(y);
+      };
+      collect(v.ja);
+    }
+    for (const x of Object.values(v)) pullJson(x);
   };
-  pull(JSON.parse(readFileSync('src/i18n/glossary.json', 'utf8')));
-  for (const ch of '日本語') chars.add(ch);
+  const files = [];
+  const walk = (d) => {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(ts|astro|json)$/.test(n)) files.push(p);
+    }
+  };
+  walk('src');
+  walk('data');
+  const quoted = /(?:'ja'|"ja"|\bja)\s*:\s*(?:'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)")/g;
+  // `ja: { ... }` and `const ja: Type = { ... }`. Quoted strings only; template bodies stay out so the case article does not land in the subset.
+  const jaObject = /\bja\b\s*(?::\s*(?:[A-Za-z0-9_]+\s*)?)?(?:=\s*)?\{/g;
+  const pullJaObject = (text) => {
+    for (const m of text.matchAll(jaObject)) {
+      let depth = 0;
+      for (let i = m.index + m[0].length - 1; i < text.length; i++) {
+        const c = text[i];
+        if (c === '{') depth++;
+        else if (c === '}') {
+          depth--;
+          if (depth === 0) break;
+        } else if (c === "'" || c === '"') {
+          const q = c;
+          let s = '';
+          i++;
+          while (i < text.length && text[i] !== q) {
+            if (text[i] === '\\' && i + 1 < text.length) { s += text[i + 1]; i += 2; continue; }
+            s += text[i];
+            i++;
+          }
+          add(s);
+        } else if (c === '`') {
+          i++;
+          while (i < text.length && text[i] !== '`') {
+            if (text[i] === '\\') i++;
+            i++;
+          }
+        }
+      }
+    }
+  };
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8');
+    if (f.endsWith('.json')) {
+      try { pullJson(JSON.parse(text)); } catch { /* not every json file is an object we own */ }
+    }
+    for (const m of text.matchAll(quoted)) add((m[1] ?? m[2] ?? '').replace(/\\n/g, '\n').replace(/\\'/g, "'").replace(/\\"/g, '"'));
+    pullJaObject(text);
+  }
+  add('日本語');
   return chars;
 };
 

@@ -24,19 +24,24 @@ const ROLES: { slug: string; en: string; 'zh-tw': string; updated?: string; desc
 export { ROLES };
 export const publishedRoles = () => ROLES.filter((r) => r.body);
 
+/** A locale gets the Roles nav item only when that locale has a roles page. ja has no role translations. */
+export function hasRoles(lang: Locale): boolean {
+  return STATIC_PAGES.some((s) => s.slug === 'roles' && Boolean(s.title[lang]));
+}
+
 const roleName = (r: (typeof ROLES)[number], lang: Locale) => exact({ en: r.en, 'zh-tw': r['zh-tw'] }, lang, r.slug);
 
 export const STATIC_PAGES: StaticPage[] = [
   {
     slug: '',
-    title: { en: 'Harborclaw', 'zh-tw': 'Harborclaw' },
-    description: { en: ui('en').site.tagline, 'zh-tw': ui('zh-tw').site.tagline },
+    title: { en: 'Harborclaw', 'zh-tw': 'Harborclaw', ja: 'Harborclaw' },
+    description: { en: ui('en').site.tagline, 'zh-tw': ui('zh-tw').site.tagline, ja: ui('ja').site.tagline },
     body: homeMarkdown,
   },
   {
     slug: 'about',
-    title: { en: 'About', 'zh-tw': '關於' },
-    description: { en: 'Who runs Harborclaw, what the AI agents do, and what stays with a person.', 'zh-tw': '誰在經營 Harborclaw、AI agent 負責什麼、哪些事一定由人決定。' },
+    title: { en: 'About', 'zh-tw': '關於', ja: '概要' },
+    description: { en: 'Who runs Harborclaw, what the AI agents do, and what stays with a person.', 'zh-tw': '誰在經營 Harborclaw、AI agent 負責什麼、哪些事一定由人決定。', ja: 'Harborclaw を誰が運営し、AI エージェントが何をし、人が決めることは何か。' },
     body: aboutBody,
   },
   // Role cards: no page exists until a card is published with real content (see ROLES).

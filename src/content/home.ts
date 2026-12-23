@@ -21,13 +21,57 @@ export function homeScope() {
 }
 
 export function homeView(l: Locale) {
-  if (l !== 'en' && l !== 'zh-tw') throw new Error(`missing home for locale ${l}`);
+  if (l !== 'en' && l !== 'zh-tw' && l !== 'ja') throw new Error(`missing home for locale ${l}`);
   const zh = l === 'zh-tw';
   const s = homeScope();
   const c = CASES[0];
   const cups = coffeeTiers().map((t) => usd(t.price_monthly));
-  const seats = s.consumerVendors.join(zh ? '、' : ', ');
+  const seats = s.consumerVendors.join(l === 'en' ? ', ' : '、');
   const casePath = path(l, `cases/${c.slug}`);
+  if (l === 'ja') {
+    return {
+      promise: ui(l).site.tagline,
+      kicker: 'Lman Chu の、ひとりで動かすエージェント実験室',
+      lead: 'エージェントを1本ずつ分解し、部品、計算、失敗、再利用できるファイルを書きます。最初の1本は、このサイトの価格レーダーです。',
+      primary: { href: casePath, label: '最新の分解を読む →' },
+      secondary: { href: path(l, 'calculator'), label: '自分の数字で試す' },
+      case: {
+        href: casePath, kicker: '最新の分解 · 全文無料',
+        title: inLocale(c.title, l), description: inLocale(c.description, l), date: c.published, card: inLocale(c.card, l),
+        labels: { build: '仕組み', cost: '月額', guards: '歯止め' },
+        calc: { href: path(l, 'calculator'), label: '自分の数字に替える →' },
+        more: { href: casePath, label: '分解の全文を読む →' },
+        all: { href: path(l, 'cases'), label: 'すべての分解 →' },
+      },
+      tools: {
+        kicker: 'ツール', title: '分解に使う価格データ',
+        cards: [
+          { idx: '01', kicker: '検証済みのリスト価格', title: ui(l).nav.radar, href: path(l, 'radar'),
+            desc: '各社の API トークンのリスト価格、個人プラン、シートごとのチーム価格。各行に検証日と公式の出典があります。', cta: '価格を見る →' },
+          { idx: '02', kicker: '時系列', title: ui(l).nav.changes, href: path(l, 'changes'),
+            desc: '価格変更も、予告された変更も、それぞれ固定の URL があります。Atom フィードもあります。', cta: '変更を見る →' },
+          { idx: '03', kicker: 'ブラウザの中で計算', title: ui(l).nav.calculator, href: path(l, 'calculator'),
+            desc: '使用量を入れると、最大6モデルの月額を比べられます。数字はどこにも送られません。', cta: '試す →' },
+        ],
+      },
+      scopeLabel: 'データの範囲',
+      scope: [
+        { label: 'API のリスト価格', value: `${s.vendors} 社、${s.models} モデル` },
+        { label: '出典', value: '各行に公式ページ' },
+        { label: '個人プラン', value: `今は ${seats} のみ` },
+        { label: '最終検証', value: s.verified },
+      ],
+      data: { href: '/data/v1/api-pricing.json', label: 'JSON を取得（CC BY 4.0）' },
+      person: {
+        title: '私は Lman です。',
+        body: 'このサイトは私ひとりで運営しています。AI エージェントがデータの取得、下書き、コードを担当します。お金、法律、公開に触れるものは、最後に私が押します。エージェントが間違えたときも、書きます。',
+        about: { href: path(l, 'about'), label: '人とエージェントの分担 →' },
+        coffeeTitle: 'コーヒー1杯で、ファイル一式。',
+        coffee: `月額 ${cups[0]} は空白の役職カードテンプレート。${cups[1]} は月次のコスト試算と、公開前の役職カードが加わります。${cups[2]} は Workflow JSON とチーム向けの許諾が加わります。ファイルはコーヒーのページに全部あります。`,
+        cta: { href: path(l, 'coffee'), label: '各カップの中身を見る →' },
+      },
+    };
+  }
   return {
     promise: ui(l).site.tagline,
     kicker: zh ? 'Lman Chu 的一人 AI agent 實驗站' : "Lman Chu's one-person agent lab",

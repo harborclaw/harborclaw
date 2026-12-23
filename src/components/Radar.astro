@@ -25,7 +25,7 @@ const unit = (k: string) => u.units[k] ?? k;
 ---
 <section class="radar-section">
   <h2 id="radar-api">{R.api}</h2>
-  <p class="calc-hint">{exact({ en: 'A field the vendor page does not list is shown as Not listed. It is not zero.', 'zh-tw': '官方頁面沒有的欄位顯示未記載，不是 0。' }, lang, 'radar hint')}</p>
+  <p class="calc-hint">{exact({ en: 'A field the vendor page does not list is shown as Not listed. It is not zero.', 'zh-tw': '官方頁面沒有的欄位顯示未記載，不是 0。', ja: 'ベンダーのページにない欄は「記載なし」と出ます。0 ではありません。' }, lang, 'radar hint')}</p>
   <div class="tblwrap radar-wrap" tabindex="0" role="region" aria-labelledby="radar-api">
     <table class="radar-model">
       <thead>

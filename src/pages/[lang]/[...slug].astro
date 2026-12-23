@@ -31,7 +31,7 @@ if (page.kind === 'static' && slug === '') jsonld.push(webSite(lang, page.descri
 if (page.kind === 'static' && slug === 'about') jsonld.push(person(lang));
 if (page.kind === 'radar')
   jsonld.push(dataset(lang, {
-    name: exact({ en: 'Harborclaw radar: AI API prices and subscription plans', 'zh-tw': 'Harborclaw 雷達：AI API 價格與訂閱方案' }, lang, 'dataset name'),
+    name: exact({ en: 'Harborclaw radar: AI API prices and subscription plans', 'zh-tw': 'Harborclaw 雷達：AI API 價格與訂閱方案', ja: 'Harborclaw レーダー：AI API の価格とサブスクリプション' }, lang, 'dataset name'),
     description: page.description(lang), dateModified: page.lastmod, files: ['api-pricing', 'plans', 'changes'],
   }));
 if (page.kind === 'calculator') jsonld.push(softwareApplication(lang, { name: `${SITE_NAME} ${u.nav.calculator}`, description: page.description(lang) }));
@@ -39,12 +39,12 @@ if (page.kind === 'calculator') jsonld.push(softwareApplication(lang, { name: `$
 if (page.kind === 'insights') jsonld.push(insightsList(lang, INSIGHTS_SECTION, page.title(lang), insightsFor(lang)));
 if (page.kind === 'insight') jsonld.push(insightArticle(lang, INSIGHTS_SECTION, insightsFor(lang).find((c) => c.slug === page.insightSlug)!));
 
-const roleRefs = publishedRoles().map((r) => ({
+const roleRefs = slug === 'roles' || slug.startsWith('roles/') ? publishedRoles().map((r) => ({
   slug: r.slug,
   title: exact({ en: r.en, 'zh-tw': r['zh-tw'] }, lang, r.slug),
   description: exact({ en: r.description?.en ?? '', 'zh-tw': r.description?.['zh-tw'] ?? '' }, lang, `${r.slug} description`),
   updated: r.updated ?? '',
-}));
+})) : [];
 if (page.kind === 'static' && slug === 'roles') jsonld.push(rolesList(lang, page.title(lang), roleRefs));
 if (page.kind === 'static' && slug.startsWith('roles/')) {
   const one = roleRefs.find((r) => r.slug === slug.slice('roles/'.length));

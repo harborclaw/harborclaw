@@ -42,6 +42,19 @@ export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
     calc: { model: '模型', inputTokens: '每月輸入 token 數', outputTokens: '每月輸出 token 數', cost: '預估每月費用', note: '使用雷達資料中的公開牌價，不含快取、批次或級距折扣。', needsJs: '這個計算機需要 JavaScript。它使用的價格列在雷達頁的表格裡。' },
     site: { tagline: '拆開真實的 AI agent：花多少錢、會在哪裡壞、哪些可以直接拿來用。' },
   },
+  ja: {
+    skip: '本文へ進む',
+    nav: { home: 'ホーム', cases: '分解', radar: 'レーダー', changes: '変更履歴', calculator: '計算機', roles: '役割', insights: 'ノート', coffee: 'コーヒー', about: '概要' },
+    footer: { terms: '利用規約', privacy: 'プライバシー', refund: '返金ポリシー', license: 'データ: CC BY 4.0', source: 'GitHub のソース', markdown: 'Markdown 版' },
+    insights: { listDescription: 'Lman の長い記事から抜き出した要点です。各カードは全文へリンクします。', takeaways: '要点', readFull: '全文は lmanchu.github.io で読む', source: '出典', published: '公開', updated: '更新', empty: 'まだカードはありません。' },
+    lang: '言語',
+    radar: { api: 'API 価格', plans: '個人プラン', vendor: 'ベンダー', model: 'モデル', product: 'プラン', price: '価格', unit: '単位', tier: '段階 / 条件', verified: '検証日', source: '出典', billing: '課金', noData: 'まだデータがありません。' },
+    units: { per_1m_input_tokens: '入力100万トークンあたり', per_1m_output_tokens: '出力100万トークンあたり', per_1m_cached_input_tokens: 'キャッシュ入力100万トークンあたり', month: '月額', year: '年額' },
+    billing: { monthly: '月額', annual: '年額（月あたり換算）' },
+    changes: { empty: 'まだ変更の記録はありません。', effective: '適用日', previous: '以前の価格', feed: 'Atom フィード', back: 'すべての変更' },
+    calc: { model: 'モデル', inputTokens: '月間の入力トークン', outputTokens: '月間の出力トークン', cost: '月額の見積もり', note: 'レーダーのリスト価格を使います。キャッシュ、バッチ、段階割引は含みません。', needsJs: 'この計算機には JavaScript が必要です。使う価格はレーダーの表にあります。' },
+    site: { tagline: 'エージェントの作りを分解する。いくらかかるか、どこで壊れるか、何を持って帰れるか。' },
+  },
 };
 
 /** Enabled locales have no English fallback. A missing catalog or a missing key throws. */

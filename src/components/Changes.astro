@@ -18,7 +18,7 @@ const { lang, title, limit, embedded = false } = Astro.props;
 const u = ui(lang);
 const all = changes();
 const rows = limit ? all.slice(0, limit) : all;
-const copy = (en: string, zhTw: string) => exact({ en, 'zh-tw': zhTw }, lang, 'changes');
+const copy = (en: string, zhTw: string, ja: string) => exact({ en, 'zh-tw': zhTw, ja }, lang, 'changes');
 
 const unitOf = (c: Change) => (c.unit ? (u.units[c.unit] ?? c.unit) : c.period ? (u.units[c.period] ?? c.period) : '');
 const ownText = (c: Change) => changeOwnText(c, lang);
@@ -34,14 +34,14 @@ function deltaBadge(c: Change): { cls: string; text: string } {
     }
     return { cls, text: `${arrow} ${formatPrice(c.price, c.currency)}` };
   }
-  const labels: Record<string, { en: string; 'zh-tw': string }> = {
-    scheduled_price_change: { en: 'Scheduled', 'zh-tw': '預告調整' },
-    price_change: { en: 'Price', 'zh-tw': '調價' },
-    rate_limit_change: { en: 'Rate limit', 'zh-tw': '限額變動' },
-    model_added: { en: 'Model added', 'zh-tw': '新增模型' },
-    model_retired: { en: 'Retired', 'zh-tw': '模型下架' },
-    plan_added: { en: 'Plan added', 'zh-tw': '新增方案' },
-    plan_retired: { en: 'Plan retired', 'zh-tw': '方案下架' },
+  const labels: Record<string, { en: string; 'zh-tw': string; ja: string }> = {
+    scheduled_price_change: { en: 'Scheduled', 'zh-tw': '預告調整', ja: '予告' },
+    price_change: { en: 'Price', 'zh-tw': '調價', ja: '価格変更' },
+    rate_limit_change: { en: 'Rate limit', 'zh-tw': '限額變動', ja: '上限の変更' },
+    model_added: { en: 'Model added', 'zh-tw': '新增模型', ja: 'モデル追加' },
+    model_retired: { en: 'Retired', 'zh-tw': '模型下架', ja: 'モデル終了' },
+    plan_added: { en: 'Plan added', 'zh-tw': '新增方案', ja: 'プラン追加' },
+    plan_retired: { en: 'Plan retired', 'zh-tw': '方案下架', ja: 'プラン終了' },
   };
   const label = labels[c.change_type];
   return { cls: 'ch-badge is-neutral', text: label ? exact(label, lang, 'change badge') : c.change_type };
@@ -50,12 +50,13 @@ function deltaBadge(c: Change): { cls: string; text: string } {
 {!embedded && (
   <div class="changes-head">
     <div>
-      <p class="kicker">{copy('Price & limit ledger · stable URLs', '價格與限額紀錄 · 固定網址')}</p>
+      <p class="kicker">{copy('Price & limit ledger · stable URLs', '價格與限額紀錄 · 固定網址', '価格と上限の台帳 · 固定 URL')}</p>
       <h1>{title}</h1>
       <p class="changes-sub">
         {copy(
           `${all.length} recorded ${all.length === 1 ? 'change' : 'changes'}, each with a stable URL, source, and verification date.`,
           `共 ${all.length} 筆已記錄變動，每筆皆附來源與驗證日期。`,
+          `記録済みの変更は ${all.length} 件。各件に固定 URL、出典、検証日があります。`,
         )}
       </p>
     </div>

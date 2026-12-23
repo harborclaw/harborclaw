@@ -45,12 +45,14 @@ describe('step 0 scenarios', () => {
     expect(md.slice(consumer, team)).not.toContain('Claude Team');
     expect(md.slice(team)).toContain('Claude Team Standard (per seat)');
     expect(radarMarkdown('zh-tw')).toContain('## 團隊每席方案');
+    expect(radarMarkdown('ja')).toContain('## シートごとのチームプラン');
   });
 
   it('prints both Gemini windows for six workflows without buy-language', () => {
     const c = changes().find((x) => x.id === '2026-12-21-google-gemini-3-8-flash-price-step-up')!;
     const en = changeMarkdown(c, 'en');
     const zh = changeMarkdown(c, 'zh-tw');
+    const ja = changeMarkdown(c, 'ja');
     expect(en).toContain('This is not a personal measured bill');
     expect(en).toContain('Not listed');
     expect(en).toContain('$40.92');
@@ -70,7 +72,11 @@ describe('step 0 scenarios', () => {
     expect(zh).toContain('門檻以內');
     expect(zh).not.toContain('尚未套用');
     expect(zh).toContain('/zh-tw/radar/#radar-team');
-    for (const text of [en, zh]) {
+    expect(ja).toContain('記載なし');
+    expect(ja).toContain('しきい値以内');
+    expect(ja).toContain('/ja/radar/#radar-team');
+    expect(ja).not.toContain('you should');
+    for (const text of [en, zh, ja]) {
       expect(text).not.toMatch(/you should|switch to|建議改買|建議切換/i);
       expect(text).not.toMatch(/IrisGo|AI Fund|Andrew Ng|\/Users\//);
     }

@@ -25,7 +25,7 @@ describe('data/coffee.json (single source for the page and the Polar mapping)', 
   });
 });
 
-describe.each(['en', 'zh-tw'])('/%s/coffee/ built page', (l) => {
+describe.each(['en', 'zh-tw', 'ja'])('/%s/coffee/ built page', (l) => {
   const h = html(l);
   it('shows every locked price and none of the old ones', () => {
     for (const t of LOCKED) { expect(h).toContain(`US$${t.monthly}<`); expect(h).toContain(`US$${t.annual}<`); }
@@ -51,27 +51,41 @@ describe.each(['en', 'zh-tw'])('/%s/coffee/ built page', (l) => {
   });
 });
 
-describe.each(['en', 'zh-tw'] as const)('/%s/coffee/ version A: one coffee, one pack back', (l) => {
+const HERO: Record<string, string> = {
+  en: '<h1>One coffee a month. Something useful back.</h1>',
+  'zh-tw': '<h1>每月一杯咖啡，換一包能直接用的東西。</h1>',
+  ja: '<h1>毎月コーヒー1杯で、そのまま使えるツール一式を。</h1>',
+};
+const cupButton = (l: string, period: 'month' | 'year', price: number) =>
+  l === 'zh-tw' ? `>就這杯，${period === 'month' ? '每月' : '每年'} US$${price}</a>`
+    : l === 'ja' ? `>このカップにする、${period === 'month' ? '月額' : '年額'} US$${price}</a>`
+      : `>Get this cup, US$${price}/${period}</a>`;
+const RENEW: Record<string, RegExp[]> = {
+  en: [/renews automatically/i, /cancel any time/i, /14.day/],
+  'zh-tw': [/自動續訂/, /取消/, /14 天/],
+  ja: [/自動で更新/, /キャンセル/, /14日/],
+};
+
+describe.each(['en', 'zh-tw', 'ja'] as const)('/%s/coffee/ version A: one coffee, one pack back', (l) => {
   const h = html(l);
   const text = h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
-  const zh = l === 'zh-tw';
   it('has the approved hero line', () => {
-    expect(h).toContain(zh ? '<h1>每月一杯咖啡，換一包能直接用的東西。</h1>' : '<h1>One coffee a month. Something useful back.</h1>');
+    expect(h).toContain(HERO[l]);
   });
   it('every button states its own price and period', () => {
     for (const t of LOCKED) {
-      expect(h).toContain(zh ? `>就這杯，每月 US$${t.monthly}</a>` : `>Get this cup, US$${t.monthly}/month</a>`);
-      expect(h).toContain(zh ? `>就這杯，每年 US$${t.annual}</a>` : `>Get this cup, US$${t.annual}/year</a>`);
+      expect(h).toContain(cupButton(l, 'month', t.monthly));
+      expect(h).toContain(cupButton(l, 'year', t.annual));
     }
   });
   it('states auto-renewal, cancelling and the refund near the top and again in the checkout bar', () => {
     const top = h.slice(h.indexOf('class="renew"'), h.indexOf('class="tiers"'));
     const bar = h.slice(h.indexOf('class="sum"'));
-    for (const part of [top, bar]) for (const re of zh ? [/自動續訂/, /取消/, /14 天/] : [/renews automatically/i, /cancel any time/i, /14.day/]) expect(part).toMatch(re);
+    for (const part of [top, bar]) for (const re of RENEW[l]) expect(part).toMatch(re);
   });
   it('has no donation or sponsorship wording and none of the old plan-table wording', () => {
     for (const t of [text, coffeeMarkdown(l)]) {
-      expect(t).not.toMatch(/sponsor|donat|support me|\btips?\b|buy me a coffee|贊助|打賞|捐款|抖內|斗內/i);
+      expect(t).not.toMatch(/sponsor|donat|support me|\btips?\b|buy me a coffee|贊助|打賞|捐款|抖內|斗內|スポンサー|寄付|投げ銭|支援金/i);
       expect(t).not.toMatch(/Three plans|Continue to checkout|\bBilling\b|三種方案|計費週期|前往結帳/);
       expect(t).not.toMatch(/實測|PDF/);
     }
@@ -96,7 +110,7 @@ describe('copy', () => {
     expect(text).toContain('滴濾 Drip');
   });
   it('markdown twin lists every tier and price', () => {
-    for (const l of ['en', 'zh-tw'] as const) {
+    for (const l of ['en', 'zh-tw', 'ja'] as const) {
       const md = coffeeMarkdown(l);
       for (const t of LOCKED) { expect(md).toContain(`US$${t.monthly}`); expect(md).toContain(`US$${t.annual}`); }
       expect(md).not.toMatch(/proposed|TBD|暫定|specialty/i);
@@ -109,8 +123,15 @@ describe('copy', () => {
   });
 });
 
-describe.each(['en', 'zh-tw'])('/%s/coffee/ Roaster removed, delivery stated', (l) => {
+const DELIVERY: Record<string, { gh: string; portal: string; report: string; cards: string }> = {
+  en: { gh: 'GitHub repository access benefit', portal: 'Polar customer portal', report: 'cross-model cost report', cards: 'delivered as a Polar file download, the same way as the monthly report' },
+  'zh-tw': { gh: 'GitHub repository access 權益', portal: 'Polar 客戶入口', report: '跨模型成本試算', cards: '和每月報告一樣以 Polar 檔案下載提供' },
+  ja: { gh: 'GitHub repository access', portal: '顧客ポータル', report: 'クロスモデルコスト試算', cards: 'Polar のファイルダウンロードで届きます' },
+};
+
+describe.each(['en', 'zh-tw', 'ja'])('/%s/coffee/ Roaster removed, delivery stated', (l) => {
   const h = html(l);
+  const d = DELIVERY[l];
   it('has no Roaster section and no paid-listing wording; the page ends with the checkout bar', () => {
     expect(h).not.toMatch(/roaster|烘焙 Roaster|class="mail"|one line and one link|雷達頁上一行字/i);
     expect(h).not.toContain('mailto:');
@@ -118,12 +139,12 @@ describe.each(['en', 'zh-tw'])('/%s/coffee/ Roaster removed, delivery stated', (
   });
   it('states how it is delivered: Polar GitHub benefit for the repo, Polar file downloads from the customer portal', () => {
     expect(h).toContain('harborclaw/harborclaw-pro');
-    expect(h).toContain(l === 'en' ? "GitHub repository access benefit" : 'GitHub repository access 權益');
-    expect(h).toContain(l === 'en' ? 'Polar customer portal' : 'Polar 客戶入口');
+    expect(h).toContain(d.gh);
+    expect(h).toContain(d.portal);
   });
   it('Americano: role-card early access is a Polar file download, right after the cost report line', () => {
-    const report = h.indexOf(l === 'en' ? 'cross-model cost report' : '跨模型成本試算');
-    const cards = h.indexOf(l === 'en' ? 'delivered as a Polar file download, the same way as the monthly report' : '和每月報告一樣以 Polar 檔案下載提供');
+    const report = h.indexOf(d.report);
+    const cards = h.indexOf(d.cards);
     expect(report).toBeGreaterThan(0);
     expect(cards).toBeGreaterThan(report);
     expect(cards - report).toBeLessThan(400);

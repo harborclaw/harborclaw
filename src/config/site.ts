@@ -5,7 +5,7 @@ export const ALL_LOCALES = ['en', 'zh-tw', 'zh-cn', 'ja', 'th'] as const;
 export type Locale = (typeof ALL_LOCALES)[number];
 
 /** Only these locales are built. Disabled locales produce no pages, hreflang or sitemap entries. */
-export const enabledLocales: readonly Locale[] = ['en', 'zh-tw'];
+export const enabledLocales: readonly Locale[] = ['en', 'zh-tw', 'ja'];
 export const defaultLocale: Locale = 'en';
 
 /** URL path segment -> hreflang value */
