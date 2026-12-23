@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CASES, EVIDENCE_LABELS, casesMarkdown } from '../src/content/cases';
+import { NG_CASE } from '../src/content/case-andrew-ng-four-patterns';
 import { RESEARCH_CASE } from '../src/content/case-anthropic-multi-agent-research';
 import { BUZZ_CASE } from '../src/content/case-block-buzz-healer';
 import { RADAR_CASE } from '../src/content/case-harborclaw-radar';
@@ -185,6 +186,81 @@ describe('the Anthropic research case: the 15× band matches the calculator', ()
   });
 });
 
+describe('the Andrew Ng patterns case: the worked example matches the calculator', () => {
+  const loads = {
+    reflection: { callsPerDay: 2, inputPerCall: 2_000, outputPerCall: 600, days: 30, cacheShare: 0, batchShare: 0 },
+    tool: { callsPerDay: 3, inputPerCall: 2_000, outputPerCall: 400, days: 30, cacheShare: 0, batchShare: 0 },
+    planning: { callsPerDay: 3, inputPerCall: 2_000, outputPerCall: 800, days: 30, cacheShare: 0, batchShare: 0 },
+    multi: { callsPerDay: 4, inputPerCall: 2_000, outputPerCall: 600, days: 30, cacheShare: 0, batchShare: 0 },
+  };
+  const ids = [
+    'anthropic-claude-fable-5-2', 'openai-gpt-6-3-astra',
+    'anthropic-claude-opus-5-5', 'google-gemini-4-carbon',
+    'anthropic-claude-sonnet-5-5', 'openai-gpt-6-2-sol',
+    'xai-grok-4-7',
+    'google-gemini-3-8-flash-from-2027-01-01', 'openai-gpt-6-1-terra',
+    'google-gemini-3-8-flash-to-2026-12-31',
+    'deepseek-flash-peak', 'deepseek-flash-offpeak',
+    'anthropic-claude-haiku-5-5', 'openai-gpt-6-luna',
+  ];
+  const opt = (id: string) => modelOptions().find((m) => m.id === id)!;
+  const quotes = [
+    'Reflection: The LLM examines its own work to come up with ways to improve it.',
+    'Tool Use: The LLM is given tools such as web search, code execution, or any other function to help it gather information, take action, or process data.',
+    'Planning: The LLM comes up with, and executes, a multistep plan to achieve a goal (for example, writing an outline for an essay, then doing online research, then writing a draft, and so on).',
+    'Multi-agent collaboration: More than one AI agent work together, splitting up tasks and discussing and debating ideas, to come up with better solutions than a single agent would.',
+    'GPT-3.5 (zero shot) was 48.1% correct. GPT-4 (zero shot) does better at 67.0%. However, the improvement from GPT-3.5 to GPT-4 is dwarfed by incorporating an iterative agent workflow. Indeed, wrapped in an agent loop, GPT-3.5 achieves up to 95.1%.',
+    'Next week, I’ll elaborate on these design patterns and offer suggested readings for each.',
+  ];
+
+  it('typed calls stay on the short-context tier', () => {
+    for (const id of ids) for (const w of Object.values(loads)) expect(quoteCost(opt(id), w).tierApplied, id).toBe(false);
+  });
+
+  it.each(LOCALES)('%s: dollars, inputs, source and the eight sections', (l) => {
+    const t = NG_CASE.body[l];
+    expect([...t.matchAll(/^## (\d)\. /gm)].map((m) => Number(m[1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    for (const k of EVIDENCE_LABELS) expect(t).toContain(`| \`${k}\` |`);
+    for (const id of ids) for (const w of Object.values(loads)) expect(t, id).toContain(`US$${quoteCost(opt(id), w).listUsd.toFixed(2)}`);
+    for (const s of [n(2_000), n(400), n(600), n(800), n(120_000), n(180_000), n(240_000), n(36_000), n(72_000)]) expect(t).toContain(s);
+    for (const q of quotes) expect(t).toContain(q);
+    expect(t).toContain('https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance/');
+    expect(t).toContain('2024-03-20');
+    expect(t).toContain('2026-12-24');
+    expect(t).toContain('Analytics DeepLearning.AI');
+    expect(t).toContain("Andrew's Letters");
+    expect(t).toContain(calcText(l).presetNames['solo-chat']);
+    expect(t).toContain(`/${l}/calculator/`);
+    expect(t).toContain(`/${l}/cases/anthropic-multi-agent-research/`);
+    expect(t).not.toMatch(/you should|switch to|建議|IrisGo|AI Fund|coffee|cup|咖啡|カップ/);
+  });
+
+  it('says the letter names no volume and the band is not his bill', () => {
+    expect(NG_CASE.body.en).toContain('They are list price, not a bill, and not an Andrew Ng bill.');
+    expect(NG_CASE.body['zh-tw']).toContain('它們是牌價，不是帳單，也不是 Andrew Ng 的帳單。');
+    expect(NG_CASE.body.ja).toContain('リスト価格であり、請求書ではなく、Andrew Ng の請求でもありません。');
+    expect(NG_CASE.body.en).toContain('The function\'s own price is not listed.');
+    expect(NG_CASE.body['zh-tw']).toContain('函式本身的價格未記載。');
+    expect(NG_CASE.body.ja).toContain('関数そのものの価格は記載なしです。');
+    expect(NG_CASE.body.en).toContain('Not listed');
+    expect(NG_CASE.body['zh-tw']).toContain('未記載');
+    expect(NG_CASE.body.ja).toContain('記載なし');
+  });
+
+  it('ends on the reader\'s own agent, with no price', () => {
+    expect(NG_CASE.body.en.trimEnd().endsWith('Your own agent is not one of these four examples. To have it taken apart the same way, write to [hello@harborclaw.ai](mailto:hello@harborclaw.ai).')).toBe(true);
+    expect(NG_CASE.body['zh-tw'].trimEnd().endsWith('你自己的 agent 不是這四個例子之一。若要照同樣的方式拆開，寫信到 [hello@harborclaw.ai](mailto:hello@harborclaw.ai)。')).toBe(true);
+    expect(NG_CASE.body.ja.trimEnd().endsWith('あなたのエージェントは、この4つの例ではありません。同じやり方で分解するには、[hello@harborclaw.ai](mailto:hello@harborclaw.ai) まで書いてください。')).toBe(true);
+    for (const l of LOCALES) expect(NG_CASE.body[l]).toContain('free from start to finish'.replace('free from start to finish', l === 'en' ? 'free from start to finish' : l === 'zh-tw' ? '從頭到尾免費' : '最初から最後まで無料'));
+  });
+
+  it('card range is the Haiku reflection floor and the Fable multi-agent ceiling', () => {
+    const floor = quoteCost(opt('anthropic-claude-haiku-5-5'), loads.reflection).listUsd;
+    const ceil = quoteCost(opt('anthropic-claude-fable-5-2'), loads.multi).listUsd;
+    for (const l of LOCALES) expect(NG_CASE.card[l].cost.value).toBe(`US$${floor.toFixed(2)}–${ceil.toFixed(2)}`);
+  });
+});
+
 describe('built case pages', () => {
   it.each(LOCALES)('%s: list, article, nav link, home link, sitemap, llms.txt, twin and JSON-LD', (l) => {
     const url = `/${l}/cases/${RADAR_CASE.slug}/`;
@@ -192,7 +268,7 @@ describe('built case pages', () => {
     const list = read(`dist/${l}/cases/index.html`);
     const home = read(`dist/${l}/index.html`);
     expect(list).toContain(`href="${url}"`);
-    expect(CASES.map((c) => c.slug)).toEqual([RESEARCH_CASE.slug, BUZZ_CASE.slug, RADAR_CASE.slug]);
+    expect(CASES.map((c) => c.slug)).toEqual([NG_CASE.slug, RESEARCH_CASE.slug, BUZZ_CASE.slug, RADAR_CASE.slug]);
     expect(home).toMatch(new RegExp(`class="btn-primary" href="/${l}/cases/${CASES[0].slug}/"`));
     expect(home).toMatch(new RegExp(`class="btn-secondary" href="/${l}/calculator/"`));
     expect(home).toContain(`href="/${l}/cases/"`);
@@ -230,9 +306,8 @@ describe('built case pages', () => {
   it.each(LOCALES)('%s: the Anthropic research case is on the list, sitemap, hreflang, llms.txt and JSON-LD', (l) => {
     const url = `/${l}/cases/${RESEARCH_CASE.slug}/`;
     const page = read(join('dist', url, 'index.html'));
-    const home = read(`dist/${l}/index.html`);
     expect(read(`dist/${l}/cases/index.html`)).toContain(`href="${url}"`);
-    expect(home).toContain(RESEARCH_CASE.title[l]);
+    expect(read(`dist/${l}/cases/index.html`)).toContain(RESEARCH_CASE.title[l]);
     expect(read(`dist/sitemap-${l}.xml`)).toContain(url);
     expect(read('dist/llms.txt')).toContain(`/${l}/cases/${RESEARCH_CASE.slug}.md`);
     expect(read(`dist/${l}/cases/${RESEARCH_CASE.slug}.md`)).toContain('`REPORTED`');
@@ -243,6 +318,25 @@ describe('built case pages', () => {
     expect(page).toContain('hreflang="x-default"');
     const ld = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     expect(ld[0]).toMatchObject({ '@type': 'Article', headline: RESEARCH_CASE.title[l], datePublished: RESEARCH_CASE.published, dateModified: RESEARCH_CASE.updated, author: { '@id': 'https://harborclaw.ai/#lman-chu' } });
+  });
+  it.each(LOCALES)('%s: the Andrew Ng case is the latest one, and the coffee pitch is off the home page', (l) => {
+    const url = `/${l}/cases/${NG_CASE.slug}/`;
+    const page = read(join('dist', url, 'index.html'));
+    const home = read(`dist/${l}/index.html`);
+    expect(home).toContain(NG_CASE.title[l].replaceAll("'", '&#39;'));
+    expect(home).toMatch(new RegExp(`class="btn-primary" href="${url}"`));
+    expect(home).not.toContain('One coffee, one pack of files back.');
+    expect(home).not.toContain('一杯咖啡，換一包回禮。');
+    expect(home).not.toContain('コーヒー1杯で、ファイル一式。');
+    expect(page).not.toContain('One coffee, one pack of files back.');
+    expect(page).not.toContain('一杯咖啡，換一包回禮。');
+    expect(read(`dist/${l}/cases/index.html`)).toContain(`href="${url}"`);
+    expect(read(`dist/sitemap-${l}.xml`)).toContain(url);
+    expect(read('dist/llms.txt')).toContain(`/${l}/cases/${NG_CASE.slug}.md`);
+    expect(page).toContain('<div class="tblwrap is-scrollable" tabindex="0"><table class="case-wide">');
+    expect(read(`dist/${l}/cases/${NG_CASE.slug}.md`)).toContain('hello@harborclaw.ai');
+    const ld = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    expect(ld[0]).toMatchObject({ '@type': 'Article', headline: NG_CASE.title[l], datePublished: NG_CASE.published, dateModified: NG_CASE.updated, author: { '@id': 'https://harborclaw.ai/#lman-chu' } });
   });
 });
 

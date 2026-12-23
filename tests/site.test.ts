@@ -268,7 +268,15 @@ describe('cloudflare files', () => {
     const disclaimers = ['An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.', 'Lman Chu 獨資專案，與 IrisGo 無關', 'Lman Chu の個人事業主による独立したプロジェクトです。IrisGo とは関係ありません。'];
     for (const f of files) {
       let t = read(f);
-      expect(t, f).not.toMatch(/AI Fund|Andrew Ng|吳恩達|investor|投資人|worksFor|seed round|種子輪/i);
+      expect(t, f).not.toMatch(/AI Fund|investor|投資人|worksFor|seed round|種子輪/i);
+      const ngOk = /andrew-ng-four-patterns/.test(f)
+        || /\/(?:en|zh-tw|ja)\/index\.html$/.test(f)
+        || /\/(?:en|zh-tw|ja)\.md$/.test(f)
+        || /\/(?:en|zh-tw|ja)\/cases\/index\.html$/.test(f)
+        || /\/(?:en|zh-tw|ja)\/cases\.md$/.test(f)
+        || /llms/.test(f)
+        || /404\.html$/.test(f);
+      if (!ngOk) expect(t, f).not.toMatch(/Andrew Ng|吳恩達/);
       expect(t, f).not.toMatch(/roaster/i);
       for (const d of disclaimers) t = t.split(d).join('');
       if (!/\/(terms|privacy|refund)(\/|\.md)/.test(f) && !/llms-full\.txt$/.test(f)) expect(t, f).not.toMatch(/IrisGo/i);

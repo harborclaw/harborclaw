@@ -3,7 +3,6 @@ import type { Locale } from '../config/site';
 import { ui } from '../i18n/ui';
 import { apiPrices, maxDate, plans } from '../lib/data';
 import { CASES, inLocale } from './cases';
-import { coffeeTiers, usd } from './coffee';
 
 const path = (l: Locale, slug: string) => `/${l}/${slug}/`;
 const uniq = (xs: string[]) => [...new Set(xs)];
@@ -25,14 +24,13 @@ export function homeView(l: Locale) {
   const zh = l === 'zh-tw';
   const s = homeScope();
   const c = CASES[0];
-  const cups = coffeeTiers().map((t) => usd(t.price_monthly));
   const seats = s.consumerVendors.join(l === 'en' ? ', ' : '、');
   const casePath = path(l, `cases/${c.slug}`);
   if (l === 'ja') {
     return {
       promise: ui(l).site.tagline,
       kicker: 'Lman Chu の、ひとりで動かすエージェント実験室',
-      lead: 'エージェントを1本ずつ分解し、部品、計算、失敗、再利用できるファイルを書きます。最新の1本は Anthropic のマルチエージェント研究です。Buzz Healer とこのサイトの価格レーダーは一覧に残します。',
+      lead: 'エージェントを1本ずつ分解し、部品、計算、失敗、再利用できるファイルを書きます。最新の1本は Andrew Ng の4つのエージェントパターンです。Anthropic のマルチエージェント研究、Buzz Healer、このサイトの価格レーダーは一覧に残します。',
       primary: { href: casePath, label: '最新の分解を読む →' },
       secondary: { href: path(l, 'calculator'), label: '自分の数字で試す' },
       case: {
@@ -66,9 +64,6 @@ export function homeView(l: Locale) {
         title: '私は Lman です。',
         body: 'このサイトは私ひとりで運営しています。AI エージェントがデータの取得、下書き、コードを担当します。お金、法律、公開に触れるものは、最後に私が押します。エージェントが間違えたときも、書きます。',
         about: { href: path(l, 'about'), label: '人とエージェントの分担 →' },
-        coffeeTitle: 'コーヒー1杯で、ファイル一式。',
-        coffee: `月額 ${cups[0]} は空白の役職カードテンプレート。${cups[1]} は月次のコスト試算と、公開前の役職カードが加わります。${cups[2]} は Workflow JSON とチーム向けの許諾が加わります。ファイルはコーヒーのページに全部あります。`,
-        cta: { href: path(l, 'coffee'), label: '各カップの中身を見る →' },
       },
     };
   }
@@ -76,8 +71,8 @@ export function homeView(l: Locale) {
     promise: ui(l).site.tagline,
     kicker: zh ? 'Lman Chu 的一人 AI agent 實驗站' : "Lman Chu's one-person agent lab",
     lead: zh
-      ? '我一次拆一套 agent，把架構、算式、出過的錯和可以拿走的檔案寫下來。最新一篇是 Anthropic 的多 agent 研究系統。Buzz Healer 和本站的價格雷達仍在清單上。'
-      : 'I take one agent build at a time and write down the parts, the arithmetic, the failures and the files you can reuse. The latest one is Anthropic\'s multi-agent research. Buzz Healer and the price radar stay on the list.',
+      ? '我一次拆一套 agent，把架構、算式、出過的錯和可以拿走的檔案寫下來。最新一篇是吳恩達的四個 agent 設計模式。Anthropic 的多 agent 研究、Buzz Healer 和本站的價格雷達仍在清單上。'
+      : 'I take one agent build at a time and write down the parts, the arithmetic, the failures and the files you can reuse. The latest one is Andrew Ng\'s four agentic design patterns. Anthropic\'s multi-agent research, Buzz Healer and the price radar stay on the list.',
     primary: { href: casePath, label: zh ? '看最新拆解 →' : 'Read the latest case →' },
     secondary: { href: path(l, 'calculator'), label: zh ? '用你的數字試算' : 'Price your own agent' },
     case: {
@@ -120,11 +115,6 @@ export function homeView(l: Locale) {
         ? '這個站由我一個人經營，AI agent 幫我抓資料、寫初稿、寫程式。碰到錢、法律和正式上線，最後都由我按下去。它們出過的錯，我也會寫出來。'
         : 'I run this site alone. AI agents fetch the data, write first drafts and write code. Anything that touches money, law or going live waits for me. When they get something wrong, I write that down too.',
       about: { href: path(l, 'about'), label: zh ? '我和 agent 怎麼分工 →' : 'Who does what here →' },
-      coffeeTitle: zh ? '一杯咖啡，換一包回禮。' : 'One coffee, one pack of files back.',
-      coffee: zh
-        ? `每月 ${cups[0]} 是空白崗位卡模板，${cups[1]} 加上成本試算月報和搶先看的崗位卡，${cups[2]} 再加 Workflow JSON 和團隊授權。每個檔案都列在咖啡頁。`
-        : `${cups[0]} a month gets you a blank role-card template. ${cups[1]} adds the monthly cost report and early role cards. ${cups[2]} adds Workflow JSON files and a team license. The coffee page lists every file.`,
-      cta: { href: path(l, 'coffee'), label: zh ? '看看每杯裡有什麼 →' : 'See what is in each cup →' },
     },
   };
 }
@@ -142,7 +132,6 @@ export function homeMarkdown(l: Locale): string {
     `${a(k.more)} · ${a(k.all)}`, '',
     `## ${v.tools.title}`, '', ...v.tools.cards.map((c) => `- [${c.title}](${c.href}): ${c.desc}`), '',
     ...v.scope.map((x) => `- ${x.label}: ${x.value}`), `- ${a(v.data)}`, '',
-    `## ${v.person.title}`, '', v.person.body, '', a(v.person.about), '',
-    `### ${v.person.coffeeTitle}`, '', v.person.coffee, '', a(v.person.cta),
+    `## ${v.person.title}`, '', v.person.body, '', a(v.person.about),
   ].join('\n');
 }

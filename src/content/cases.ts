@@ -1,5 +1,6 @@
 import type { Locale } from '../config/site';
 import { exact } from '../lib/locale-text';
+import { NG_CASE } from './case-andrew-ng-four-patterns';
 import { RESEARCH_CASE } from './case-anthropic-multi-agent-research';
 import { BUZZ_CASE } from './case-block-buzz-healer';
 import { RADAR_CASE } from './case-harborclaw-radar';
@@ -9,7 +10,7 @@ export interface CaseCard { build: string[]; cost: { value: string; unit: string
 export interface CaseStudy { slug: string; published: string; updated: string; title: L<string>; description: L<string>; card: L<CaseCard>; body: L<string>; ogZh: { title?: string; subtitle?: string } }
 
 /** Newest first. The home page features the first one. */
-export const CASES: CaseStudy[] = [RESEARCH_CASE, BUZZ_CASE, RADAR_CASE];
+export const CASES: CaseStudy[] = [NG_CASE, RESEARCH_CASE, BUZZ_CASE, RADAR_CASE];
 
 export const EVIDENCE_LABELS = ['REPORTED', 'CALCULATED', 'REPRODUCED', 'INFERRED'] as const;
 
@@ -47,6 +48,13 @@ export const casesMarkdown = (l: Locale): string => [
   ...CASES.map((c) => `- ${c.published} [${inLocale(c.title, l)}](/${l}/cases/${c.slug}/): ${inLocale(c.description, l)}`),
 ].join('\n');
 
-/** Turns the `LABEL` code spans of a rendered case into styled evidence labels. The Markdown twin keeps the code spans. */
+/** Turns the `LABEL` code spans of a rendered case into styled evidence labels. The Markdown twin keeps the code spans. A table with five or more header cells scrolls sideways instead of breaking a price in half. */
 export const styleEvidence = (html: string): string =>
-  html.replace(new RegExp(`<code>(${EVIDENCE_LABELS.join('|')})</code>`, 'g'), (_m, k: string) => `<span class="ev ev-${k.toLowerCase()}">${k}</span>`);
+  html
+    .replace(new RegExp(`<code>(${EVIDENCE_LABELS.join('|')})</code>`, 'g'), (_m, k: string) => `<span class="ev ev-${k.toLowerCase()}">${k}</span>`)
+    .replace(/<table>[\s\S]*?<\/table>/g, (table) => {
+      const head = table.match(/<thead>[\s\S]*?<\/thead>/)?.[0] ?? '';
+      const cols = (head.match(/<th[\s>]/g) ?? []).length;
+      if (cols < 5) return table;
+      return `<div class="tblwrap is-scrollable" tabindex="0">${table.replace('<table>', '<table class="case-wide">')}</div>`;
+    });
