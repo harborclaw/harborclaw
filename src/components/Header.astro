@@ -9,7 +9,7 @@ interface Props { lang: Locale; page: Page }
 const { lang, page } = Astro.props;
 const u = ui(lang);
 const links: [string, string][] = [
-  ['', u.nav.home], ['radar', u.nav.radar], ['changes', u.nav.changes], ['calculator', u.nav.calculator],
+  ['', u.nav.home], ['cases', u.nav.cases], ['radar', u.nav.radar], ['changes', u.nav.changes], ['calculator', u.nav.calculator],
   ...(publishedRoles().length ? [['roles', u.nav.roles] as [string, string]] : []), ...(hasInsights(lang) ? [[INSIGHTS_SECTION, u.nav.insights] as [string, string]] : []), ['coffee', u.nav.coffee], ['about', u.nav.about],
 ];
 const current = page.slug.split('/')[0];

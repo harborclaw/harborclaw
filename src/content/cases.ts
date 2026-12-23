@@ -1,0 +1,44 @@
+import type { Locale } from '../config/site';
+import { RADAR_CASE } from './case-harborclaw-radar';
+
+type L<T> = { en: T; 'zh-tw': T };
+export interface CaseCard { build: string[]; cost: { value: string; unit: string; note: string }; guards: string[] }
+export interface CaseStudy { slug: string; published: string; updated: string; title: L<string>; description: L<string>; card: L<CaseCard>; body: L<string>; ogZh: { title?: string; subtitle?: string } }
+
+/** Newest first. The home page features the first one. */
+export const CASES: CaseStudy[] = [RADAR_CASE];
+
+export const EVIDENCE_LABELS = ['REPORTED', 'CALCULATED', 'REPRODUCED', 'INFERRED'] as const;
+
+/** Locales a case is written in. Anything else falls back to English, the same way as the rest of the site. */
+export const inLocale = <T>(m: L<T>, l: Locale): T => (l === 'zh-tw' ? m['zh-tw'] : m.en);
+
+const LIST: Record<'title' | 'description' | 'intro' | 'free' | 'order', L<string>> = {
+  title: { en: 'Cases', 'zh-tw': '拆解' },
+  description: {
+    en: 'Agent builds, taken apart: what it costs, where it breaks, what to copy.',
+    'zh-tw': '拆開真實的 AI agent：花多少錢、會在哪裡壞、哪些可以直接拿來用。',
+  },
+  intro: {
+    en: 'Each case takes one agent build apart in the same eight steps, so you can compare them: a 30-second verdict, how it is put together, what it costs, where it breaks, who may do what, how sure I am, pieces to copy, and a log of later visits.',
+    'zh-tw': '每一篇拆一套 agent，都走同樣的八步，方便互相比較：三十秒結論、怎麼組起來的、花多少錢、會在哪裡壞、誰可以做什麼、我有多確定、可以拿走的東西、回訪紀錄。',
+  },
+  free: { en: 'The first case is free from start to finish.', 'zh-tw': '第一篇從頭到尾免費。' },
+  order: { en: 'Newest first', 'zh-tw': '從新到舊' },
+};
+const OG_ZH = '真實的 AI agent：要多少錢、哪裡會出問題、哪些可以直接用。';
+/** zh-tw image text that stays inside the current font subset (it has no 拆, 解, 花 or 壞). */
+export const casesOg = (k: 'home' | 'list', l: Locale): { title?: string; subtitle?: string } =>
+  l !== 'zh-tw' ? {} : k === 'home' ? { subtitle: OG_ZH } : { title: 'AI agent 案例', subtitle: OG_ZH };
+
+export const casesText = (k: keyof typeof LIST, l: Locale): string => inLocale(LIST[k], l);
+
+export const casesMarkdown = (l: Locale): string => [
+  casesText('intro', l), '', casesText('free', l), '',
+  `## ${casesText('order', l)}`, '',
+  ...CASES.map((c) => `- ${c.published} [${inLocale(c.title, l)}](/${l}/cases/${c.slug}/): ${inLocale(c.description, l)}`),
+].join('\n');
+
+/** Turns the `LABEL` code spans of a rendered case into styled evidence labels. The Markdown twin keeps the code spans. */
+export const styleEvidence = (html: string): string =>
+  html.replace(new RegExp(`<code>(${EVIDENCE_LABELS.join('|')})</code>`, 'g'), (_m, k: string) => `<span class="ev ev-${k.toLowerCase()}">${k}</span>`);

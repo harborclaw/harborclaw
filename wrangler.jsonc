@@ -10,6 +10,8 @@
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // Unknown addresses get dist/404.html with a 404 status, not an empty body.
+    "not_found_handling": "404-page"
   }
 }

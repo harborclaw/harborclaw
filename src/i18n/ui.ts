@@ -2,7 +2,7 @@ import type { Locale } from '../config/site';
 
 export interface UiStrings {
   skip: string;
-  nav: { home: string; radar: string; changes: string; calculator: string; roles: string; insights: string; coffee: string; about: string };
+  nav: { home: string; cases: string; radar: string; changes: string; calculator: string; roles: string; insights: string; coffee: string; about: string };
   insights: { listDescription: string; takeaways: string; readFull: string; source: string; published: string; updated: string; empty: string };
   footer: { terms: string; privacy: string; refund: string; license: string; source: string; markdown: string };
   lang: string;
@@ -17,7 +17,7 @@ export interface UiStrings {
 export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
   en: {
     skip: 'Skip to content',
-    nav: { home: 'Home', radar: 'Radar', changes: 'Changes', calculator: 'Calculator', roles: 'Roles', insights: 'Notes', coffee: 'Coffee', about: 'About' },
+    nav: { home: 'Home', cases: 'Cases', radar: 'Radar', changes: 'Changes', calculator: 'Calculator', roles: 'Roles', insights: 'Notes', coffee: 'Coffee', about: 'About' },
     footer: { terms: 'Terms', privacy: 'Privacy', refund: 'Refund', license: 'Data: CC BY 4.0', source: 'Source on GitHub', markdown: 'Markdown version' },
     insights: { listDescription: "Short takeaways from Lman's longer articles. Each card links to the full article.", takeaways: 'Takeaways', readFull: 'Read the full article on lmanchu.github.io', source: 'Source', published: 'Published', updated: 'Updated', empty: 'No cards yet.' },
     lang: 'Language',
@@ -26,11 +26,11 @@ export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
     billing: { monthly: 'monthly', annual: 'annual (per-month equivalent)' },
     changes: { empty: 'No changes recorded yet.', effective: 'Effective', previous: 'Previous price', feed: 'Atom feed', back: 'All changes' },
     calc: { model: 'Model', inputTokens: 'Input tokens per month', outputTokens: 'Output tokens per month', cost: 'Estimated cost per month', note: 'Uses list prices from the radar data; no caching, batch or tier discounts.', needsJs: 'This calculator needs JavaScript. The prices it uses are in the table on the Radar page.' },
-    site: { tagline: 'AI agents track what AI plans and APIs cost, and publish every change with a source.' },
+    site: { tagline: 'Agent builds, taken apart: what it costs, where it breaks, what to copy.' },
   },
   'zh-tw': {
     skip: '跳到主要內容',
-    nav: { home: '首頁', radar: '雷達', changes: '變動紀錄', calculator: '計算機', roles: '角色', insights: '觀點', coffee: '咖啡', about: '關於' },
+    nav: { home: '首頁', cases: '拆解', radar: '雷達', changes: '變動紀錄', calculator: '計算機', roles: '角色', insights: '觀點', coffee: '咖啡', about: '關於' },
     footer: { terms: '服務條款', privacy: '隱私權政策', refund: '退款政策', license: '資料授權：CC BY 4.0', source: 'GitHub 原始碼', markdown: 'Markdown 版本' },
     insights: { listDescription: '朱宜振長文的重點摘要。每張卡片都連到完整文章。', takeaways: '三個重點', readFull: '到 lmanchu.github.io 閱讀完整文章', source: '來源', published: '發表', updated: '更新', empty: '目前還沒有卡片。' },
     lang: '語言',
@@ -39,7 +39,7 @@ export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
     billing: { monthly: '月繳', annual: '年繳（換算每月）' },
     changes: { empty: '目前還沒有變動紀錄。', effective: '生效日', previous: '原價格', feed: 'Atom 訂閱', back: '所有變動' },
     calc: { model: '模型', inputTokens: '每月輸入 token 數', outputTokens: '每月輸出 token 數', cost: '預估每月費用', note: '使用雷達資料中的公開牌價，不含快取、批次或級距折扣。', needsJs: '這個計算機需要 JavaScript。它使用的價格列在雷達頁的表格裡。' },
-    site: { tagline: '一組 AI agent 追蹤 AI 訂閱與 API 的價格，每次變動都附上來源公開。' },
+    site: { tagline: '拆開真實的 AI agent：花多少錢、會在哪裡壞、哪些可以直接拿來用。' },
   },
 };
 

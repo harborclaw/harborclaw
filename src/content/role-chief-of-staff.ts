@@ -1,6 +1,6 @@
 /** Public chief-of-staff card. Other roles stay unpublished until they have a body. */
 export const CHIEF_OF_STAFF = {
-  updated: '2026-12-21',
+  updated: '2026-12-23',
   description: {
     en: 'A triage desk for a solo founder: sort, chase, brief, and route. Not an inbox secretary.',
     'zh-tw': '獨資創辦人的分診台：篩、追、備、指路。不是回信秘書。',
@@ -61,7 +61,7 @@ The figures below are list prices and preset assumptions already published on th
 
 **Coordination and the red team** stay on a paid monthly seat. Verified rows on the [radar](/en/radar/#radar-plans): Claude Pro at $20 a month, Claude Max at $100 a month, Claude Ultra at $200 a month. Read the source link on each row. The row is the reference, not this sentence.
 
-**Read-only research and a first pass on long files** go to a second vendor, or to a cheaper API row on the same radar. Price a month on the [calculator](/en/calculator/). Its presets are Light daily chat, Heavy research, and Coding agent. The page prints every assumption. A research-heavy week sits nearer Heavy research than Light daily chat. Choose a row the radar marks verified. Where that row has no cache-read price, the calculator says so, and the cache ratio does not change the result.
+**Read-only research and a first pass on long files** go to a second vendor, or to a cheaper API row on the same radar. Price a month on the [calculator](/en/calculator/). It starts from six scenarios: "Solo daily", "Read documents", "Coding agent", "Coding agent, half overnight", "Long context", and "Quota wall". The page prints every assumption. A research-heavy week sits nearer "Read documents" than "Solo daily". Choose a row the radar marks verified. Where that row has no cache-read price, the calculator says so, and the cache ratio does not change the result.
 
 ## Take the card further
 
@@ -69,9 +69,9 @@ This chief-of-staff page is free, public, and in both languages.
 
 The [coffee](/en/coffee/) page sells three digital goods. The prices below are the ones on that page.
 
-- **Drip, US$3 a month.** A blank role-card JSON schema you can fill in for a role of your own. It ships in the private template repository, by Polar's GitHub repository access.
-- **Americano, US$5 a month.** The other four exec cards, as files before they are pages here: personal social, intelligence officer, legal first pass, and finance tracking. Same delivery as the monthly cost report, a Polar file download. Those four pages are not on this site.
-- **Pour Over, US$10 a month.** A Workflow JSON for this chief-of-staff card that you can import and rewrite, plus the license key for team and commercial use. The file is a Polar file download.
+- **Drip, US$3 a month.** A blank role-card template with its JSON Schema, to fill in for a role of your own. It ships in the private template repository, by Polar's GitHub repository access.
+- **Americano, US$5 a month.** Two more exec cards, as files before they are pages here: personal social and intelligence officer, each in English and Traditional Chinese. Same delivery as the monthly cost report, a Polar file download. Those two pages are not on this site yet.
+- **Pour Over, US$10 a month.** A Workflow JSON for this chief-of-staff card that you can import and rewrite, one each for personal social and intelligence officer, and the license key for team and commercial use. The files are Polar file downloads.
 
 Role cards are workflow examples. They are not legal, tax, or financial advice.`,
 
@@ -130,7 +130,7 @@ Role cards are workflow examples. They are not legal, tax, or financial advice.`
 
 **協調和紅隊**留在付費的月費座位。 [雷達](/zh-tw/radar/#radar-plans) 上已驗證的列：Claude Pro 每月 $20、Claude Max 每月 $100、Claude Ultra 每月 $200。每一列的來源連結才是依據，這一段話不是。
 
-**唯讀研究和長檔的第一輪整理**走第二家，或同一份雷達上牌價較低的 API。一個月要多少錢，用 [計算機](/zh-tw/calculator/) 算。上面的三個情境是輕度日常聊天、重度研究、寫程式的 agent。頁面把每條假設都印出來。研究偏多的一週，比較接近重度研究，不是輕度日常聊天。請選雷達標成已驗證的列。那一列若沒有快取讀取價，計算機會寫出來，快取比例就不會改變結果。
+**唯讀研究和長檔的第一輪整理**走第二家，或同一份雷達上牌價較低的 API。一個月要多少錢，用 [計算機](/zh-tw/calculator/) 算。上面有六個情境：「一人日常」、「讀文件」、「寫程式 agent」、「同一 agent，一半可過夜」、「長上下文」、「撞牆對照」。頁面把每條假設都印出來。研究偏多的一週，比較接近「讀文件」，不是「一人日常」。請選雷達標成已驗證的列。那一列若沒有快取讀取價，計算機會寫出來，快取比例就不會改變結果。
 
 ## 這一張卡之外
 
@@ -138,9 +138,9 @@ Role cards are workflow examples. They are not legal, tax, or financial advice.`
 
 [咖啡](/zh-tw/coffee/) 頁賣三種數位商品。下面的價格和那一頁相同。
 
-- **滴濾 Drip，每月 US$3。** 一份空白的崗位卡 JSON schema，可以套到你自己的角色。放在私有模板庫，由 Polar 的 GitHub repository access 邀請。
-- **美式 Americano，每月 US$5。** 另外四張高管崗位卡的檔案，在它們變成公開頁之前：個人社群、情報官、法務初審、財務追蹤。交付方式和每月成本報告一樣，是 Polar 的檔案下載。這四張目前沒有公開頁。
-- **手沖 Pour Over，每月 US$10。** 這一張幕僚長的 Workflow JSON，可以匯入再改，另加團隊與商用的 License Key。檔案是 Polar 的檔案下載。
+- **滴濾 Drip，每月 US$3。** 一份空白的崗位卡模板，附 JSON Schema，可以套到你自己的角色。放在私有模板庫，由 Polar 的 GitHub repository access 邀請。
+- **美式 Americano，每月 US$5。** 另外兩張高管崗位卡的檔案，在它們變成公開頁之前先給：個人社群、情報官，各有英文與繁體中文。交付方式和每月成本報告一樣，是 Polar 的檔案下載。這兩張目前沒有公開頁。
+- **手沖 Pour Over，每月 US$10。** 這一張幕僚長的 Workflow JSON，可以匯入再改，加上個人社群、情報官各一份，另加團隊與商用的 License Key。檔案是 Polar 的檔案下載。
 
 崗位卡是工作流程的範例。不是法律、稅務或理財意見。`,
   },

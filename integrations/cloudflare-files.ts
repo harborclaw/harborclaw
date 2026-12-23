@@ -6,8 +6,12 @@ import { SITE_INDEXABLE, defaultLocale } from '../src/config/site';
 import { assertLaunchGate } from '../src/lib/launch-gate';
 
 /** Cloudflare Workers Static Assets supports `_redirects` and `_headers` (verified in the Cloudflare docs, 2026-12-21). */
+/** Section addresses people type or link without a locale (the crawler's User-Agent points at /about). */
+export const SHORT_URLS = ['about', 'coffee', 'radar', 'changes', 'calculator', 'roles', 'notes', 'cases', 'terms', 'privacy', 'refund'] as const;
+
 export function redirectsFile(): string {
-  return `# Root goes to the default locale. No IP or Accept-Language based redirect, ever.\n/ /${defaultLocale}/ 301\n`;
+  const short = SHORT_URLS.flatMap((s) => [`/${s} /${defaultLocale}/${s}/ 301`, `/${s}/ /${defaultLocale}/${s}/ 301`]);
+  return ['# Root and short addresses go to the default locale. No IP or Accept-Language based redirect, ever.', `/ /${defaultLocale}/ 301`, ...short, ''].join('\n');
 }
 
 export function headersFile(indexable: boolean): string {

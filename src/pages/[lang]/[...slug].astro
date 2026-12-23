@@ -10,8 +10,9 @@ import { SITE_NAME, type Locale } from '../../config/site';
 import { ui } from '../../i18n/ui';
 import { apiPrices, changes, maxDate, plans } from '../../lib/data';
 import { INSIGHTS_SECTION, insightsFor } from '../../lib/insights';
+import { CASES, inLocale, styleEvidence } from '../../content/cases';
 import { publishedRoles } from '../../content/static';
-import { dataset, insightArticle, insightsList, person, roleArticle, rolesList, softwareApplication, webSite } from '../../lib/jsonld';
+import { caseArticle, casesList, dataset, insightArticle, insightsList, person, roleArticle, rolesList, softwareApplication, webSite } from '../../lib/jsonld';
 import { renderMarkdown } from '../../lib/md';
 import { getPages, pagePath } from '../../lib/pages';
 
@@ -49,6 +50,10 @@ if (page.kind === 'static' && slug.startsWith('roles/')) {
   if (one) jsonld.push(roleArticle(lang, one));
 }
 
+const caseRefs = CASES.map((c) => ({ slug: c.slug, title: inLocale(c.title, lang), description: inLocale(c.description, lang), published: c.published, updated: c.updated }));
+if (page.kind === 'cases') jsonld.push(casesList(lang, page.title(lang), caseRefs));
+if (page.kind === 'case') jsonld.push(caseArticle(lang, caseRefs.find((c) => slug === `cases/${c.slug}`)!));
+
 const html = renderMarkdown(page.markdown(lang));
 const isHome = page.kind === 'static' && slug === '';
 const wide = isHome || page.kind === 'coffee' || page.kind === 'radar' || page.kind === 'calculator' || page.kind === 'changes';
@@ -65,6 +70,11 @@ const hideTitle = isHome || page.kind === 'coffee' || page.kind === 'changes';
     <Changes lang={lang} title={page.title(lang)} />
   ) : page.kind === 'calculator' ? (
     <Calculator lang={lang} />
+  ) : page.kind === 'case' ? (
+    <Fragment>
+      <p class="case-lead">{page.description(lang)}</p>
+      <div class="case" set:html={styleEvidence(html)} />
+    </Fragment>
   ) : (
     <div class="tblwrap" set:html={html} />
   )}

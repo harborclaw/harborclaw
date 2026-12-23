@@ -101,3 +101,23 @@ export function insightsList(lang: Locale, section: string, name: string, cards:
     itemListElement: cards.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: article(lang, section, c) })),
   };
 }
+
+export interface CaseRef { slug: string; title: string; description: string; published: string; updated: string }
+
+const caseNode = (lang: Locale, c: CaseRef) => {
+  const url = `${SITE_URL}/${lang}/cases/${c.slug}/`;
+  return {
+    '@type': 'Article', headline: c.title, description: c.description, url, mainEntityOfPage: url, inLanguage: HREFLANG[lang],
+    datePublished: c.published, dateModified: c.updated, isAccessibleForFree: true, author: { '@id': PERSON_ID },
+  };
+};
+
+/** One published case. */
+export const caseArticle = (lang: Locale, c: CaseRef) => ({ '@context': CTX, ...caseNode(lang, c) });
+
+/** The case index: an ItemList of Article. */
+export const casesList = (lang: Locale, name: string, cases: CaseRef[]) => ({
+  '@context': CTX, '@type': 'ItemList', name, url: `${SITE_URL}/${lang}/cases/`, inLanguage: HREFLANG[lang],
+  numberOfItems: cases.length,
+  itemListElement: cases.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: caseNode(lang, c) })),
+});

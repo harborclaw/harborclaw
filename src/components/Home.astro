@@ -1,8 +1,9 @@
 ---
-// /: Roaster Lab editorial drafting-sheet landing page. Zero JS; build-time dataset stats + 01-04 index grid + latest change preview.
+// /: promise, latest case, tools, then the person behind it. Zero JS. Copy and counts come from src/content/home.ts.
 import type { Locale } from '../config/site';
+import { homeView } from '../content/home';
 import { ui } from '../i18n/ui';
-import { apiPrices, changes, maxDate, plans } from '../lib/data';
+import { changes } from '../lib/data';
 import { pagePath } from '../lib/pages';
 import Changes from './Changes.astro';
 
@@ -10,117 +11,71 @@ interface Props { lang: Locale }
 const { lang } = Astro.props;
 const u = ui(lang);
 const isZh = lang === 'zh-tw';
-
-const api = apiPrices();
-const pl = plans();
-const consumerPlans = pl.filter((p) => p.segment !== 'team');
-const ch = changes();
-const latestVerified = maxDate([...api, ...pl]) ?? '—';
-
-const stats = isZh
-  ? [
-      { label: 'API 牌價筆數', value: String(api.length) },
-      { label: '個人訂閱方案', value: String(consumerPlans.length) },
-      { label: '已記錄變動', value: String(ch.length) },
-      { label: '最後驗證日期', value: latestVerified },
-    ]
-  : [
-      { label: 'API prices', value: String(api.length) },
-      { label: 'Consumer plans', value: String(consumerPlans.length) },
-      { label: 'Logged changes', value: String(ch.length) },
-      { label: 'Last verified', value: latestVerified },
-    ];
-
-const cards = isZh
-  ? [
-      {
-        idx: '01',
-        kicker: '即時牌價',
-        title: '雷達',
-        desc: '各家 AI 廠商的 API token 牌價、個人訂閱方案與團隊每席價格，每筆都標示驗證日期與官方來源。',
-        href: pagePath(lang, 'radar'),
-        cta: '進入雷達 →',
-      },
-      {
-        idx: '02',
-        kicker: '時間軸紀錄',
-        title: '變動紀錄',
-        desc: '每次調價、預告調整或限額變動都有獨立固定網址與 Atom 訂閱，方便追溯。',
-        href: pagePath(lang, 'changes'),
-        cta: '查看變動紀錄 →',
-      },
-      {
-        idx: '03',
-        kicker: '純瀏覽器試算',
-        title: '計算機',
-        desc: '依已驗證牌價在本地估算最多 6 個模型的每月 API 費用，並與月繳方案對照。',
-        href: pagePath(lang, 'calculator'),
-        cta: '使用計算機 →',
-      },
-      {
-        idx: '04',
-        kicker: '數位方案 · CC BY 4.0',
-        title: '咖啡與開放資料',
-        desc: '每種杯型都寫明實際交付內容；全站價格資料以 CC BY 4.0 公開於 /data/v1/。',
-        href: pagePath(lang, 'coffee'),
-        cta: '查看杯型方案 →',
-        extraHref: '/data/v1/api-pricing.json',
-        extraLabel: 'JSON 資料',
-      },
-    ]
-  : [
-      {
-        idx: '01',
-        kicker: 'Verified list prices',
-        title: 'Radar',
-        desc: 'API token rates, consumer subscription plans, and per-seat team prices, each tied to a source page and verification date.',
-        href: pagePath(lang, 'radar'),
-        cta: 'Open Radar →',
-      },
-      {
-        idx: '02',
-        kicker: 'Chronological ledger',
-        title: 'Changes',
-        desc: 'Every recorded price or limit update has its own stable URL and Atom feed entry for clean attribution.',
-        href: pagePath(lang, 'changes'),
-        cta: 'View Changes →',
-      },
-      {
-        idx: '03',
-        kicker: 'Local arithmetic',
-        title: 'Calculator',
-        desc: 'Estimate monthly API spend across up to six verified models in your browser and compare against consumer plans.',
-        href: pagePath(lang, 'calculator'),
-        cta: 'Run Calculator →',
-      },
-      {
-        idx: '04',
-        kicker: 'Digital plans · CC BY 4.0',
-        title: 'Coffee & open data',
-        desc: 'Three clearly defined digital plan tiers on /coffee/, plus open CC BY 4.0 JSON datasets published under /data/v1/.',
-        href: pagePath(lang, 'coffee'),
-        cta: 'See cup plans →',
-        extraHref: '/data/v1/api-pricing.json',
-        extraLabel: 'JSON feed',
-      },
-    ];
+const v = homeView(lang);
+const c = v.case;
 ---
 <section class="home-hero">
-  <div class="home-hero-main">
-    <p class="kicker">{isZh ? '自動化 AI 價格雷達 · CC BY 4.0' : 'Automated AI pricing radar · CC BY 4.0'}</p>
-    <h1>Harborclaw</h1>
-    <p class="home-lead">{u.site.tagline}</p>
-    <div class="home-actions">
-      <a class="btn-primary" href={pagePath(lang, 'radar')}>{isZh ? '查看雷達 →' : 'Browse Radar →'}</a>
-      <a class="btn-secondary" href={pagePath(lang, 'calculator')}>{isZh ? '估算 API 費用' : 'Estimate API cost'}</a>
-    </div>
+  <p class="kicker">{v.kicker}</p>
+  <h1>{v.promise}</h1>
+  <p class="home-lead">{v.lead}</p>
+  <div class="home-actions">
+    <a class="btn-primary" href={v.primary.href}>{v.primary.label}</a>
+    <a class="btn-secondary" href={v.secondary.href}>{v.secondary.label}</a>
   </div>
 </section>
 
-<section class="home-stats" aria-label={isZh ? '資料集概況' : 'Dataset snapshot'}>
-  <dl class="stat-strip">
-    {stats.map((s) => (
-      <div class="stat-cell">
+<section class="home-case" aria-labelledby="home-case-title">
+  <div class="section-bar">
+    <div>
+      <p class="kicker">{c.kicker}</p>
+      <h2 id="home-case-title"><a href={c.href}>{c.title}</a></h2>
+    </div>
+    <a class="section-more" href={c.all.href}>{c.all.label}</a>
+  </div>
+  <p class="home-case-desc">{c.description} <time datetime={c.date}>{c.date}</time></p>
+  <div class="home-case-grid">
+    <div>
+      <h3>{c.labels.build}</h3>
+      <ul>{c.card.build.map((x) => <li>{x}</li>)}</ul>
+    </div>
+    <div>
+      <h3>{c.labels.cost}</h3>
+      <p class="home-case-cost"><b>{c.card.cost.value}</b> <span>{c.card.cost.unit}</span></p>
+      <p>{c.card.cost.note}</p>
+      <a href={c.calc.href}>{c.calc.label}</a>
+    </div>
+    <div>
+      <h3>{c.labels.guards}</h3>
+      <ul>{c.card.guards.map((x) => <li>{x}</li>)}</ul>
+    </div>
+  </div>
+  <p class="home-case-foot"><a href={c.more.href}>{c.more.label}</a></p>
+</section>
+
+<section class="home-index" aria-labelledby="home-tools-title">
+  <div class="section-bar">
+    <div>
+      <p class="kicker">{v.tools.kicker}</p>
+      <h2 id="home-tools-title">{v.tools.title}</h2>
+    </div>
+    <a class="section-more" href={v.data.href}>{v.data.label}</a>
+  </div>
+  <div class="index-grid is-three">
+    {v.tools.cards.map((x) => (
+      <article class="index-card">
+        <div class="index-top">
+          <span class="index-num">{x.idx}</span>
+          <span class="index-kicker">{x.kicker}</span>
+        </div>
+        <h3><a href={x.href}>{x.title}</a></h3>
+        <p>{x.desc}</p>
+        <div class="index-foot"><a class="index-cta" href={x.href}>{x.cta}</a></div>
+      </article>
+    ))}
+  </div>
+  <dl class="scope-strip" aria-label={v.scopeLabel}>
+    {v.scope.map((s) => (
+      <div>
         <dt>{s.label}</dt>
         <dd>{s.value}</dd>
       </div>
@@ -128,32 +83,25 @@ const cards = isZh
   </dl>
 </section>
 
-<section class="home-index" aria-label={isZh ? '主要頁面' : 'Site sections'}>
-  <div class="index-grid">
-    {cards.map((c) => (
-      <article class="index-card">
-        <div class="index-top">
-          <span class="index-num">{c.idx}</span>
-          <span class="index-kicker">{c.kicker}</span>
-        </div>
-        <h2><a href={c.href}>{c.title}</a></h2>
-        <p>{c.desc}</p>
-        <div class="index-foot">
-          <a class="index-cta" href={c.href}>{c.cta}</a>
-          {c.extraHref && <a class="index-extra" href={c.extraHref}>{c.extraLabel}</a>}
-        </div>
-      </article>
-    ))}
-  </div>
-</section>
-
-<section class="home-latest">
-  <div class="section-bar">
-    <div>
-      <p class="kicker">{isZh ? '最新訊號' : 'Latest signal'}</p>
+{changes().length > 0 && (
+  <section class="home-latest">
+    <div class="section-bar">
       <h2>{isZh ? '近期變動' : 'Recent changes'}</h2>
+      <a class="section-more" href={pagePath(lang, 'changes')}>{isZh ? '所有變動 →' : 'All changes →'}</a>
     </div>
-    <a class="section-more" href={pagePath(lang, 'changes')}>{isZh ? '所有變動 →' : 'All changes →'}</a>
+    <Changes lang={lang} title={u.nav.changes} limit={3} embedded={true} />
+  </section>
+)}
+
+<section class="home-person">
+  <div>
+    <h2>{v.person.title}</h2>
+    <p>{v.person.body}</p>
+    <a href={v.person.about.href}>{v.person.about.label}</a>
   </div>
-  <Changes lang={lang} title={u.nav.changes} limit={3} embedded={true} />
+  <div class="home-coffee">
+    <h2>{v.person.coffeeTitle}</h2>
+    <p>{v.person.coffee}</p>
+    <a href={v.person.cta.href}>{v.person.cta.label}</a>
+  </div>
 </section>
