@@ -32,7 +32,7 @@ export function homeView(l: Locale) {
     return {
       promise: ui(l).site.tagline,
       kicker: 'Lman Chu の、ひとりで動かすエージェント実験室',
-      lead: 'エージェントを1本ずつ分解し、部品、計算、失敗、再利用できるファイルを書きます。最新の1本は Block の Buzz Healer です。このサイトの価格レーダーは一覧に残します。',
+      lead: 'エージェントを1本ずつ分解し、部品、計算、失敗、再利用できるファイルを書きます。最新の1本は Anthropic のマルチエージェント研究です。Buzz Healer とこのサイトの価格レーダーは一覧に残します。',
       primary: { href: casePath, label: '最新の分解を読む →' },
       secondary: { href: path(l, 'calculator'), label: '自分の数字で試す' },
       case: {
@@ -76,8 +76,8 @@ export function homeView(l: Locale) {
     promise: ui(l).site.tagline,
     kicker: zh ? 'Lman Chu 的一人 AI agent 實驗站' : "Lman Chu's one-person agent lab",
     lead: zh
-      ? '我一次拆一套 agent，把架構、算式、出過的錯和可以拿走的檔案寫下來。最新一篇是 Block 的 Buzz Healer。本站自己的價格雷達仍在清單上。'
-      : 'I take one agent build at a time and write down the parts, the arithmetic, the failures and the files you can reuse. The latest one is Block\'s Buzz Healer. The price radar behind this site stays on the list.',
+      ? '我一次拆一套 agent，把架構、算式、出過的錯和可以拿走的檔案寫下來。最新一篇是 Anthropic 的多 agent 研究系統。Buzz Healer 和本站的價格雷達仍在清單上。'
+      : 'I take one agent build at a time and write down the parts, the arithmetic, the failures and the files you can reuse. The latest one is Anthropic\'s multi-agent research. Buzz Healer and the price radar stay on the list.',
     primary: { href: casePath, label: zh ? '看最新拆解 →' : 'Read the latest case →' },
     secondary: { href: path(l, 'calculator'), label: zh ? '用你的數字試算' : 'Price your own agent' },
     case: {

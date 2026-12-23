@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CASES, EVIDENCE_LABELS, casesMarkdown } from '../src/content/cases';
+import { RESEARCH_CASE } from '../src/content/case-anthropic-multi-agent-research';
 import { BUZZ_CASE } from '../src/content/case-block-buzz-healer';
 import { RADAR_CASE } from '../src/content/case-harborclaw-radar';
 import { CHIEF_OF_STAFF } from '../src/content/role-chief-of-staff';
@@ -124,6 +125,66 @@ describe('the Buzz Healer case: the band matches the calculator', () => {
   });
 });
 
+describe('the Anthropic research case: the 15× band matches the calculator', () => {
+  const chat = { callsPerDay: 1, inputPerCall: 2_000, outputPerCall: 600, days: 30, cacheShare: 0, batchShare: 0 };
+  const wide = { callsPerDay: 1, inputPerCall: 30_000, outputPerCall: 9_000, days: 30, cacheShare: 0, batchShare: 0 };
+  const ids = [
+    'anthropic-claude-fable-5-2', 'openai-gpt-6-3-astra',
+    'anthropic-claude-opus-5-5', 'google-gemini-4-carbon',
+    'anthropic-claude-sonnet-5-5', 'openai-gpt-6-2-sol',
+    'xai-grok-4-7',
+    'google-gemini-3-8-flash-from-2027-01-01', 'openai-gpt-6-1-terra',
+    'google-gemini-3-8-flash-to-2026-12-31',
+    'deepseek-flash-peak', 'deepseek-flash-offpeak',
+    'anthropic-claude-haiku-5-5', 'openai-gpt-6-luna',
+  ];
+  const opt = (id: string) => modelOptions().find((m) => m.id === id)!;
+
+  it('typed calls stay on the short-context tier', () => {
+    for (const id of ids) {
+      expect(quoteCost(opt(id), chat).tierApplied, id).toBe(false);
+      expect(quoteCost(opt(id), wide).tierApplied, id).toBe(false);
+    }
+  });
+
+  it.each(LOCALES)('%s: dollars, tokens, source and the eight sections', (l) => {
+    const t = RESEARCH_CASE.body[l];
+    expect([...t.matchAll(/^## (\d)\. /gm)].map((m) => Number(m[1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    for (const k of EVIDENCE_LABELS) expect(t).toContain(`| \`${k}\` |`);
+    for (const id of ids) {
+      expect(t, id).toContain(`US$${quoteCost(opt(id), chat).listUsd.toFixed(2)}`);
+      expect(t, id).toContain(`US$${quoteCost(opt(id), wide).listUsd.toFixed(2)}`);
+    }
+    for (const s of [n(2_000), n(600), n(30_000), n(9_000), n(60_000), n(18_000), n(900_000), n(270_000)]) expect(t).toContain(s);
+    expect(t).toContain('https://www.anthropic.com/research/multi-agent-research-system');
+    expect(t).toContain('Jeremy Hadfield');
+    expect(t).toContain('Barry Zhang');
+    expect(t).toContain('Kenneth');
+    expect(t).toContain('Florian Scholz');
+    expect(t).toContain('Jeremy Fox');
+    expect(t).toContain('Daniel Ford');
+    expect(t).toContain('2025-06-13');
+    expect(t).toContain('2026-12-22');
+    expect(t).toContain('2026-12-23');
+    expect(t).toContain('In our data, agents typically use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats.');
+    expect(t).toContain(calcText(l).presetNames['solo-chat']);
+    expect(t).toContain(`/${l}/calculator/`);
+    expect(t).not.toMatch(/you should|switch to|建議|IrisGo|AI Fund|Andrew Ng/);
+  });
+
+  it('says the post names no monthly volume and the band is not an Anthropic bill', () => {
+    expect(RESEARCH_CASE.body.en).toContain('The original post does not publish a monthly query volume. The band below is an assumption at public list price, not a measured Anthropic bill.');
+    expect(RESEARCH_CASE.body['zh-tw']).toContain('原文未公開月查詢量，以下為公開牌價假設帶，非 Anthropic 實測帳單。');
+    expect(RESEARCH_CASE.body.ja).toContain('原文は月間のクエリ量を公開していない。以下は公開のリスト価格による仮定の試算帯で、Anthropic の実測した請求ではない。');
+  });
+
+  it('card range is the Haiku chat floor and the Fable 15× ceiling', () => {
+    const floor = quoteCost(opt('anthropic-claude-haiku-5-5'), chat).listUsd;
+    const ceil = quoteCost(opt('anthropic-claude-fable-5-2'), wide).listUsd;
+    for (const l of LOCALES) expect(RESEARCH_CASE.card[l].cost.value).toBe(`US$${floor.toFixed(2)}–${ceil.toFixed(2)}`);
+  });
+});
+
 describe('built case pages', () => {
   it.each(LOCALES)('%s: list, article, nav link, home link, sitemap, llms.txt, twin and JSON-LD', (l) => {
     const url = `/${l}/cases/${RADAR_CASE.slug}/`;
@@ -131,7 +192,7 @@ describe('built case pages', () => {
     const list = read(`dist/${l}/cases/index.html`);
     const home = read(`dist/${l}/index.html`);
     expect(list).toContain(`href="${url}"`);
-    expect(CASES.map((c) => c.slug)).toEqual(['block-buzz-healer', RADAR_CASE.slug]);
+    expect(CASES.map((c) => c.slug)).toEqual([RESEARCH_CASE.slug, BUZZ_CASE.slug, RADAR_CASE.slug]);
     expect(home).toMatch(new RegExp(`class="btn-primary" href="/${l}/cases/${CASES[0].slug}/"`));
     expect(home).toMatch(new RegExp(`class="btn-secondary" href="/${l}/calculator/"`));
     expect(home).toContain(`href="/${l}/cases/"`);
@@ -165,6 +226,23 @@ describe('built case pages', () => {
     expect(page).toContain('hreflang="x-default"');
     const ld = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     expect(ld[0]).toMatchObject({ '@type': 'Article', headline: BUZZ_CASE.title[l], datePublished: BUZZ_CASE.published, dateModified: BUZZ_CASE.updated, author: { '@id': 'https://harborclaw.ai/#lman-chu' } });
+  });
+  it.each(LOCALES)('%s: the Anthropic research case is on the list, sitemap, hreflang, llms.txt and JSON-LD', (l) => {
+    const url = `/${l}/cases/${RESEARCH_CASE.slug}/`;
+    const page = read(join('dist', url, 'index.html'));
+    const home = read(`dist/${l}/index.html`);
+    expect(read(`dist/${l}/cases/index.html`)).toContain(`href="${url}"`);
+    expect(home).toContain(RESEARCH_CASE.title[l]);
+    expect(read(`dist/sitemap-${l}.xml`)).toContain(url);
+    expect(read('dist/llms.txt')).toContain(`/${l}/cases/${RESEARCH_CASE.slug}.md`);
+    expect(read(`dist/${l}/cases/${RESEARCH_CASE.slug}.md`)).toContain('`REPORTED`');
+    expect(page).toContain('<span class="ev ev-calculated">CALCULATED</span>');
+    expect(page).toContain('hreflang="en"');
+    expect(page).toContain('hreflang="zh-TW"');
+    expect(page).toContain('hreflang="ja"');
+    expect(page).toContain('hreflang="x-default"');
+    const ld = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    expect(ld[0]).toMatchObject({ '@type': 'Article', headline: RESEARCH_CASE.title[l], datePublished: RESEARCH_CASE.published, dateModified: RESEARCH_CASE.updated, author: { '@id': 'https://harborclaw.ai/#lman-chu' } });
   });
 });
 
