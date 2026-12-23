@@ -1,4 +1,5 @@
 import type { Locale } from '../config/site';
+import { assertSameKeys, exact } from '../lib/locale-text';
 
 export interface CalcText {
   intro: string;
@@ -110,4 +111,8 @@ const zh: CalcText = {
   cups: '低於該座位的差額大約是 {n} 杯美式（每杯 {cup}）。', coffeeLink: '咖啡頁',
   staticTitle: '情境一覽', needsJs: '互動式計算機需要 JavaScript。下表列出每個情境的牌價與有效月費，其中包含有公開跳檔的模型。', verified: '驗證日', source: '來源', perMonth: '每月',
 };
-export const calcText = (l: Locale): CalcText => (l === 'zh-tw' ? zh : en);
+export const calcText = (l: Locale): CalcText => {
+  const text = exact({ en, 'zh-tw': zh }, l, 'calc');
+  assertSameKeys(en, text, `calc.${l}`);
+  return text;
+};

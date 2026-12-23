@@ -1,6 +1,7 @@
 ---
 import type { Locale } from '../config/site';
 import { calcText } from '../i18n/calc';
+import { exact } from '../lib/locale-text';
 import { PRESETS, formatUsd, formatTokens, quoteCost, quoteNotes, workloadOf, MAX_MODELS } from '../lib/calc';
 import { cupPrice, modelOptions, planOptions, STATIC_MODEL_IDS } from '../lib/calc-data';
 import { formatPrice, plans } from '../lib/data';
@@ -98,7 +99,7 @@ const cols = t.resultsCols;
   <noscript><p>{t.needsJs}</p></noscript>
   <p id="calc-static-note" class="calc-hint">{t.assumptions.note}</p>
   <p class="calc-hint">{t.wallNote} <a href={`/${lang}/radar/#radar-team`}>{teamCopy.title}</a></p>
-  <p class="tbl-scroll-hint" aria-hidden="true">{lang === 'zh-tw' ? '← 左右滑動檢視完整表格 →' : '← Scroll table horizontally →'}</p>
+  <p class="tbl-scroll-hint" aria-hidden="true">{exact({ en: '← Scroll table horizontally →', 'zh-tw': '← 左右滑動檢視完整表格 →' }, lang, 'calc scroll')}</p>
   <div class="tblwrap is-scrollable" tabindex="0" role="region" aria-label={t.staticTitle}>
     <table class="calc-static-tbl" aria-describedby="calc-static-note">
       <caption class="sr">{t.assumptions.note}</caption>
@@ -146,7 +147,7 @@ const cols = t.resultsCols;
       <table class="calc-static-tbl">
         <thead>
           <tr>
-            <th scope="col">{lang === 'zh-tw' ? '方案' : 'Plan'}</th>
+            <th scope="col">{exact({ en: 'Plan', 'zh-tw': '方案' }, lang, 'calc plan')}</th>
             <th scope="col" class="num">{t.perMonth}</th>
             <th scope="col">{t.resultsCols.verified}</th>
             <th scope="col">{t.resultsCols.source}</th>
@@ -157,7 +158,7 @@ const cols = t.resultsCols;
             const href = mdUrl(p.source_url);
             return (
               <tr>
-                <th scope="row">{p.product}<small>{p.billing === 'annual' ? (lang === 'zh-tw' ? '年繳，換算每月，每一席' : 'annual, per month, one seat') : (lang === 'zh-tw' ? '月繳，每一席' : 'monthly, one seat')}</small></th>
+                <th scope="row">{p.product}<small>{p.billing === 'annual' ? exact({ en: 'annual, per month, one seat', 'zh-tw': '年繳，換算每月，每一席' }, lang, 'calc billing') : exact({ en: 'monthly, one seat', 'zh-tw': '月繳，每一席' }, lang, 'calc billing')}</small></th>
                 <td class="num">{formatPrice(p.price, p.currency)}</td>
                 <td>{p.verified_at}</td>
                 <td>{href ? <a href={href}>{t.source}</a> : t.source}</td>

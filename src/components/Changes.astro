@@ -2,7 +2,9 @@
 // /changes: chronological hairline-ruled price & limit ledger. Zero JS; preserves exact fallback <span lang="en"> contract.
 import type { Locale } from '../config/site';
 import { ui } from '../i18n/ui';
+import { changeOwnText } from '../lib/change-text';
 import { changes, formatPrice, type Change } from '../lib/data';
+import { exact } from '../lib/locale-text';
 import { mdUrl } from '../lib/escape';
 import { pagePath } from '../lib/pages';
 
@@ -16,10 +18,10 @@ const { lang, title, limit, embedded = false } = Astro.props;
 const u = ui(lang);
 const all = changes();
 const rows = limit ? all.slice(0, limit) : all;
-const isZh = lang === 'zh-tw';
+const copy = (en: string, zhTw: string) => exact({ en, 'zh-tw': zhTw }, lang, 'changes');
 
 const unitOf = (c: Change) => (c.unit ? (u.units[c.unit] ?? c.unit) : c.period ? (u.units[c.period] ?? c.period) : '');
-const ownText = (c: Change) => c.i18n?.[lang] ?? (lang === 'en' ? { title: c.title, summary: c.summary } : undefined);
+const ownText = (c: Change) => changeOwnText(c, lang);
 
 function deltaBadge(c: Change): { cls: string; text: string } {
   if (c.previous_price != null && c.price !== c.previous_price) {
@@ -32,28 +34,29 @@ function deltaBadge(c: Change): { cls: string; text: string } {
     }
     return { cls, text: `${arrow} ${formatPrice(c.price, c.currency)}` };
   }
-  const labels: Record<string, { en: string; zh: string }> = {
-    scheduled_price_change: { en: 'Scheduled', zh: '預告調整' },
-    price_change: { en: 'Price', zh: '調價' },
-    rate_limit_change: { en: 'Rate limit', zh: '限額變動' },
-    model_added: { en: 'Model added', zh: '新增模型' },
-    model_retired: { en: 'Retired', zh: '模型下架' },
-    plan_added: { en: 'Plan added', zh: '新增方案' },
-    plan_retired: { en: 'Plan retired', zh: '方案下架' },
+  const labels: Record<string, { en: string; 'zh-tw': string }> = {
+    scheduled_price_change: { en: 'Scheduled', 'zh-tw': '預告調整' },
+    price_change: { en: 'Price', 'zh-tw': '調價' },
+    rate_limit_change: { en: 'Rate limit', 'zh-tw': '限額變動' },
+    model_added: { en: 'Model added', 'zh-tw': '新增模型' },
+    model_retired: { en: 'Retired', 'zh-tw': '模型下架' },
+    plan_added: { en: 'Plan added', 'zh-tw': '新增方案' },
+    plan_retired: { en: 'Plan retired', 'zh-tw': '方案下架' },
   };
   const label = labels[c.change_type];
-  return { cls: 'ch-badge is-neutral', text: label ? (isZh ? label.zh : label.en) : c.change_type };
+  return { cls: 'ch-badge is-neutral', text: label ? exact(label, lang, 'change badge') : c.change_type };
 }
 ---
 {!embedded && (
   <div class="changes-head">
     <div>
-      <p class="kicker">{isZh ? '價格與限額紀錄 · 固定網址' : 'Price & limit ledger · stable URLs'}</p>
+      <p class="kicker">{copy('Price & limit ledger · stable URLs', '價格與限額紀錄 · 固定網址')}</p>
       <h1>{title}</h1>
       <p class="changes-sub">
-        {isZh
-          ? `共 ${all.length} 筆已記錄變動，每筆皆附來源與驗證日期。`
-          : `${all.length} recorded ${all.length === 1 ? 'change' : 'changes'}, each with a stable URL, source, and verification date.`}
+        {copy(
+          `${all.length} recorded ${all.length === 1 ? 'change' : 'changes'}, each with a stable URL, source, and verification date.`,
+          `共 ${all.length} 筆已記錄變動，每筆皆附來源與驗證日期。`,
+        )}
       </p>
     </div>
     <a class="btn-secondary btn-feed" href={`/${lang}/changes/feed.xml`}>{u.changes.feed} (XML)</a>

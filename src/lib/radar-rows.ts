@@ -1,6 +1,9 @@
 import type { Locale } from '../config/site';
 import { apiPrices, formatPrice, type ApiPrice } from './data';
 import { bandOf } from './calc-data';
+import { exact } from './locale-text';
+
+const copy = (lang: Locale, en: string, zhTw: string) => exact({ en, 'zh-tw': zhTw }, lang, 'radar-rows');
 
 const IN = 'per_1m_input_tokens';
 const OUT = 'per_1m_output_tokens';
@@ -22,26 +25,27 @@ export interface RadarModel {
   source: string;
 }
 
-export const radarHeaders = (lang: Locale) => lang === 'zh-tw'
-  ? { vendor: '廠商', model: '模型', input: '輸入', output: '輸出', cacheRead: '快取讀取', cacheWrite: '快取寫入', batch: 'Batch', condition: '跳檔／尖離峰', verified: '驗證日', source: '來源', missing: '未記載' }
-  : { vendor: 'Vendor', model: 'Model', input: 'Input', output: 'Output', cacheRead: 'Cache read', cacheWrite: 'Cache write', batch: 'Batch', condition: 'Tier / schedule', verified: 'Verified', source: 'Source', missing: 'Not listed' };
+const RADAR_HEADERS = {
+  en: { vendor: 'Vendor', model: 'Model', input: 'Input', output: 'Output', cacheRead: 'Cache read', cacheWrite: 'Cache write', batch: 'Batch', condition: 'Tier / schedule', verified: 'Verified', source: 'Source', missing: 'Not listed' },
+  'zh-tw': { vendor: '廠商', model: '模型', input: '輸入', output: '輸出', cacheRead: '快取讀取', cacheWrite: '快取寫入', batch: 'Batch', condition: '跳檔／尖離峰', verified: '驗證日', source: '來源', missing: '未記載' },
+} as const;
+export const radarHeaders = (lang: Locale) => exact(RADAR_HEADERS, lang, 'radar headers');
 
 const rank: Record<string, number> = { standard: 0, long: 1, off_peak: 2, peak: 3 };
 
 const stamp = (r: ApiPrice, lang: Locale): string => {
-  const zh = lang === 'zh-tw';
-  if (r.effective_until) return zh ? `到 ${r.effective_until}` : `through ${r.effective_until}`;
-  if (r.effective_from) return zh ? `${r.effective_from} 起` : `from ${r.effective_from}`;
+  if (r.effective_until) return copy(lang, `through ${r.effective_until}`, `到 ${r.effective_until}`);
+  if (r.effective_from) return copy(lang, `from ${r.effective_from}`, `${r.effective_from} 起`);
   const n = r.context_threshold_tokens;
   const b = bandOf(r);
-  if (b === 'off_peak') return zh ? '離峰' : 'off-peak';
-  if (b === 'peak') return zh ? '尖峰' : 'peak';
-  if (b === 'long' && n === 100000) return zh ? '超過 100k' : 'over 100k';
-  if (b === 'long' && n === 200000) return zh ? '200k 以上' : '200k or more';
-  if (b === 'long' && n === 272000) return zh ? '超過 272k' : 'above 272k';
-  if (b === 'standard' && n === 100000) return zh ? '100k 以內' : 'up to 100k';
-  if (b === 'standard' && n === 200000) return zh ? '200k 以下' : 'under 200k';
-  if (b === 'standard' && n === 272000) return zh ? '272k 以內' : 'up to 272k';
+  if (b === 'off_peak') return copy(lang, 'off-peak', '離峰');
+  if (b === 'peak') return copy(lang, 'peak', '尖峰');
+  if (b === 'long' && n === 100000) return copy(lang, 'over 100k', '超過 100k');
+  if (b === 'long' && n === 200000) return copy(lang, '200k or more', '200k 以上');
+  if (b === 'long' && n === 272000) return copy(lang, 'above 272k', '超過 272k');
+  if (b === 'standard' && n === 100000) return copy(lang, 'up to 100k', '100k 以內');
+  if (b === 'standard' && n === 200000) return copy(lang, 'under 200k', '200k 以下');
+  if (b === 'standard' && n === 272000) return copy(lang, 'up to 272k', '272k 以內');
   return '';
 };
 
@@ -50,21 +54,22 @@ const sortRows = (rows: ApiPrice[]) => [...rows].sort((a, b) => rank[bandOf(a)] 
 const line = (r: ApiPrice, lang: Locale, extra = '') => [stamp(r, lang), extra, money(r)].filter(Boolean).join(' ');
 
 const conditions = (rows: ApiPrice[], lang: Locale): string[] => {
-  const zh = lang === 'zh-tw';
   const out: string[] = [];
   const n = rows.find((r) => r.context_threshold_tokens)?.context_threshold_tokens;
-  if (n === 100000) out.push(zh ? '超過 100,000 token 的請求，整段以較高價格計。' : 'A prompt over 100,000 tokens is billed at the higher prices.');
-  if (n === 200000) out.push(zh ? '輸入達到 200,000 token 時，請求內每個 token 都以較高價格計。' : 'At 200,000 input tokens or more, every token in the request uses the higher prices.');
-  if (n === 272000) out.push(zh ? '輸入在 272,000 token 以內用短上下文價格。超過之後，該請求的輸入與輸出都用長上下文價格。' : 'Up to 272,000 input tokens uses the short rates. Above that, long rates apply to every input and output token in the request.');
+  if (n === 100000) out.push(copy(lang, 'A prompt over 100,000 tokens is billed at the higher prices.', '超過 100,000 token 的請求，整段以較高價格計。'));
+  if (n === 200000) out.push(copy(lang, 'At 200,000 input tokens or more, every token in the request uses the higher prices.', '輸入達到 200,000 token 時，請求內每個 token 都以較高價格計。'));
+  if (n === 272000) out.push(copy(lang, 'Up to 272,000 input tokens uses the short rates. Above that, long rates apply to every input and output token in the request.', '輸入在 272,000 token 以內用短上下文價格。超過之後，該請求的輸入與輸出都用長上下文價格。'));
   if (rows.some((r) => r.schedule?.kind === 'peak')) {
     const s = rows.find((r) => r.schedule?.kind === 'peak')!.schedule!;
-    out.push(zh
-      ? `尖峰 ${s.windows_utc?.join('、')} UTC，週一至週五，不含中國國定假日。`
-      : `Peak ${s.windows_utc?.join(' and ')} UTC, ${s.days}, excluding ${s.excludes}.`);
+    out.push(copy(
+      lang,
+      `Peak ${s.windows_utc?.join(' and ')} UTC, ${s.days}, excluding ${s.excludes}.`,
+      `尖峰 ${s.windows_utc?.join('、')} UTC，週一至週五，不含中國國定假日。`,
+    ));
   }
-  if (rows.some((r) => r.schedule?.kind === 'off_peak')) out.push(zh ? '離峰：其餘時段，含週末與中國國定假日全天。' : 'Off-peak: all other hours, including weekends and Chinese public holidays in full.');
-  if (rows.some((r) => r.cache_mode === 'implicit')) out.push(zh ? '快取模式：只列出隱式快取。' : 'Cache mode: implicit caching only.');
-  if (rows.some((r) => r.reasoning_billing === 'included_in_output')) out.push(zh ? '思考 token 計入輸出價格。' : 'Thinking tokens are included in the output price.');
+  if (rows.some((r) => r.schedule?.kind === 'off_peak')) out.push(copy(lang, 'Off-peak: all other hours, including weekends and Chinese public holidays in full.', '離峰：其餘時段，含週末與中國國定假日全天。'));
+  if (rows.some((r) => r.cache_mode === 'implicit')) out.push(copy(lang, 'Cache mode: implicit caching only.', '快取模式：只列出隱式快取。'));
+  if (rows.some((r) => r.reasoning_billing === 'included_in_output')) out.push(copy(lang, 'Thinking tokens are included in the output price.', '思考 token 計入輸出價格。'));
   return out;
 };
 
@@ -90,8 +95,8 @@ export function radarModels(lang: Locale): RadarModel[] {
       const cache = g.find((r) => r.unit === CACHE && r.tier_kind === 'batch' && match(r));
       if (!inp || !outp) return '';
       const head = stamp(inp, lang);
-      const cached = cache ? (lang === 'zh-tw' ? `，快取讀取 ${money(cache)}` : `, cached ${money(cache)}`) : '';
-      return `${head ? `${head} ` : ''}${lang === 'zh-tw' ? '輸入' : 'in'} ${money(inp)} / ${lang === 'zh-tw' ? '輸出' : 'out'} ${money(outp)}${cached}`;
+      const cached = cache ? copy(lang, `, cached ${money(cache)}`, `，快取讀取 ${money(cache)}`) : '';
+      return `${head ? `${head} ` : ''}${copy(lang, 'in', '輸入')} ${money(inp)} / ${copy(lang, 'out', '輸出')} ${money(outp)}${cached}`;
     }).filter(Boolean);
     const dates = [...new Set(g.map((r) => r.verified_at))].sort();
     return {

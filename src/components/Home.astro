@@ -4,13 +4,15 @@ import type { Locale } from '../config/site';
 import { homeView } from '../content/home';
 import { ui } from '../i18n/ui';
 import { changes } from '../lib/data';
+import { exact } from '../lib/locale-text';
 import { pagePath } from '../lib/pages';
 import Changes from './Changes.astro';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const u = ui(lang);
-const isZh = lang === 'zh-tw';
+const recentHeading = exact({ en: 'Recent changes', 'zh-tw': '近期變動' }, lang, 'home recent');
+const allChanges = exact({ en: 'All changes →', 'zh-tw': '所有變動 →' }, lang, 'home all changes');
 const v = homeView(lang);
 const c = v.case;
 ---
@@ -86,8 +88,8 @@ const c = v.case;
 {changes().length > 0 && (
   <section class="home-latest">
     <div class="section-bar">
-      <h2>{isZh ? '近期變動' : 'Recent changes'}</h2>
-      <a class="section-more" href={pagePath(lang, 'changes')}>{isZh ? '所有變動 →' : 'All changes →'}</a>
+      <h2>{recentHeading}</h2>
+      <a class="section-more" href={pagePath(lang, 'changes')}>{allChanges}</a>
     </div>
     <Changes lang={lang} title={u.nav.changes} limit={3} embedded={true} />
   </section>

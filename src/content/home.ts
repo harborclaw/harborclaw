@@ -21,6 +21,7 @@ export function homeScope() {
 }
 
 export function homeView(l: Locale) {
+  if (l !== 'en' && l !== 'zh-tw') throw new Error(`missing home for locale ${l}`);
   const zh = l === 'zh-tw';
   const s = homeScope();
   const c = CASES[0];

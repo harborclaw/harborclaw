@@ -1,4 +1,5 @@
 import type { Locale } from '../config/site';
+import { exact } from '../lib/locale-text';
 import { RADAR_CASE } from './case-harborclaw-radar';
 
 type L<T> = { en: T; 'zh-tw': T };
@@ -10,8 +11,8 @@ export const CASES: CaseStudy[] = [RADAR_CASE];
 
 export const EVIDENCE_LABELS = ['REPORTED', 'CALCULATED', 'REPRODUCED', 'INFERRED'] as const;
 
-/** Locales a case is written in. Anything else falls back to English, the same way as the rest of the site. */
-export const inLocale = <T>(m: L<T>, l: Locale): T => (l === 'zh-tw' ? m['zh-tw'] : m.en);
+/** Locales a case is written in. A missing locale throws; it does not fall back to English. */
+export const inLocale = <T>(m: L<T>, l: Locale): T => exact(m, l, 'case');
 
 const LIST: Record<'title' | 'description' | 'intro' | 'free' | 'order', L<string>> = {
   title: { en: 'Cases', 'zh-tw': '拆解' },
@@ -28,8 +29,11 @@ const LIST: Record<'title' | 'description' | 'intro' | 'free' | 'order', L<strin
 };
 const OG_ZH = '真實的 AI agent：要多少錢、哪裡會出問題、哪些可以直接用。';
 /** zh-tw image text that stays inside the current font subset (it has no 拆, 解, 花 or 壞). */
-export const casesOg = (k: 'home' | 'list', l: Locale): { title?: string; subtitle?: string } =>
-  l !== 'zh-tw' ? {} : k === 'home' ? { subtitle: OG_ZH } : { title: 'AI agent 案例', subtitle: OG_ZH };
+export const casesOg = (k: 'home' | 'list', l: Locale): { title?: string; subtitle?: string } => {
+  if (l !== 'en' && l !== 'zh-tw') throw new Error(`missing cases og for locale ${l}`);
+  if (l !== 'zh-tw') return {};
+  return k === 'home' ? { subtitle: OG_ZH } : { title: 'AI agent 案例', subtitle: OG_ZH };
+};
 
 export const casesText = (k: keyof typeof LIST, l: Locale): string => inLocale(LIST[k], l);
 

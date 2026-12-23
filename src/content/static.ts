@@ -1,5 +1,6 @@
 import type { Locale } from '../config/site';
 import { ui } from '../i18n/ui';
+import { exact } from '../lib/locale-text';
 import { aboutBody } from './about';
 import { homeMarkdown } from './home';
 import { LEGAL_SLUGS, legalBody, legalTitle } from './legal';
@@ -23,7 +24,7 @@ const ROLES: { slug: string; en: string; 'zh-tw': string; updated?: string; desc
 export { ROLES };
 export const publishedRoles = () => ROLES.filter((r) => r.body);
 
-const roleName = (r: (typeof ROLES)[number], lang: Locale) => (lang === 'zh-tw' ? r['zh-tw'] : r.en);
+const roleName = (r: (typeof ROLES)[number], lang: Locale) => exact({ en: r.en, 'zh-tw': r['zh-tw'] }, lang, r.slug);
 
 export const STATIC_PAGES: StaticPage[] = [
   {
@@ -54,7 +55,7 @@ export const STATIC_PAGES: StaticPage[] = [
       en: r.description?.en ?? `The ${r.en.toLowerCase()} role.`,
       'zh-tw': r.description?.['zh-tw'] ?? `「${r['zh-tw']}」角色。`,
     },
-    body: (lang: Locale) => r.body![lang],
+    body: (lang: Locale) => exact({ en: r.body!.en, 'zh-tw': r.body!['zh-tw'] }, lang, r.slug),
   })),
   ...LEGAL_SLUGS.map<StaticPage>((s) => ({
     slug: s,

@@ -1,6 +1,6 @@
 ---
 import { HREFLANG, LOCALE_LABEL, type Locale } from '../config/site';
-import { DISCLAIMER } from '../i18n/disclaimer';
+import { disclaimerText } from '../i18n/disclaimer';
 import { ui } from '../i18n/ui';
 import { INSIGHTS_SECTION, hasInsights } from '../lib/insights';
 import { publishedRoles } from '../content/static';
@@ -35,6 +35,6 @@ const current = page.slug.split('/')[0];
         </nav>
       )}
     </div>
-    <p class="disclaimer" lang={DISCLAIMER[lang] ? undefined : 'en'}>{DISCLAIMER[lang] ?? DISCLAIMER.en}</p>
+    <p class="disclaimer">{disclaimerText(lang)}</p>
   </div>
 </header>

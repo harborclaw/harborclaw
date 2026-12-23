@@ -1,6 +1,9 @@
 // Scheduled-change arithmetic. List ignores cache and batch. Effective uses quoteCost.
 import type { Locale } from '../config/site';
 import { calcText } from '../i18n/calc';
+import { exact } from './locale-text';
+
+const copy = (lang: Locale, en: string, zhTw: string) => exact({ en, 'zh-tw': zhTw }, lang, 'scenario');
 import { MONTH_DAYS, formatUsd, monthlyCost, quoteCost, quoteNotes, roundUsd, workloadOf, type QuoteModel } from './calc';
 import { modelOptions } from './calc-data';
 import { apiPrices, formatPrice, plans, type ApiPrice } from './data';
@@ -112,23 +115,23 @@ export function geminiStepMarkdown(lang: Locale): string {
   if (!beforeIn.effective_until || !afterIn.effective_from) throw new Error('gemini-3.8-flash windows have no effective date');
   const before = optOf(BEFORE_ID);
   const after = optOf(AFTER_ID);
-  const names = lang === 'zh-tw' ? NAME['zh-tw'] : NAME.en;
-  const zh = lang === 'zh-tw';
-  const peers = PEERS.map((p) => ({ label: zh ? p['zh-tw'] : p.en, model: optOf(p.id) }));
+  const names = exact(NAME, lang, 'scenario names');
+  const peers = PEERS.map((p) => ({ label: copy(lang, p.en, p['zh-tw']), model: optOf(p.id) }));
   const seats = plans()
     .filter((p) => (p.segment ?? 'consumer') === 'consumer' && p.billing === 'monthly' && p.currency === 'USD' && p.price > 0)
     .sort((a, b) => a.price - b.price);
-  const seatList = seats.map((p) => `${p.product} ${formatPrice(p.price, p.currency)}`).join(zh ? '、' : ', ');
+  const seatList = seats.map((p) => `${p.product} ${formatPrice(p.price, p.currency)}`).join(copy(lang, ', ', '、'));
 
-  const head = zh
-    ? ['情境', '每天次數', '每次輸入', '每次輸出', '每月輸入', '每月輸出', '快取比例', 'Batch 比例', `調價前牌價（到 ${beforeIn.effective_until}）`, '調價前有效月費', `調價後牌價（${afterIn.effective_from} 起）`, '調價後有效月費', '牌價月增']
-    : ['Scenario', 'Calls/day', 'Input/call', 'Output/call', 'Input/month', 'Output/month', 'Cache share', 'Batch share', `List before (through ${beforeIn.effective_until})`, 'Effective before', `List after (from ${afterIn.effective_from})`, 'Effective after', 'List increase'];
+  const head = exact({
+    en: ['Scenario', 'Calls/day', 'Input/call', 'Output/call', 'Input/month', 'Output/month', 'Cache share', 'Batch share', `List before (through ${beforeIn.effective_until})`, 'Effective before', `List after (from ${afterIn.effective_from})`, 'Effective after', 'List increase'],
+    'zh-tw': ['情境', '每天次數', '每次輸入', '每次輸出', '每月輸入', '每月輸出', '快取比例', 'Batch 比例', `調價前牌價（到 ${beforeIn.effective_until}）`, '調價前有效月費', `調價後牌價（${afterIn.effective_from} 起）`, '調價後有效月費', '牌價月增'],
+  }, lang, 'scenario head');
   const lines = [
-    zh ? '## 六個工作流的調價前後' : '## Six workflows, before and after',
+    copy(lang, '## Six workflows, before and after', '## 六個工作流的調價前後'),
     '',
-    zh
-      ? '牌價是這次呼叫所落區間的已驗證標準價。有效月費只在該情境比例大於零、且站上有已驗證價格時套用快取讀取與 Batch。這些情境沒有快取寫入量，所以不計快取寫入。沒有價格的欄位標成未記載，該部分維持牌價。這不是個人實測帳單。'
-      : 'List is the verified standard price for the tier this call lands on. Effective applies a verified cache-read price and a verified Batch price when this scenario\'s share is above zero. Cache write is not in the bill: these scenarios set no write volume. Where a price is absent, the cell says Not listed and that part of the bill stays at list. This is not a personal measured bill.',
+    copy(lang,
+      'List is the verified standard price for the tier this call lands on. Effective applies a verified cache-read price and a verified Batch price when this scenario\'s share is above zero. Cache write is not in the bill: these scenarios set no write volume. Where a price is absent, the cell says Not listed and that part of the bill stays at list. This is not a personal measured bill.',
+      '牌價是這次呼叫所落區間的已驗證標準價。有效月費只在該情境比例大於零、且站上有已驗證價格時套用快取讀取與 Batch。這些情境沒有快取寫入量，所以不計快取寫入。沒有價格的欄位標成未記載，該部分維持牌價。這不是個人實測帳單。'),
     '',
     tr(head),
     `| ${head.map(() => '---').join(' | ')} |`,
@@ -153,12 +156,12 @@ export function geminiStepMarkdown(lang: Locale): string {
       formatUsd(shownDelta(listBill(beforeIn.price, beforeOut.price, s), listBill(afterIn.price, afterOut.price, s))),
     ]));
   }
-  const peerHead = [zh ? '情境' : 'Scenario', zh ? '調價前牌價' : 'List before', zh ? '調價前有效月費' : 'Effective before', zh ? '調價後牌價' : 'List after', zh ? '調價後有效月費' : 'Effective after', ...peers.map((p) => p.label)];
+  const peerHead = [copy(lang, 'Scenario', '情境'), copy(lang, 'List before', '調價前牌價'), copy(lang, 'Effective before', '調價前有效月費'), copy(lang, 'List after', '調價後牌價'), copy(lang, 'Effective after', '調價後有效月費'), ...peers.map((p) => p.label)];
   lines.push(
     '',
-    zh
-      ? '下一張表把同一用量放到其他已驗證的列上，牌價與有效月費用同一套算式。gpt-6-luna 用已發布的短上下文列（輸入上限 272,000 token），250,000 落在這一列裡，並標成門檻以內。deepseek-flash 用離峰列。Claude Sonnet 5.5 在這份資料裡只有一列。沒有價格的欄位標成未記載。欄位只標示價格落到哪裡，不指出該買哪一個模型。'
-      : 'The next table places the same usage on other verified rows, with the same list and effective arithmetic. gpt-6-luna uses its published short-context row (up to 272,000 input tokens); 250,000 is inside that row and is marked within the threshold. deepseek-flash uses the off-peak row. Claude Sonnet 5.5 has one published row in this data. Where a price is absent, the cell says Not listed. A column shows where the price lands. It does not say which model to buy.',
+    copy(lang,
+      'The next table places the same usage on other verified rows, with the same list and effective arithmetic. gpt-6-luna uses its published short-context row (up to 272,000 input tokens); 250,000 is inside that row and is marked within the threshold. deepseek-flash uses the off-peak row. Claude Sonnet 5.5 has one published row in this data. Where a price is absent, the cell says Not listed. A column shows where the price lands. It does not say which model to buy.',
+      '下一張表把同一用量放到其他已驗證的列上，牌價與有效月費用同一套算式。gpt-6-luna 用已發布的短上下文列（輸入上限 272,000 token），250,000 落在這一列裡，並標成門檻以內。deepseek-flash 用離峰列。Claude Sonnet 5.5 在這份資料裡只有一列。沒有價格的欄位標成未記載。欄位只標示價格落到哪裡，不指出該買哪一個模型。'),
     '',
     tr(peerHead),
     `| ${peerHead.map(() => '---').join(' | ')} |`,
@@ -180,9 +183,9 @@ export function geminiStepMarkdown(lang: Locale): string {
   }
   lines.push(
     '',
-    zh
-      ? `撞牆列的 token 用量與寫程式列相同。同一用量的牌價，可與雷達上已驗證的個人月繳座位並排看（只作位置，不換算成 token）：${seatList}。團隊每席價格在 [團隊每席方案](/${lang}/radar/#radar-team)。上限未公開，這不是損益兩平。`
-      : `The wall row uses the same token counts as coding. The list price for that usage sits next to the published consumer monthly seats (position only, not converted into tokens): ${seatList}. Per-seat team prices are on the [per-seat team plans](/${lang}/radar/#radar-team). Usage caps are not published. This is not a break-even.`,
+    copy(lang,
+      `The wall row uses the same token counts as coding. The list price for that usage sits next to the published consumer monthly seats (position only, not converted into tokens): ${seatList}. Per-seat team prices are on the [per-seat team plans](/${lang}/radar/#radar-team). Usage caps are not published. This is not a break-even.`,
+      `撞牆列的 token 用量與寫程式列相同。同一用量的牌價，可與雷達上已驗證的個人月繳座位並排看（只作位置，不換算成 token）：${seatList}。團隊每席價格在 [團隊每席方案](/${lang}/radar/#radar-team)。上限未公開，這不是損益兩平。`),
   );
   return lines.join('\n');
 }
