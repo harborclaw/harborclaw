@@ -2,7 +2,7 @@ import type { Locale } from '../config/site';
 import { DISCLAIMER } from '../i18n/disclaimer';
 import { exact } from '../lib/locale-text';
 
-export const aboutBody = (lang: Locale): string => exact({ en: EN, 'zh-tw': ZH }, lang, 'about');
+export const aboutBody = (lang: Locale): string => exact({ en: EN, 'zh-tw': ZH, ja: JA }, lang, 'about');
 
 const EN = `I'm Lman Chu. Harborclaw is a one-person lab that I run from Taiwan as a sole proprietor. I take AI agent setups apart and write down what they cost, where they break, and which pieces you can reuse.
 
@@ -69,3 +69,36 @@ ${DISCLAIMER['zh-tw']}。
 爬蟲的 User-Agent 是 \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\`。每次抓取前先讀該站的 robots.txt，被禁止就不抓；使用 ETag 與 If-Modified-Since 降低流量；每個來源每天最多抓一次。
 
 如果你是其中某個網站的管理者，希望它停下來，寫到上面的信箱就找得到我。`;
+
+const JA = `私は Lman Chu です。Harborclaw は、台湾で個人事業主としてひとりで動かしている実験室です。AI エージェントの構成を分解し、いくらかかるか、どこで壊れるか、どの部品を再利用できるかを書きます。
+
+${DISCLAIMER.ja}
+
+## エージェントがすること
+
+- 公開されている価格ページを1日1回取り、変わったものを印します。
+- そのページを、行の数字にします。読むモデルにツールはありません。
+- コードと下書きを書き、テストを走らせ、pull request を開きます。
+- 価格だけの更新は、検査がすべて通ったとき、自分でマージできます。
+
+## 私がすること
+
+- 何を公開するか、お金や法律についてサイトが何と言うかを決めます。
+- ページの経路、デプロイ、法律の文、コーヒーの価格、決済に触れるものは、私がマージします。
+- 新しいモデルとプランをレーダーに足します。エージェントが更新できるのは、既にある行だけです。
+- エージェントが不明と印したものは、私が見ます。規則は、止まって尋ねることです。推測しません。
+- メールに返事をし、間違いの責任を持ちます。
+
+[レーダーの分解](/ja/cases/harborclaw-radar/)に、この分担を詳しく書いてあります。失敗した日も含みます。
+
+## なぜ数字には出典があるか
+
+価格は変わります。モデルは、間違った数字を自信たっぷりに言うこともあります。だからここにある価格は、ベンダー自身のページへリンクし、確認した日付を出します。ワンクリックで、私の数字を確かめられます。計算した数字なら、ページはそう書き、入力も出します。誰も記録していなければ、それも書きます。
+
+間違いを見つけたら [hello@harborclaw.ai](mailto:hello@harborclaw.ai) まで。
+
+## レーダーのクローラ
+
+クローラの User-Agent は \`harborclaw-radar/0.1 (+https://harborclaw.ai/about)\` です。取得の前に各サイトの robots.txt を読み、禁止されていれば取りません。ETag と If-Modified-Since で通信量を減らし、各ソースは1日に多くても1回です。
+
+そのサイトの運用者で、止めてほしいときは、上のアドレスに届きます。`;

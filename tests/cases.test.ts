@@ -12,7 +12,8 @@ import { CLAUDE_ARGS } from '../src/lib/extract/adapters/cli-claude';
 import { SYSTEM_PROMPT } from '../src/lib/extract/prompt';
 
 const read = (f: string) => readFileSync(f, 'utf8');
-const LOCALES = ['en', 'zh-tw'] as const;
+const LOCALES = ['en', 'zh-tw', 'ja'] as const;
+const ROLE_LOCALES = ['en', 'zh-tw'] as const;
 const run = JSON.parse(read('eval/results/2026-12-21-cli-claude-claude-haiku-5-5.json'));
 const n = (x: number) => x.toLocaleString('en-US');
 
@@ -52,6 +53,7 @@ describe('the radar case: figures match their sources', () => {
   it('says the operating cost is not recorded', () => {
     expect(RADAR_CASE.body.en).toContain('The real operating cost is not recorded.');
     expect(RADAR_CASE.body['zh-tw']).toContain('實際營運花費未記錄。');
+    expect(RADAR_CASE.body.ja).toContain('実際の運用コストは記録していない');
   });
   it.each(LOCALES)('%s: the copyable blocks match the code that runs', (l) => {
     const t = RADAR_CASE.body[l];
@@ -89,12 +91,13 @@ describe('built case pages', () => {
   it('home leads with the promise', () => {
     expect(read('dist/en/index.html')).toContain('<h1>Agent builds, taken apart: what it costs, where it breaks, what to copy.</h1>');
     expect(read('dist/zh-tw/index.html')).toContain('<h1>拆開真實的 AI agent：花多少錢、會在哪裡壞、哪些可以直接拿來用。</h1>');
+    expect(read('dist/ja/index.html')).toContain('<h1>エージェントの作りを分解する。いくらかかるか、どこで壊れるか、何を持って帰れるか。</h1>');
     expect(read('dist/zh-tw/index.html')).not.toContain('即時牌價');
   });
 });
 
 describe('role card and calculator agree', () => {
-  it.each(LOCALES)('%s: names all six scenarios as the calculator prints them, and no retired one', (l) => {
+  it.each(ROLE_LOCALES)('%s: names all six scenarios as the calculator prints them, and no retired one', (l) => {
     const names = calcText(l).presetNames, body = CHIEF_OF_STAFF.body[l];
     for (const p of PRESETS) expect(body).toContain(names[p.id]);
     for (const old of ['light-chat', 'heavy-research']) expect(body).not.toContain(names[old]);

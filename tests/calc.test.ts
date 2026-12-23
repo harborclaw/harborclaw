@@ -94,7 +94,7 @@ describe('presets', () => {
     expect(presetUsage(PRESETS[5]).inputTokens).toBe(presetUsage(PRESETS[2]).inputTokens);
   });
   it('have a name and description in every enabled locale', () => {
-    for (const l of ['en', 'zh-tw'] as const) for (const p of PRESETS) { expect(calcText(l).presetNames[p.id]).toBeTruthy(); expect(calcText(l).presetDescs[p.id]).toBeTruthy(); }
+    for (const l of ['en', 'zh-tw', 'ja'] as const) for (const p of PRESETS) { expect(calcText(l).presetNames[p.id]).toBeTruthy(); expect(calcText(l).presetDescs[p.id]).toBeTruthy(); }
   });
 });
 

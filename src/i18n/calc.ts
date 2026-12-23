@@ -111,8 +111,55 @@ const zh: CalcText = {
   cups: '低於該座位的差額大約是 {n} 杯美式（每杯 {cup}）。', coffeeLink: '咖啡頁',
   staticTitle: '情境一覽', needsJs: '互動式計算機需要 JavaScript。下表列出每個情境的牌價與有效月費，其中包含有公開跳檔的模型。', verified: '驗證日', source: '來源', perMonth: '每月',
 };
+const notesJa: Record<string, string> = {
+  tier: '段階の切り替え',
+  within: 'しきい値以内',
+  cache_read: 'キャッシュ読み取り',
+  cache_read_missing: 'キャッシュ読み取りは記載なし',
+  batch: 'バッチ',
+  batch_missing: 'バッチは記載なし',
+  cache_write_skipped: 'キャッシュ書き込みは未計上',
+  cache_write_missing: 'キャッシュ書き込みは記載なし',
+};
+const ja: CalcText = {
+  intro: '1から6個のモデルについて、リスト価格と実質月額を見積もります。実質月額に入るのは、検証済みのキャッシュ読み取りと、検証済みのバッチだけです。ベンダーのページにない欄はリスト価格のまま、記載なしと出ます。0ではありません。計算はブラウザの中だけです。AI は使わず、通信せず、何も送りません。',
+  models: 'モデル（1から6個）', modelsHint: 'レーダーで検証済みの行だけが出ます。', maxModels: '6個までです。1つ外すと、別のモデルを選べます。',
+  calls: '1日の呼び出し回数', inTokens: '1回の入力トークン', outTokens: '1回の出力トークン', cacheRatio: '入力のうちのキャッシュ読み取り比率', batchNow: 'バッチ比率は選んだシナリオから', daysNote: '30日で数えます。',
+  presets: 'シナリオから始める', presetApply: 'このシナリオを使う',
+  presetNames: {
+    'solo-chat': 'ひとりの日常', docs: '文書を読む', coding: 'コーディングエージェント', 'coding-batch': '同じエージェント、半分は夜間バッチ', 'long-context': '長いコンテキスト', wall: '上限の壁',
+    'light-chat': '軽い日常のチャット', 'heavy-research': '重い調査', 'coding-agent': 'コーディングエージェント',
+  },
+  presetDescs: {
+    'solo-chat': '1日25回。入力 2,000、出力 600。キャッシュ読み取り比率 10%。',
+    docs: '1日20回。入力 30,000、出力 1,500。キャッシュ読み取り比率 50%。',
+    coding: '1日150回。入力 25,000、出力 800。キャッシュ読み取り比率 75%。',
+    'coding-batch': 'コーディングと同じトークン。半分はバッチです。',
+    'long-context': '1日4回。入力 250,000、出力 4,000。キャッシュ読み取り比率 20%。',
+    wall: 'トークン量はコーディングと同じ。公開されている個人の月額シートは、位置を示すだけです。',
+    'light-chat': '1日に短い質問を数回。',
+    'heavy-research': '長い文書を入れ、長い答えを受け取る。',
+    'coding-agent': '毎ステップで大きなコードベースを読み直すエージェント。',
+  },
+  assumptions: {
+    name: 'シナリオ', calls: '1日の回数', inCall: '1回の入力トークン', outCall: '1回の出力トークン', days: '日数', monthlyIn: '月間の入力トークン', monthlyOut: '月間の出力トークン', cache: 'キャッシュ読み取り比率', batch: 'バッチ比率',
+    note: 'これは説明のための仮定で、実測の請求ではありません。リスト価格は、この呼び出しが落ちる段階の検証済み標準価格です。実質月額は、その比率がゼロより大きく、検証済みの価格があるときだけ、キャッシュ読み取りとバッチを適用します。これらのシナリオにキャッシュ書き込み量はないので、キャッシュ書き込みは入りません。価格がない欄は記載なしとし、その部分はリスト価格のままです。',
+  },
+  results: '月額のリスト価格と実質月額（USD）',
+  resultsCols: { model: 'モデル', list: 'リスト価格', effective: '実質月額', vsLow: '最安との差', vsPro: 'Claude Pro との差', verified: '検証日', source: '出典' },
+  notes: notesJa,
+  listCol: 'リスト価格', effCol: '実質', lowest: '最安', missing: '記載なし', sortLabel: '並べ替え', sortEff: '実質月額で並べる', sortList: 'リスト価格で並べる',
+  gaps: '選んだ行で記載なし：{detail}',
+  seat: 'いちばん低い実質月額を、公開されている月額シートと並べる',
+  seatLine: '実質月額 {api}/月（{model}）。{plan} は {planPrice}/月。差は {delta}。',
+  noBreakEven: '利用上限は公開されていません。これは損益分岐ではありません。',
+  wallNote: '上限の壁は、コーディングと同じトークン量です。公開されている個人の月額シートは位置を示すだけで、トークンには換算しません。',
+  priceOnly: '価格だけを比べます。公開されている価格以外は見ていません。サブスクリプションの利用上限は確定した数字で公開されていないので、レート制限と上限はこの比較に入りません。キャッシュかバッチの価格がなければ、実質月額はリスト価格のまま、結果は記載なしです。',
+  cups: 'そのシートを下回る差額は、アメリカーノ約 {n} 杯（1杯 {cup}）です。', coffeeLink: 'コーヒー',
+  staticTitle: 'シナリオ一覧', needsJs: '対話式の計算機には JavaScript が必要です。下の表は各シナリオのリスト価格と実質月額です。公開されている段階の切り替えがあるモデルも含みます。', verified: '検証済み', source: '出典', perMonth: '月額',
+};
 export const calcText = (l: Locale): CalcText => {
-  const text = exact({ en, 'zh-tw': zh }, l, 'calc');
+  const text = exact({ en, 'zh-tw': zh, ja }, l, 'calc');
   assertSameKeys(en, text, `calc.${l}`);
   return text;
 };

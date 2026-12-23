@@ -18,10 +18,9 @@ describe('build output (run `npm run build` first)', () => {
 
   it('builds only enabled locales', () => {
     const dirs = readdirSync(DIST).filter((d) => !d.includes('.'));
-    expect(dirs.filter((d) => ['zh-cn', 'ja', 'th'].includes(d))).toEqual([]);
-    expect(dirs).toEqual(expect.arrayContaining(['en', 'zh-tw']));
-    for (const f of ['sitemap-index.xml', 'sitemap-en.xml', 'sitemap-zh-tw.xml', 'llms.txt']) expect(existsSync(join(DIST, f))).toBe(true);
-    expect(existsSync(join(DIST, 'sitemap-ja.xml'))).toBe(false);
+    expect(dirs.filter((d) => ['zh-cn', 'th'].includes(d))).toEqual([]);
+    expect(dirs).toEqual(expect.arrayContaining(['en', 'zh-tw', 'ja']));
+    for (const f of ['sitemap-index.xml', 'sitemap-en.xml', 'sitemap-zh-tw.xml', 'sitemap-ja.xml', 'llms.txt']) expect(existsSync(join(DIST, f))).toBe(true);
   });
 
   it('every page: self canonical, reciprocal hreflang, only enabled values, x-default -> en', () => {
@@ -31,8 +30,8 @@ describe('build output (run `npm run build` first)', () => {
       const url = 'https://harborclaw.ai' + file.slice(DIST.length).replace(/index\.html$/, '');
       expect(html, file).toContain(`<link rel="canonical" href="${url}">`);
       const alts = hreflangs(html);
-      expect(alts.map((a) => a.hreflang).every((h) => ['en', 'zh-TW', 'x-default'].includes(h)), file).toBe(true);
-      expect(alts.find((a) => a.hreflang === 'x-default')?.href, file).toBe(url.replace('/zh-tw/', '/en/'));
+      expect(alts.map((a) => a.hreflang).every((h) => ['en', 'zh-TW', 'ja', 'x-default'].includes(h)), file).toBe(true);
+      expect(alts.find((a) => a.hreflang === 'x-default')?.href, file).toBe(url.replace(/\/(zh-tw|ja)\//, '/en/'));
       expect(alts.some((a) => a.href === url), `${file} lists itself`).toBe(true);
       for (const a of alts) {
         const target = join(DIST, new URL(a.href).pathname, 'index.html');
@@ -63,9 +62,16 @@ describe('build output (run `npm run build` first)', () => {
     const idx = read(join(DIST, 'sitemap-index.xml'));
     expect(idx).toContain('sitemap-en.xml');
     expect(idx).toContain('sitemap-zh-tw.xml');
-    expect(idx).not.toMatch(/sitemap-(ja|th|zh-cn)/);
+    expect(idx).toContain('sitemap-ja.xml');
+    expect(idx).not.toMatch(/sitemap-(th|zh-cn)/);
     const en = read(join(DIST, 'sitemap-en.xml'));
-    expect(en).not.toMatch(/hreflang="(ja|th|zh-CN)"/);
+    expect(en).not.toMatch(/hreflang="(th|zh-CN)"/);
+    const jaMap = read(join(DIST, 'sitemap-ja.xml'));
+    expect(jaMap).not.toMatch(/\/ja\/(terms|privacy|refund|roles|notes)/);
+    const llms = read(join(DIST, 'llms.txt'));
+    expect(llms).toContain('/ja/cases/harborclaw-radar.md');
+    expect(llms).toContain('/ja/coffee.md');
+    expect(llms).not.toMatch(/\/ja\/(terms|privacy|refund|roles|notes)/);
     expect(en).toMatch(/<loc>https:\/\/harborclaw\.ai\/en\/radar\/<\/loc>\s*<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   });
 
@@ -112,6 +118,7 @@ describe('cloudflare files', () => {
     const h = read(NOT_FOUND);
     expect(h).toContain('This page is not here.');
     expect(h).toContain('這一頁不在這裡。');
+    expect(h).toContain('このページはありません。');
     expect(h.match(/<h1/g)).toHaveLength(1);
     expect(h).toContain('class="disclaimer"');
     expect(h).not.toMatch(/rel="canonical"|hreflang="x-default"/);
@@ -130,7 +137,7 @@ describe('cloudflare files', () => {
   });
 
   it('About page carries the contact address (the crawler User-Agent points there), in both locales, and the twin has it', () => {
-    for (const l of ['en', 'zh-tw']) {
+    for (const l of ['en', 'zh-tw', 'ja']) {
       expect(read(join(DIST, l, 'about', 'index.html'))).toContain('href="mailto:hello@harborclaw.ai"');
       expect(read(join(DIST, l, 'about.md'))).toContain('hello@harborclaw.ai');
     }
@@ -258,7 +265,7 @@ describe('cloudflare files', () => {
   it('no investor, AI Fund or Andrew Ng mention, no worksFor, no Roaster anywhere in the build; IrisGo only in the disclaimer and the legal pages', () => {
     const files = walk(DIST).filter((f) => /\.(html|md|txt|xml|json)$/.test(f) && !f.includes('/data/'));
     expect(files.length).toBeGreaterThan(20);
-    const disclaimers = ['An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.', 'Lman Chu 獨資專案，與 IrisGo 無關'];
+    const disclaimers = ['An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.', 'Lman Chu 獨資專案，與 IrisGo 無關', 'Lman Chu の個人事業主による独立したプロジェクトです。IrisGo とは関係ありません。'];
     for (const f of files) {
       let t = read(f);
       expect(t, f).not.toMatch(/AI Fund|Andrew Ng|吳恩達|investor|投資人|worksFor|seed round|種子輪/i);
@@ -268,8 +275,13 @@ describe('cloudflare files', () => {
     }
     // the disclaimer itself is in the header of every page, exactly
     for (const f of htmlFiles) {
-      const lang = /\/zh-tw\//.test(f) ? 'zh-tw' : 'en';
-      expect(read(f), f).toContain(`<p class="disclaimer">${lang === 'en' ? 'An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.' : 'Lman Chu 獨資專案，與 IrisGo 無關'}</p>`);
+      const lang = /\/ja\//.test(f) ? 'ja' : /\/zh-tw\//.test(f) ? 'zh-tw' : 'en';
+      const line = lang === 'ja'
+        ? 'Lman Chu の個人事業主による独立したプロジェクトです。IrisGo とは関係ありません。'
+        : lang === 'zh-tw'
+          ? 'Lman Chu 獨資專案，與 IrisGo 無關'
+          : 'An independent sole-proprietor project by Lman Chu, unrelated to IrisGo.';
+      expect(read(f), f).toContain(`<p class="disclaimer">${line}</p>`);
     }
   });
 

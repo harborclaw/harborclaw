@@ -3,7 +3,7 @@ import '../styles/tokens.css';
 import '../styles.css';
 import { HREFLANG, SITE_INDEXABLE, SITE_NAME, REPO_URL, type Locale } from '../config/site';
 import { ui } from '../i18n/ui';
-import { absolute, alternates, mdPath, ogPath, pagePath, type Page } from '../lib/pages';
+import { absolute, alternates, legalHref, LEGAL_JA_NOTE, mdPath, ogPath, pagePath, type Page } from '../lib/pages';
 import Header from '../components/Header.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { BEACON_SRC, beaconAttr } from '../lib/analytics';
@@ -53,13 +53,14 @@ const beacon = beaconAttr(import.meta.env.PUBLIC_CF_WA_TOKEN);
     <footer class="site">
       <div class="wrap">
         <ul>
-          <li><a href={pagePath(lang, 'terms')}>{u.footer.terms}</a></li>
-          <li><a href={pagePath(lang, 'privacy')}>{u.footer.privacy}</a></li>
-          <li><a href={pagePath(lang, 'refund')}>{u.footer.refund}</a></li>
+          <li><a href={legalHref(lang, 'terms')}>{u.footer.terms}</a></li>
+          <li><a href={legalHref(lang, 'privacy')}>{u.footer.privacy}</a></li>
+          <li><a href={legalHref(lang, 'refund')}>{u.footer.refund}</a></li>
           <li><a href="https://creativecommons.org/licenses/by/4.0/">{u.footer.license}</a></li>
           <li><a href={REPO_URL}>{u.footer.source}</a></li>
           <li><a href={mdPath(lang, page.slug)}>{u.footer.markdown}</a></li>
         </ul>
+        {lang === 'ja' && <p>{LEGAL_JA_NOTE}</p>}
       </div>
     </footer>
     {beacon && <script is:inline type="module" src={BEACON_SRC} data-cf-beacon={beacon}></script>}

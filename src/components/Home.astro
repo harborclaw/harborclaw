@@ -11,8 +11,8 @@ import Changes from './Changes.astro';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const u = ui(lang);
-const recentHeading = exact({ en: 'Recent changes', 'zh-tw': '近期變動' }, lang, 'home recent');
-const allChanges = exact({ en: 'All changes →', 'zh-tw': '所有變動 →' }, lang, 'home all changes');
+const recentHeading = exact({ en: 'Recent changes', 'zh-tw': '近期變動', ja: '最近の変更' }, lang, 'home recent');
+const allChanges = exact({ en: 'All changes →', 'zh-tw': '所有變動 →', ja: 'すべての変更 →' }, lang, 'home all changes');
 const v = homeView(lang);
 const c = v.case;
 ---

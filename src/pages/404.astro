@@ -15,6 +15,7 @@ const beacon = beaconAttr(import.meta.env.PUBLIC_CF_WA_TOKEN);
 const TEXT: Partial<Record<Locale, { title: string; body: string; latest: string }>> = {
   en: { title: 'This page is not here.', body: 'The address may have a typo, or the page may have moved. These all work:', latest: 'Latest case' },
   'zh-tw': { title: '這一頁不在這裡。', body: '網址可能打錯，或頁面已經搬走。下面這些都找得到：', latest: '最新拆解' },
+  ja: { title: 'このページはありません。', body: 'アドレスの打ち間違いか、ページが移った可能性があります。次のページは開きます。', latest: '最新の分解' },
 };
 const columns = enabledLocales.flatMap((l) => {
   const t = TEXT[l];

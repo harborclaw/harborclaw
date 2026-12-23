@@ -16,7 +16,7 @@ export function webSite(lang: Locale, description: string) {
 export function person(lang: Locale) {
   return {
     '@context': CTX, '@type': 'Person', '@id': PERSON_ID, name: 'Lman Chu',
-    jobTitle: exact({ en: 'Co-founder and COO', 'zh-tw': '共同創辦人暨營運長' }, lang, 'job title'),
+    jobTitle: exact({ en: 'Co-founder and COO', 'zh-tw': '共同創辦人暨營運長', ja: '共同創業者 兼 COO' }, lang, 'job title'),
     url: `${SITE_URL}/${lang}/about/`,
     sameAs: ['https://lmanchu.github.io/'],
   };
