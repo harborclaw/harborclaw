@@ -8,6 +8,9 @@ import { buildIssueBody, openOrUpdateIssue, type IssueDeps } from '../scripts/ra
 import { L2_DENYLIST, TOKEN_HELPER, assertTokenCheckBranch, commitMessage, deniedPath, hasAgentTrailer, mergeBlockers, originAllowed, plan, pushArgs, run, tokenCheck, tokenCheckBranch, type PrFacts, type RunDeps } from '../scripts/open-pr';
 import { loadModelsConfig } from '../src/lib/extract/config';
 
+// made-up installation-token shape (ghs_ + at least 36 documented characters); not a real token
+const GHS_TWO = 'ghs_' + 'two'.repeat(14);
+
 describe('open-pr helper', () => {
   const o = { runId: 'run-42', branch: 'agent/price-update', title: 'Update prices', body: 'details', paths: ['data/api-pricing.json'], base: 'main' };
   it('every commit carries the Agent-Run trailer and the PR carries the agent label', () => {
@@ -408,7 +411,7 @@ describe('radar-issue fails closed', () => {
     }
   });
   it('gh runs with a fresh empty GH_CONFIG_DIR and exactly one token variable', () => {
-    for (const env of [{ GH_TOKEN: 'ghp_one' }, { GITHUB_TOKEN: 'ghs_two' }, { GH_TOKEN: 'ghp_one', GITHUB_TOKEN: 'ghs_two' }]) {
+    for (const env of [{ GH_TOKEN: 'ghp_one' }, { GITHUB_TOKEN: GHS_TWO }, { GH_TOKEN: 'ghp_one', GITHUB_TOKEN: GHS_TWO }]) {
       const { d, calls } = mk({ PATH: '/usr/bin', HOME: '/home/x', GH_CONFIG_DIR: '/Users/x/.config/gh', GH_HOST: 'evil', GITHUB_REPOSITORY: 'harborclaw/harborclaw', ...env });
       openOrUpdateIssue(report, d, '2026-12-21');
       expect(calls.length).toBe(3);
@@ -416,7 +419,7 @@ describe('radar-issue fails closed', () => {
         expect(c.env.GH_CONFIG_DIR).toBe('/tmp/fresh-issue-config');
         expect(c.env.GITHUB_TOKEN).toBeUndefined();
         expect(c.env.GH_HOST).toBeUndefined();
-        expect(c.env.GH_TOKEN).toBe('GH_TOKEN' in env ? 'ghp_one' : 'ghs_two'); // GH_TOKEN wins, GITHUB_TOKEN is the fallback
+        expect(c.env.GH_TOKEN).toBe('GH_TOKEN' in env ? 'ghp_one' : GHS_TWO); // GH_TOKEN wins, GITHUB_TOKEN is the fallback
         expect(Object.keys(c.env).filter((k) => /TOKEN/.test(k))).toEqual(['GH_TOKEN']);
         expect(c.env.GH_REPO).toBe('harborclaw/harborclaw');
       }
