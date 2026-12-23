@@ -1,29 +1,38 @@
 // Terms, Privacy and Refund. Final text after Lman's decisions (2026-12-21).
 // Facts about the site come from the code; facts about Polar and Cloudflare come from docs/legal-sources.md.
 import type { Locale } from '../config/site';
+import { exact } from '../lib/locale-text';
 import { coffeeView, usd } from './coffee';
 
 export type LegalSlug = 'terms' | 'privacy' | 'refund';
 export const LEGAL_SLUGS: LegalSlug[] = ['terms', 'privacy', 'refund'];
+/** Human-authored. These pages never enter the machine-translation pipeline. */
+export const LEGAL_MACHINE_TRANSLATION = false;
+
+export function requireLegalLocale(l: Locale): 'en' | 'zh-tw' {
+  if (l === 'en' || l === 'zh-tw') return l;
+  throw new Error(`legal/${l} is human-authored and is not in the machine-translation pipeline`);
+}
 /** The single "Last updated" date for all three pages. Change it in the same commit as any text change. */
 export const LEGAL_UPDATED = '2026-12-21';
 const MAIL = 'hello@harborclaw.ai';
 const BUYER_TERMS = 'https://polar.sh/legal/checkout-buyer-terms';
 
-const updated = (l: Locale) => `*${l === 'zh-tw' ? '最後更新' : 'Last updated'}: ${LEGAL_UPDATED}*\n\n`;
+const updated = (l: Locale) => `*${exact({ en: 'Last updated', 'zh-tw': '最後更新' }, requireLegalLocale(l), 'legal updated')}: ${LEGAL_UPDATED}*\n\n`;
 
 function plans(l: Locale): string {
-  const v = coffeeView(l);
-  const zh = l === 'zh-tw';
-  const head = zh
-    ? '| 方案 | 每月 | 年繳（10 杯咖啡卡，12 個月） | 內容 |\n| - | - | - | - |'
-    : '| Plan | Monthly | Annual (10-cup Coffee Pass, 12 months) | What you get |\n| - | - | - | - |';
+  const loc = requireLegalLocale(l);
+  const v = coffeeView(loc);
+  const head = exact({
+    en: '| Plan | Monthly | Annual (10-cup Coffee Pass, 12 months) | What you get |\n| - | - | - | - |',
+    'zh-tw': '| 方案 | 每月 | 年繳（10 杯咖啡卡，12 個月） | 內容 |\n| - | - | - | - |',
+  }, loc, 'legal plan table');
   const rows = v.tiers.map((t) => `| ${t.name} | ${usd(t.data.price_monthly)}${v.t('perMo')} | ${usd(t.data.price_annual)}${v.t('perYear')} | ${t.features.join(' ')} |`);
   return [head, ...rows].join('\n');
 }
 
 function terms(l: Locale): string {
-  if (l === 'zh-tw') return `${updated(l)}## 誰在賣
+  if (requireLegalLocale(l) === 'zh-tw') return `${updated(l)}## 誰在賣
 
 Harborclaw（harborclaw.ai）是朱宜振（Lman Chu）個人經營的獨立數位出版與軟體模板事業，登記為獨資（sole proprietor），營業地在台灣。它與 IrisGo 無關，是分開的事業。
 
@@ -172,7 +181,7 @@ ${MAIL}
 }
 
 function privacy(l: Locale): string {
-  if (l === 'zh-tw') return `${updated(l)}## 誰負責你的資料
+  if (requireLegalLocale(l) === 'zh-tw') return `${updated(l)}## 誰負責你的資料
 
 朱宜振（Lman Chu，獨資，台灣）負責本站與銷售流程中由我取得的資料。付款資料由 Polar（Merchant of Record）以它自己的身分處理，見 [Polar 隱私權政策](https://polar.sh/legal/privacy-policy)。聯絡：${MAIL}
 
@@ -295,7 +304,7 @@ Changes to this policy are posted on this site and the "Last updated" date at th
 }
 
 function refund(l: Locale): string {
-  if (l === 'zh-tw') return `${updated(l)}## 簡短版
+  if (requireLegalLocale(l) === 'zh-tw') return `${updated(l)}## 簡短版
 
 - 任何方案，**首次購買後 14 天內可全額退款**，不需要理由。
 - 月繳與年繳卡都可隨時取消，取消會停止下一次續約；已付的期間照常使用到結束。
@@ -390,7 +399,12 @@ ${MAIL}
 }
 
 export function legalBody(slug: LegalSlug, l: Locale): string {
+  requireLegalLocale(l);
   return { terms, privacy, refund }[slug](l);
 }
-export const legalTitle = (slug: LegalSlug, l: Locale): string =>
-  ({ terms: l === 'zh-tw' ? '服務條款' : 'Terms', privacy: l === 'zh-tw' ? '隱私權政策' : 'Privacy', refund: l === 'zh-tw' ? '退款政策' : 'Refund' })[slug];
+const LEGAL_TITLES: Record<LegalSlug, { en: string; 'zh-tw': string }> = {
+  terms: { en: 'Terms', 'zh-tw': '服務條款' },
+  privacy: { en: 'Privacy', 'zh-tw': '隱私權政策' },
+  refund: { en: 'Refund', 'zh-tw': '退款政策' },
+};
+export const legalTitle = (slug: LegalSlug, l: Locale): string => exact(LEGAL_TITLES[slug], requireLegalLocale(l), `legal title ${slug}`);

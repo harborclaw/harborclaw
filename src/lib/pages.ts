@@ -2,7 +2,9 @@ import { enabledLocales, HREFLANG, SITE_URL, type Locale } from '../config/site'
 import { STATIC_PAGES } from '../content/static';
 import { coffeeDescription, coffeeMarkdown, coffeeTitle } from '../content/coffee';
 import { calcText } from '../i18n/calc';
-import { ui } from '../i18n/ui';
+import { assertEnabledUiCatalogs, ui } from '../i18n/ui';
+import { changeOwnText } from './change-text';
+import { exact, localesPresent } from './locale-text';
 import { PRESETS } from './calc';
 import { INSIGHTS_SECTION, insightsFor, loadInsights, type Insight } from './insights';
 import { mdLink, mdText, mdUrl } from './escape';
@@ -35,11 +37,10 @@ const EXTRA_UNIT: Record<string, { en: string; 'zh-tw': string }> = {
 };
 const unitLabel = (l: Locale, k: string, fallback: Record<string, string>): string => {
   const extra = EXTRA_UNIT[k];
-  if (extra) return l === 'zh-tw' ? extra['zh-tw'] : extra.en;
+  if (extra) return exact(extra, l, `unit ${k}`);
   return fallback[k] ?? k;
 };
 
-const pick = <T>(m: Partial<Record<Locale, T>> & { en: T }, l: Locale): T => m[l] ?? m.en;
 const enabled = (ls: readonly Locale[]) => ls.filter((l) => (enabledLocales as readonly string[]).includes(l));
 
 export function pagePath(lang: Locale, slug: string): string {
@@ -86,7 +87,7 @@ export function radarMarkdown(l: Locale): string {
 }
 
 function changeText(c: ReturnType<typeof changes>[number], l: Locale) {
-  return c.i18n?.[l] ?? (l === 'en' ? { title: c.title, summary: c.summary } : undefined);
+  return changeOwnText(c, l);
 }
 
 export function changeMarkdown(c: ReturnType<typeof changes>[number], l: Locale): string {
@@ -142,40 +143,60 @@ export function insightsMarkdown(l: Locale): string {
   return cards.map((c) => `- [${mdText(c.title)}](${pagePath(l, `${INSIGHTS_SECTION}/${encodeURIComponent(c.slug)}`)}): ${mdText(c.thesis)}`).join('\n');
 }
 
+const PAGE_DESC = {
+  radar: {
+    en: 'API prices, consumer plans, and per-seat team plans, each with a source and verification date.',
+    'zh-tw': '各家 AI 的 API 價格、個人訂閱方案與團隊每席價格，每筆附來源與驗證日期。',
+  },
+  changes: {
+    en: 'Every AI price and limit change, each with its own stable URL.',
+    'zh-tw': 'AI 價格與限額的每次變動，每筆都有固定網址。',
+  },
+  calculator: {
+    en: 'Estimate monthly cost from API list prices.',
+    'zh-tw': '依 API 牌價估算每月費用。',
+  },
+} as const;
+
 export function getPages(): Page[] {
+  assertEnabledUiCatalogs();
   const all = enabled(['en', 'zh-tw', 'zh-cn', 'ja', 'th']);
   const api = apiPrices();
   const pages: Page[] = [];
 
   for (const s of STATIC_PAGES) {
-    const locales = enabled(Object.keys(s.title) as Locale[]);
+    const locales = localesPresent(s.title, enabledLocales).filter((l) => s.description[l]);
     pages.push({
       slug: s.slug, kind: 'static', locales,
-      title: (l) => pick(s.title, l), description: (l) => pick(s.description, l), markdown: s.body,
+      title: (l) => exact(s.title, l, s.slug || 'home title'),
+      description: (l) => exact(s.description, l, s.slug || 'home description'),
+      markdown: s.body,
     });
   }
+  const described = (key: keyof typeof PAGE_DESC) => localesPresent(PAGE_DESC[key], enabledLocales);
   pages.push(
     {
-      slug: 'radar', kind: 'radar', locales: all,
+      slug: 'radar', kind: 'radar', locales: described('radar'),
       title: (l) => ui(l).nav.radar,
-      description: (l) => (l === 'zh-tw' ? '各家 AI 的 API 價格、個人訂閱方案與團隊每席價格，每筆附來源與驗證日期。' : 'API prices, consumer plans, and per-seat team plans, each with a source and verification date.'),
+      description: (l) => exact(PAGE_DESC.radar, l, 'radar description'),
       markdown: radarMarkdown, lastmod: maxDate([...api, ...plans()]),
     },
     {
-      slug: 'changes', kind: 'changes', locales: all,
+      slug: 'changes', kind: 'changes', locales: described('changes'),
       title: (l) => ui(l).nav.changes,
-      description: (l) => (l === 'zh-tw' ? 'AI 價格與限額的每次變動，每筆都有固定網址。' : 'Every AI price and limit change, each with its own stable URL.'),
+      description: (l) => exact(PAGE_DESC.changes, l, 'changes description'),
       markdown: changesMarkdown, lastmod: maxDate(changes()),
     },
     {
-      slug: 'calculator', kind: 'calculator', locales: all,
+      slug: 'calculator', kind: 'calculator', locales: described('calculator'),
       title: (l) => ui(l).nav.calculator,
-      description: (l) => (l === 'zh-tw' ? '依 API 牌價估算每月費用。' : 'Estimate monthly cost from API list prices.'),
+      description: (l) => exact(PAGE_DESC.calculator, l, 'calculator description'),
       markdown: calculatorMarkdown, lastmod: maxDate(api),
     },
   );
+  // Coffee copy is bilingual only. The other branch owns coffee.ts; a locale is listed once that copy has its own key.
   pages.push({
-    slug: 'coffee', kind: 'coffee', locales: all,
+    slug: 'coffee', kind: 'coffee', locales: enabled(['en', 'zh-tw']),
     title: coffeeTitle, description: coffeeDescription, markdown: coffeeMarkdown,
   });
   for (const c of changes()) {

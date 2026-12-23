@@ -1,4 +1,5 @@
-import type { Locale } from '../config/site';
+import { enabledLocales, type Locale } from '../config/site';
+import { assertSameKeys } from '../lib/locale-text';
 
 export interface UiStrings {
   skip: string;
@@ -43,6 +44,14 @@ export const UI: Partial<Record<Locale, UiStrings>> & { en: UiStrings } = {
   },
 };
 
+/** Enabled locales have no English fallback. A missing catalog or a missing key throws. */
 export function ui(lang: Locale): UiStrings {
-  return UI[lang] ?? UI.en;
+  const catalog = UI[lang];
+  if (!catalog) throw new Error(`ui catalog missing for locale ${lang}`);
+  assertSameKeys(UI.en, catalog, `ui.${lang}`);
+  return catalog;
+}
+
+export function assertEnabledUiCatalogs(): void {
+  for (const lang of enabledLocales) ui(lang);
 }

@@ -1,4 +1,5 @@
 import { DATA_LICENSE_URL, DATA_VERSION, SITE_NAME, SITE_URL, enabledLocales, HREFLANG, type Locale } from '../config/site';
+import { exact } from './locale-text';
 
 const CTX = 'https://schema.org';
 const PERSON_ID = `${SITE_URL}/#lman-chu`;
@@ -15,7 +16,7 @@ export function webSite(lang: Locale, description: string) {
 export function person(lang: Locale) {
   return {
     '@context': CTX, '@type': 'Person', '@id': PERSON_ID, name: 'Lman Chu',
-    jobTitle: lang === 'zh-tw' ? '共同創辦人暨營運長' : 'Co-founder and COO',
+    jobTitle: exact({ en: 'Co-founder and COO', 'zh-tw': '共同創辦人暨營運長' }, lang, 'job title'),
     url: `${SITE_URL}/${lang}/about/`,
     sameAs: ['https://lmanchu.github.io/'],
   };
